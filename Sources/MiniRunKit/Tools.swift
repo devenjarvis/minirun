@@ -72,10 +72,14 @@ public enum ToolContent: Sendable, Equatable {
 public struct ToolResult: Sendable, Equatable {
     public var content: [ToolContent]
     public var isError: Bool
+    /// The job this result reports on, if any. It goes to the relay beside the result, so it isn't
+    /// part of `json`, which is what the MCP client gets.
+    public var job: JobInfo?
 
-    public init(_ content: [ToolContent], isError: Bool = false) {
+    public init(_ content: [ToolContent], isError: Bool = false, job: JobInfo? = nil) {
         self.content = content
         self.isError = isError
+        self.job = job
     }
 
     public static func text(_ text: String) -> ToolResult { ToolResult([.text(text)]) }

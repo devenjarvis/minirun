@@ -209,6 +209,7 @@ final class RelayProtocolTests: XCTestCase {
         XCTAssertEqual(message["result"]?["content"]?.arrayValue?.count, 2)
         XCTAssertEqual(message["result"]?["content"]?.arrayValue?[1]["data"]?.stringValue, "AQI=")
         XCTAssertEqual(message["result"]?["isError"], false)
+        XCTAssertNil(message["job"], "only results of jobs have one")
     }
 
     func testCallLedger() {
@@ -385,6 +386,35 @@ final class ShellAndJobTests: XCTestCase {
         let final = await jobs.report(slow, waited: 5)
         XCTAssertTrue(final.isError)
         XCTAssertTrue(final.content.description.contains("boom"))
+    }
+
+    func testJobTravelsBesideTheResult() async throws {
+        let jobs = JobStore()
+        let id = await jobs.start(title: "slow", logPath: nil) {
+            try await Task.sleep(nanoseconds: 60_000_000_000)
+            return .text("never")
+        }
+        let running = RelayProtocol.result(id: "1", result: await jobs.report(id, waited: 0))
+        XCTAssertEqual(running["job"]?["id"]?.stringValue, id)
+        XCTAssertEqual(running["job"]?["title"]?.stringValue, "slow")
+        XCTAssertEqual(running["job"]?["status"]?.stringValue, "running")
+        let startedAt = try XCTUnwrap(running["job"]?["startedAt"]?.stringValue)
+        XCTAssertNotNil(ISO8601DateFormatter().date(from: startedAt))
+        XCTAssertNil(running["job"]?["finishedAt"])
+        XCTAssertNil(running["result"]?["job"], "clients never see it")
+
+        try await jobs.cancel(id)
+        let cancelled = RelayProtocol.result(id: "2", result: await jobs.report(id, waited: 0))
+        XCTAssertEqual(cancelled["job"]?["status"]?.stringValue, "cancelled")
+        XCTAssertNotNil(cancelled["job"]?["finishedAt"]?.stringValue)
+        XCTAssertEqual(cancelled["result"]?["isError"], true)
+
+        let failing = await jobs.start(title: "tests", logPath: nil) { .error("boom") }
+        let failed = RelayProtocol.result(id: "3", result: await jobs.report(failing, waited: 5))
+        XCTAssertEqual(failed["job"]?["status"]?.stringValue, "failed")
+
+        let unknown = RelayProtocol.result(id: "4", result: await jobs.report("job_none", waited: 0))
+        XCTAssertNil(unknown["job"])
     }
 
     func testShellStopsAProgramThatGoesQuiet() async throws {

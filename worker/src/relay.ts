@@ -1,6 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
 import type { Env } from "./env";
 import { iceServers, type IceServer, type TurnCache } from "./ice";
+import { parseJob, staleTasks, startsJob, TASK_VERSION, withTaskWait, type JobInfo, type TaskRecord, type TaskState } from "./tasks";
 
 /** MCP tool result shape, as produced by the Mac. */
 export interface ToolResult {
@@ -62,10 +63,24 @@ export interface SimulatorInfo {
   last_app?: string;
 }
 
+/** How a call to the Mac ended. */
+interface Answer {
+  result: ToolResult;
+  /** The job behind the result (protocol 7). */
+  job?: JobInfo;
+  /**
+   * Whether the Mac ran the call and this is what it said. False when the relay gave up on it, or
+   * when the connection dropped meanwhile: the Mac may then be answering a call it never got.
+   */
+  certain: boolean;
+}
+
 interface Pending {
   tool: string;
-  resolve: (result: ToolResult) => void;
+  resolve: (answer: Answer) => void;
   timer: ReturnType<typeof setTimeout>;
+  /** The Mac reconnected while this was in flight, and was asked for it again. */
+  recovered?: boolean;
 }
 
 /** Tools the viewer may call directly (fire-and-forget input). */
@@ -107,6 +122,12 @@ const CALL_TIMEOUT_MS = 11 * 60 * 1000;
  * them meanwhile and hands over their results once it's back.
  */
 const RECONNECT_GRACE_MS = 60 * 1000;
+
+/**
+ * How long a question about a task waits for the Mac. Short, because "can't tell yet" is a fine
+ * answer to a client that asks again in a few seconds.
+ */
+const TASK_POLL_TIMEOUT_MS = 10 * 1000;
 
 const DEFAULT_STREAM: StreamSettings = { fps: 12, quality: 60, scale: 0.5, codec: "jpeg" };
 
@@ -217,23 +238,122 @@ export class MacRelay extends DurableObject<Env> {
   }
 
   async call(tool: string, args: unknown): Promise<ToolResult> {
+    return (await this.ask(tool, args, CALL_TIMEOUT_MS)).result;
+  }
+
+  /**
+   * `call` for a client that takes tasks. A tool that starts a job waits only a moment for it; if
+   * it's still running then, the job comes back to be handed out as a task. An older Mac can't
+   * describe its jobs, so its calls keep their normal wait and never become tasks.
+   */
+  async callForTask(tool: string, args: Record<string, unknown>): Promise<{ result: ToolResult } | { job: JobInfo }> {
+    const hello = await this.ctx.storage.get<Hello>("hello");
+    if ((hello?.version ?? 0) < TASK_VERSION || !startsJob(hello?.tools.find((definition) => definition.name === tool))) {
+      return { result: await this.call(tool, args) };
+    }
+    const { result, job } = await this.ask(tool, withTaskWait(args), CALL_TIMEOUT_MS);
+    if (job?.status !== "running") return { result };
+    await this.rememberTask(job);
+    return { job };
+  }
+
+  /** What a task is doing, from the Mac if it answers and from the relay's own notes if not. */
+  async task(id: string): Promise<TaskState> {
+    const record = await this.ctx.storage.get<TaskRecord>(taskKey(id));
+    const unreachable = (reason: string): TaskState => record ? { state: "unreachable", record, reason } : { state: "unknown" };
+    if (!this.agent()) return unreachable("the Mac is offline");
+    if (((await this.ctx.storage.get<Hello>("hello"))?.version ?? 0) < TASK_VERSION) {
+      return unreachable("the Mac went back to an older minirun, which can't report on tasks");
+    }
+    let answer: Answer;
+    try {
+      answer = await this.ask("get_job", { job_id: id, wait_seconds: 0 }, TASK_POLL_TIMEOUT_MS);
+    } catch {
+      return unreachable("the Mac is reconnecting"); // its socket closed as we sent
+    }
+    const { job, result, certain } = answer;
+    if (job) {
+      if (record && !record.ended && job.status !== "running") {
+        await this.ctx.storage.put(taskKey(id), { ...record, ended: job.status === "cancelled" ? "cancelled" : "completed" } satisfies TaskRecord);
+      }
+      return { state: "known", job, result };
+    }
+    if (!certain) return unreachable("the Mac isn't answering");
+    // The Mac has no such job (any more).
+    if (record) await this.ctx.storage.delete(taskKey(id));
+    return { state: "unknown" };
+  }
+
+  /**
+   * Stops a task's job, and returns false if there's no such task. A Mac that can't be reached is
+   * told when it's back, since its job would otherwise run on after the client heard it was cancelled.
+   */
+  async cancelTask(id: string): Promise<boolean> {
+    const current = await this.task(id);
+    if (current.state === "unknown") return false;
+    if (current.state === "known") {
+      if (current.job.status !== "running") return true;
+      // An error means it ended just now, which is as good.
+      if (await this.cancelJob(id)) return true;
+    }
+    const record = await this.ctx.storage.get<TaskRecord>(taskKey(id));
+    if (record && !record.ended) await this.ctx.storage.put(taskKey(id), { ...record, cancelRequested: true } satisfies TaskRecord);
+    // It may be back already, if its connection only blinked.
+    if (this.agent()) this.ctx.waitUntil(this.deliverCancellations());
+    return true;
+  }
+
+  /** Whether the Mac got the request to cancel this job. */
+  private async cancelJob(id: string): Promise<boolean> {
+    try {
+      return (await this.ask("cancel_job", { job_id: id }, TASK_POLL_TIMEOUT_MS)).certain;
+    } catch {
+      return false;
+    }
+  }
+
+  /** Passes on the cancellations that came in while the Mac was away. */
+  private async deliverCancellations() {
+    const records = await this.ctx.storage.list<TaskRecord>({ prefix: taskKey("") });
+    for (const record of records.values()) {
+      if (!record.cancelRequested || !(await this.cancelJob(record.id))) continue;
+      const latest = await this.ctx.storage.get<TaskRecord>(taskKey(record.id));
+      if (latest) await this.ctx.storage.put(taskKey(record.id), { ...latest, cancelRequested: false } satisfies TaskRecord);
+    }
+  }
+
+  /** Notes a task that's about to be handed out, and forgets the ones past use. */
+  private async rememberTask(job: JobInfo) {
+    const now = Date.now();
+    const record: TaskRecord = { id: job.id, title: job.title, startedAt: job.startedAt, createdAt: now };
+    await this.ctx.storage.put(taskKey(job.id), record);
+    const records = await this.ctx.storage.list<TaskRecord>({ prefix: taskKey("") });
+    const stale = staleTasks([...records.values()], now);
+    if (stale.length > 0) await this.ctx.storage.delete(stale.slice(0, 128).map(taskKey));
+  }
+
+  /** Runs a tool on the Mac and waits for its answer. */
+  private async ask(tool: string, args: unknown, timeout: number): Promise<Answer> {
     const agent = this.agent();
     if (!agent) {
       return {
-        isError: true,
-        content: [{ type: "text", text: "The Mac is offline. Check that it's awake and that `minirun serve` is running (launchctl list | grep minirun)." }],
+        certain: false,
+        result: {
+          isError: true,
+          content: [{ type: "text", text: "The Mac is offline. Check that it's awake and that `minirun serve` is running (launchctl list | grep minirun)." }],
+        },
       };
     }
     const id = crypto.randomUUID();
-    const result = new Promise<ToolResult>((resolve) => {
+    const answer = new Promise<Answer>((resolve) => {
       const timer = setTimeout(() => {
         this.pending.delete(id);
-        resolve({ isError: true, content: [{ type: "text", text: `${tool} didn't answer within ${CALL_TIMEOUT_MS / 60000} minutes.` }] });
-      }, CALL_TIMEOUT_MS);
+        resolve({ certain: false, result: { isError: true, content: [{ type: "text", text: `${tool} didn't answer within ${timeout / 60000} minutes.` }] } });
+      }, timeout);
       this.pending.set(id, { tool, resolve, timer });
     });
     agent.send(JSON.stringify({ type: "call", id, tool, arguments: args ?? {} }));
-    return result;
+    return answer;
   }
 
   // MARK: WebSockets
@@ -374,6 +494,7 @@ export class MacRelay extends DurableObject<Env> {
         this.broadcast(JSON.stringify({ type: "status", online: true, host: hello.host, touch: hello.version >= TOUCH_VERSION, webrtc: hello.webrtc === true }));
         this.syncStreams();
         this.recoverPending(hello.instance !== undefined && hello.instance === previous?.instance);
+        this.ctx.waitUntil(this.deliverCancellations());
         break;
       }
       case "result": {
@@ -382,7 +503,7 @@ export class MacRelay extends DurableObject<Env> {
         if (pending) {
           clearTimeout(pending.timer);
           this.pending.delete(id);
-          pending.resolve(message.result as ToolResult);
+          pending.resolve({ result: message.result as ToolResult, job: parseJob(message.job), certain: !pending.recovered });
         }
         break;
       }
@@ -700,6 +821,7 @@ export class MacRelay extends DurableObject<Env> {
     this.reconnectTimer = null;
     if (this.pending.size === 0) return;
     if (sameInstance) {
+      for (const pending of this.pending.values()) pending.recovered = true;
       this.agent()?.send(JSON.stringify({ type: "pending", ids: [...this.pending.keys()] }));
     } else {
       this.failPending((tool) =>
@@ -711,10 +833,15 @@ export class MacRelay extends DurableObject<Env> {
   private failPending(message: (tool: string) => string) {
     for (const [id, pending] of this.pending) {
       clearTimeout(pending.timer);
-      pending.resolve({ isError: true, content: [{ type: "text", text: message(pending.tool) }] });
+      pending.resolve({ certain: false, result: { isError: true, content: [{ type: "text", text: message(pending.tool) }] } });
       this.pending.delete(id);
     }
   }
+}
+
+/** Where a task's record is stored. */
+function taskKey(id: string): string {
+  return `task:${id}`;
 }
 
 interface FlowState {

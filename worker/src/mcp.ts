@@ -1,13 +1,21 @@
 import { relayStub, type Env } from "./env";
 import { streamKey, type ToolDefinition, type ToolResult } from "./relay";
+import { createTaskResult, isTaskId, taskResult, TASKS_EXTENSION } from "./tasks";
 import { compareVersions, VERSION } from "./version";
 
 /**
  * A minimal MCP server over Streamable HTTP (JSON responses, no SSE). Every tool except
  * `mac_status` lives on the Mac; this just forwards `tools/list` and `tools/call` to it.
+ *
+ * It speaks two eras of the protocol on one endpoint. Legacy clients open with `initialize` and are
+ * served by `handleMessage`. Modern ones (2026-07-28 on) say their version and capabilities on
+ * every request, and are served by `handleModern` from the METHODS table.
  */
 
-const SUPPORTED_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
+/** The versions with an `initialize` handshake, newest first. */
+const LEGACY_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
+/** The versions with per-request metadata, newest first. */
+const MODERN_VERSIONS = ["2026-07-28"];
 const SERVER_INFO = { name: "minirun", title: "minirun — iOS simulators and Mac apps on your Mac", version: VERSION };
 
 const INSTRUCTIONS = `minirun drives iOS simulators, macOS apps and Xcode on the user's Mac.
@@ -38,6 +46,15 @@ Other Claude sessions may be using the same Mac at the same time, on other apps 
 
 macOS apps work the same way: pass platform: "macos" to build_and_run (or build, run_tests). The app runs on the Mac itself and the result gives a Mac app id like mac-3f9a2c; pass it as device on later calls (screenshot, describe_ui, tap, type_text, press_key with modifiers, scroll, press_menu_item, app_logs, …). list_mac_apps shows the Mac apps minirun launched and who each is for; only quit your own.
 The user can watch and control your simulator or Mac app live in their browser: share the live view link from build_and_run or boot_simulator, or call mac_status with your device.`;
+
+/** What server/discover says about how to use minirun. */
+const DISCOVER_INSTRUCTIONS = INSTRUCTIONS;
+
+/** What server/discover offers. An extension is offered by adding its settings object here. */
+const EXTENSIONS: Record<string, Record<string, unknown>> = {
+  [TASKS_EXTENSION]: {},
+};
+const CAPABILITIES: Record<string, unknown> = { tools: {}, extensions: EXTENSIONS };
 
 const MAC_STATUS_TOOL: ToolDefinition = {
   name: "mac_status",
@@ -73,6 +90,8 @@ export async function handleMcp(request: Request, env: Env): Promise<Response> {
   }
 
   const origin = new URL(request.url).origin;
+  if (isModern(request, body)) return handleModern(request, body, env, origin);
+
   const batch = Array.isArray(body);
   const messages = (batch ? body : [body]) as RpcRequest[];
   const responses: RpcResponse[] = [];
@@ -97,7 +116,7 @@ async function handleMessage(message: RpcRequest, env: Env, origin: string): Pro
       case "initialize": {
         const requested = String(message.params?.protocolVersion ?? "");
         return rpcResult(id, {
-          protocolVersion: SUPPORTED_VERSIONS.includes(requested) ? requested : SUPPORTED_VERSIONS[0],
+          protocolVersion: LEGACY_VERSIONS.includes(requested) ? requested : LEGACY_VERSIONS[0],
           capabilities: { tools: { listChanged: false } },
           serverInfo: SERVER_INFO,
           instructions: INSTRUCTIONS,
@@ -106,8 +125,7 @@ async function handleMessage(message: RpcRequest, env: Env, origin: string): Pro
       case "ping":
         return rpcResult(id, {});
       case "tools/list": {
-        const tools = await relayStub(env).tools();
-        return rpcResult(id, { tools: [MAC_STATUS_TOOL, ...tools] });
+        return rpcResult(id, { tools: await listTools(env) });
       }
       case "tools/call": {
         const name = String(message.params?.name ?? "");
@@ -128,6 +146,244 @@ async function handleMessage(message: RpcRequest, env: Env, origin: string): Pro
     return rpcError(id, -32603, error instanceof Error ? error.message : String(error));
   }
 }
+
+async function listTools(env: Env): Promise<ToolDefinition[]> {
+  return [MAC_STATUS_TOOL, ...(await relayStub(env).tools())];
+}
+
+// MARK: Protocol 2026-07-28
+
+const HEADER_MISMATCH = -32020;
+const MISSING_CLIENT_CAPABILITY = -32021;
+const UNSUPPORTED_VERSION = -32022;
+const INVALID_PARAMS = -32602;
+
+/** The `_meta` keys the protocol defines. */
+const META = {
+  version: "io.modelcontextprotocol/protocolVersion",
+  clientCapabilities: "io.modelcontextprotocol/clientCapabilities",
+  serverInfo: "io.modelcontextprotocol/serverInfo",
+};
+
+type JsonObject = Record<string, unknown>;
+
+/** Thrown by a modern method to answer with a JSON-RPC error. */
+class RpcError extends Error {
+  constructor(readonly code: number, message: string, readonly options: { status?: number; data?: unknown } = {}) {
+    super(message);
+  }
+}
+
+interface ModernRequest {
+  params: JsonObject;
+  env: Env;
+  /** This Worker's own address, for links. */
+  origin: string;
+  /** Whether the client declared an extension on this request. */
+  supports: (extension: string) => boolean;
+}
+
+interface ModernMethod {
+  /** The string param the client repeats in the Mcp-Name header. */
+  nameParam?: string;
+  /**
+   * Accepts a request without Mcp-Name (a wrong one is still refused). For the methods of
+   * extensions: the core spec has servers insist on the header only for its own.
+   */
+  nameHeaderOptional?: boolean;
+  /** The extension the client must have declared to call this. */
+  extension?: string;
+  /** How long the client may keep the result. The spec requires it on discover, lists and reads. */
+  cache?: { ttlMs: number; cacheScope: "public" | "private" };
+  /** Returns the result. `resultType` is "complete" unless it sets another. */
+  handle: (request: ModernRequest) => Promise<JsonObject>;
+}
+
+/** Every method modern clients can call. Anything else is a 404. */
+const METHODS: Record<string, ModernMethod> = {
+  "server/discover": {
+    cache: { ttlMs: 5 * 60 * 1000, cacheScope: "private" },
+    handle: async () => ({
+      supportedVersions: [...MODERN_VERSIONS, ...LEGACY_VERSIONS],
+      capabilities: CAPABILITIES,
+      instructions: DISCOVER_INSTRUCTIONS,
+    }),
+  },
+  "tools/list": {
+    // The list is whatever the Mac said in its last hello, so it changes when minirun is updated.
+    cache: { ttlMs: 30 * 1000, cacheScope: "private" },
+    handle: async ({ env }) => ({ tools: await listTools(env) }),
+  },
+  "tools/call": {
+    nameParam: "name",
+    handle: async ({ params, env, origin, supports }) => {
+      const name = params.name as string;
+      const args = params.arguments ?? {};
+      if (!isObject(args)) throw new RpcError(INVALID_PARAMS, "arguments must be an object");
+      if (name === MAC_STATUS_TOOL.name) return { ...(await macStatus(env, origin, args.device)) };
+      if (!supports(TASKS_EXTENSION)) return { ...(await relayStub(env).call(name, args)) };
+      const outcome = await relayStub(env).callForTask(name, args);
+      return "job" in outcome ? createTaskResult(outcome.job) : { ...outcome.result };
+    },
+  },
+  // The task methods name the Mac's tools themselves (in the relay) and pass only a job id, so
+  // they can't be used to reach any other tool.
+  "tasks/get": taskMethod(async (taskId, { env }) => {
+    const state = await relayStub(env).task(taskId);
+    if (state.state === "unknown") throw unknownTask(taskId);
+    return taskResult(state);
+  }),
+  "tasks/cancel": taskMethod(async (taskId, { env }) => {
+    if (!(await relayStub(env).cancelTask(taskId))) throw unknownTask(taskId);
+    return {};
+  }),
+  "tasks/update": taskMethod(async (taskId, { params, env }) => {
+    if (!isObject(params.inputResponses)) throw new RpcError(INVALID_PARAMS, "Missing inputResponses");
+    if ((await relayStub(env).task(taskId)).state === "unknown") throw unknownTask(taskId);
+    // No job ever asks for input, so these answer nothing we asked. The spec has such responses
+    // ignored, and the request acknowledged.
+    return {};
+  }),
+};
+
+function taskMethod(handle: (taskId: string, request: ModernRequest) => Promise<JsonObject>): ModernMethod {
+  return {
+    nameParam: "taskId",
+    nameHeaderOptional: true,
+    extension: TASKS_EXTENSION,
+    handle: async (request) => {
+      const { taskId } = request.params;
+      if (!isTaskId(taskId)) throw unknownTask(taskId);
+      return handle(taskId, request);
+    },
+  };
+}
+
+function unknownTask(taskId: unknown): RpcError {
+  return new RpcError(INVALID_PARAMS, `Task not found: ${String(taskId).slice(0, 100)}`);
+}
+
+/**
+ * Whether a request belongs to the modern era: it names a version, in the header or in `_meta`,
+ * that isn't one of the legacy ones. That includes versions we don't know, so their clients hear
+ * which ones we support. Legacy clients send no `_meta` version, and at most a legacy header.
+ */
+function isModern(request: Request, body: unknown): boolean {
+  const header = request.headers.get("MCP-Protocol-Version");
+  const version = requestMeta(body)[META.version];
+  // initialize without modern metadata always opens a legacy session.
+  if (version === undefined && isObject(body) && body.method === "initialize") return false;
+  return [header || undefined, version].some((named) => named !== undefined && !LEGACY_VERSIONS.includes(named as string));
+}
+
+/** Serves one modern request. There are no sessions, so everything it needs is in the request. */
+async function handleModern(request: Request, body: unknown, env: Env, origin: string): Promise<Response> {
+  // Modern requests come one per POST. A body that isn't a request has no id to answer to.
+  if (!isObject(body) || body.jsonrpc !== "2.0" || typeof body.method !== "string") {
+    return modernError(undefined, new RpcError(-32600, "Invalid request: expected a single JSON-RPC request", { status: 400 }));
+  }
+  if (body.id === undefined) return new Response(null, { status: 202 }); // a notification; none matter here
+  const { id } = body;
+  if (typeof id !== "string" && !Number.isInteger(id)) {
+    return modernError(undefined, new RpcError(-32600, "Invalid request: id must be a string or an integer", { status: 400 }));
+  }
+  try {
+    const { method, params, capabilities } = validate(request, body.method, body.params);
+    const extensions = isObject(capabilities.extensions) ? capabilities.extensions : {};
+    const supports = (extension: string) => isObject(extensions[extension]);
+    if (method.extension && !supports(method.extension)) {
+      throw new RpcError(MISSING_CLIENT_CAPABILITY, `This method needs the client to support ${method.extension}`, {
+        status: 400, data: { requiredCapabilities: { extensions: { [method.extension]: {} } } },
+      });
+    }
+    const result = await method.handle({ params, env, origin, supports });
+    return json({
+      jsonrpc: "2.0",
+      id,
+      result: {
+        resultType: "complete",
+        ...result,
+        ...method.cache,
+        _meta: { ...(isObject(result._meta) ? result._meta : {}), [META.serverInfo]: SERVER_INFO },
+      },
+    });
+  } catch (error) {
+    return modernError(id as string | number, error);
+  }
+}
+
+/** Checks a request's metadata and headers against its body, in the order that gives the most useful error. */
+function validate(request: Request, name: string, rawParams: unknown): { method: ModernMethod; params: JsonObject; capabilities: JsonObject } {
+  const badRequest = (code: number, message: string, data?: unknown) => new RpcError(code, message, { status: 400, data });
+  const params = isObject(rawParams) ? rawParams : {};
+  const meta = requestMeta({ params });
+  const version = meta[META.version];
+
+  const header = request.headers.get("MCP-Protocol-Version");
+  if (!header) throw badRequest(HEADER_MISMATCH, "Header mismatch: the MCP-Protocol-Version header is missing");
+  if (version !== undefined && version !== header) {
+    throw badRequest(HEADER_MISMATCH, `Header mismatch: MCP-Protocol-Version is '${header}' but the body says '${String(version)}'`);
+  }
+  if (!MODERN_VERSIONS.includes(header)) {
+    throw badRequest(UNSUPPORTED_VERSION, "Unsupported protocol version", { supported: [...MODERN_VERSIONS, ...LEGACY_VERSIONS], requested: header });
+  }
+  if (version === undefined) throw badRequest(INVALID_PARAMS, `Missing _meta["${META.version}"]`);
+  const capabilities = meta[META.clientCapabilities];
+  if (!isObject(capabilities)) throw badRequest(INVALID_PARAMS, `Missing _meta["${META.clientCapabilities}"]`);
+
+  const methodHeader = request.headers.get("Mcp-Method");
+  if (methodHeader !== name) {
+    throw badRequest(HEADER_MISMATCH, `Header mismatch: Mcp-Method is ${methodHeader === null ? "missing" : `'${methodHeader}'`} but the body says '${name}'`);
+  }
+  if (!Object.hasOwn(METHODS, name)) throw new RpcError(-32601, `Method not found: ${name}`, { status: 404 });
+  const method = METHODS[name]!;
+
+  if (method.nameParam) {
+    const value = params[method.nameParam];
+    if (typeof value !== "string" || !value) throw badRequest(INVALID_PARAMS, `Missing ${method.nameParam}`);
+    const nameHeader = request.headers.get("Mcp-Name");
+    if (nameHeader === null) {
+      if (!method.nameHeaderOptional) throw badRequest(HEADER_MISMATCH, "Header mismatch: the Mcp-Name header is missing");
+    } else if (decodeHeader(nameHeader) !== value) {
+      throw badRequest(HEADER_MISMATCH, `Header mismatch: Mcp-Name header value '${nameHeader}' does not match body value '${value}'`);
+    }
+  }
+  return { method, params, capabilities };
+}
+
+/**
+ * A header value as the client meant it: values that don't fit in a header come as
+ * `=?base64?…?=`, holding UTF-8. Returns null for anything malformed.
+ */
+function decodeHeader(value: string): string | null {
+  const encoded = /^=\?base64\?(.*)\?=$/.exec(value)?.[1];
+  if (encoded === undefined) return /^[\t\x20-\x7e]*$/.test(value) ? value : null;
+  try {
+    const bytes = Uint8Array.from(atob(encoded), (char) => char.charCodeAt(0));
+    // ignoreBOM keeps a leading BOM, which is part of the value.
+    return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
+  } catch {
+    return null;
+  }
+}
+
+function modernError(id: string | number | undefined, error: unknown): Response {
+  const { code, options } = error instanceof RpcError ? error : { code: -32603, options: {} as RpcError["options"] };
+  const message = error instanceof Error ? error.message : String(error);
+  return json({ jsonrpc: "2.0", id, error: { code, message, data: options.data } }, options.status ?? 200);
+}
+
+/** The `_meta` of a single request's params, or nothing. */
+function requestMeta(body: unknown): JsonObject {
+  const params = isObject(body) ? body.params : undefined;
+  return isObject(params) && isObject(params._meta) ? params._meta : {};
+}
+
+function isObject(value: unknown): value is JsonObject {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+// MARK: Shared by both eras
 
 async function macStatus(env: Env, origin: string, device: unknown): Promise<ToolResult> {
   const status = await relayStub(env).status();
