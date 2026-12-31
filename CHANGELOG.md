@@ -2,9 +2,11 @@
 
 ## Unreleased
 
+## 0.12.0
+
 Simulators cost the Mac less than half as much, so more agents fit on one Mac, and minirun no
-longer crashes when a simulator shuts down. Update the app (it rebuilds its
-frameworks); the Worker doesn't change.
+longer crashes when a simulator shuts down. Update the app (from source,
+`scripts/install.sh` rebuilds the frameworks); the Worker changes only its version.
 
 - **minirun no longer crashes when a simulator it screenshotted shuts down.** FBSimulatorControl's
   `takeScreenshot` attaches a listener to the simulator's display and keeps it for good, and
