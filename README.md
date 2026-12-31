@@ -47,6 +47,15 @@ open ports, and no tunnel to run.
   `run_command` return within `wait_seconds` (default 45, max 50, under the MCP client's 60-second
   request timeout). If the work is still going they return a `job_id`, and Claude waits on it with
   `get_job`. Long builds never hit request timeouts.
+- **In clients with MCP Tasks, long jobs report back by themselves.** To a client that declares
+  the Tasks extension (protocol 2026-07-28), a job still running after 5 seconds is handed over as
+  a task with the same id. The client checks on it and Claude gets the result, without spending
+  turns on `get_job`. If the Mac goes offline meanwhile, the task stays "working" for up to 24
+  hours. This needs both the Mac and the Worker on 0.12 or later; otherwise the `get_job` flow
+  above applies.
+- **Skills hold the details.** Clients on protocol 2026-07-28 get short instructions, and Claude
+  loads a skill from the Worker when it needs one: `show-work-in-pr`, `test-mac-apps` or
+  `run-tests` (`worker/src/skill-content.ts`). Older clients get everything as instructions.
 - **Stuck work doesn't hold simulators.** Tests that print nothing for `stall_seconds` (default 5
   minutes; builds 15) are stopped as hung, and `cancel_job` stops a job on demand. Jobs are
   written to disk, so after a restart `get_job` says what happened to them, and anything the

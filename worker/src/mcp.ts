@@ -1,5 +1,6 @@
 import { relayStub, type Env } from "./env";
 import { streamKey, type ToolDefinition, type ToolResult } from "./relay";
+import { handleSkills, MODERN_INSTRUCTIONS, SKILLS_EXTENSION, SKILLS_EXTENSION_SETTINGS } from "./skills";
 import { createTaskResult, isTaskId, taskResult, TASKS_EXTENSION } from "./tasks";
 import { compareVersions, VERSION } from "./version";
 
@@ -35,7 +36,7 @@ To show your work in a PR, put a screenshot or recording in the PR description:
 - When the repo has a pr-media branch, the file is committed there and the markdown is a github.com embed: paste it. Pass folder (e.g. a ticket id) and name (e.g. "before", "after"); sharing both a before and an after in one folder also gives a before/after table.
 - Otherwise it goes to the user's Worker. The GitHub tools turn those links into plain links and they expire, so don't paste them as PR images: follow the repo's own instructions for media, or ask the user to create a pr-media branch.
 - Never share screens showing credentials or personal data. Worker links are public to anyone who has them; files on pr-media stay in the repo's history.
-- delete_media {id} takes back a wrong upload.
+- delete_media {id, device} takes back a wrong upload.
 - For a Mac app, screenshot {device: "mac-…", share: true} shares its window, and start_recording/stop_recording record one of its windows.
 
 Other Claude sessions may be using the same Mac at the same time, on other apps or other branches of yours. To stay on your own simulator and checkout:
@@ -47,14 +48,12 @@ Other Claude sessions may be using the same Mac at the same time, on other apps 
 macOS apps work the same way: pass platform: "macos" to build_and_run (or build, run_tests). The app runs on the Mac itself and the result gives a Mac app id like mac-3f9a2c; pass it as device on later calls (screenshot, describe_ui, tap, type_text, press_key with modifiers, scroll, press_menu_item, app_logs, …). list_mac_apps shows the Mac apps minirun launched and who each is for; only quit your own.
 The user can watch and control your simulator or Mac app live in their browser: share the live view link from build_and_run or boot_simulator, or call mac_status with your device.`;
 
-/** What server/discover says about how to use minirun. */
-const DISCOVER_INSTRUCTIONS = INSTRUCTIONS;
-
 /** What server/discover offers. An extension is offered by adding its settings object here. */
 const EXTENSIONS: Record<string, Record<string, unknown>> = {
   [TASKS_EXTENSION]: {},
+  [SKILLS_EXTENSION]: SKILLS_EXTENSION_SETTINGS,
 };
-const CAPABILITIES: Record<string, unknown> = { tools: {}, extensions: EXTENSIONS };
+const CAPABILITIES: Record<string, unknown> = { tools: {}, resources: {}, extensions: EXTENSIONS };
 
 const MAC_STATUS_TOOL: ToolDefinition = {
   name: "mac_status",
@@ -206,7 +205,7 @@ const METHODS: Record<string, ModernMethod> = {
     handle: async () => ({
       supportedVersions: [...MODERN_VERSIONS, ...LEGACY_VERSIONS],
       capabilities: CAPABILITIES,
-      instructions: DISCOVER_INSTRUCTIONS,
+      instructions: MODERN_INSTRUCTIONS,
     }),
   },
   "tools/list": {
@@ -244,7 +243,25 @@ const METHODS: Record<string, ModernMethod> = {
     // ignored, and the request acknowledged.
     return {};
   }),
+  // Answered whether or not the client declares the extension: Claude doesn't always name it.
+  "skills/list": skillsMethod("skills/list"),
+  "skills/get": skillsMethod("skills/get"),
+  "resources/list": skillsMethod("resources/list"),
+  "resources/read": skillsMethod("resources/read", "uri"),
 };
+
+/** A method skills.ts answers. Its results already say how long they may be kept. */
+function skillsMethod(name: string, nameParam?: string): ModernMethod {
+  return {
+    nameParam,
+    handle: async ({ params }) => {
+      const reply = await handleSkills(name, params);
+      if (!reply) throw new RpcError(-32601, `Method not found: ${name}`, { status: 404 });
+      if ("error" in reply) throw new RpcError(reply.error.code, reply.error.message);
+      return reply.result;
+    },
+  };
+}
 
 function taskMethod(handle: (taskId: string, request: ModernRequest) => Promise<JsonObject>): ModernMethod {
   return {

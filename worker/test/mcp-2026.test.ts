@@ -1,5 +1,6 @@
 import { SELF } from "cloudflare:test";
 import { beforeAll, describe, expect, it } from "vitest";
+import { MODERN_INSTRUCTIONS } from "../src/skills";
 import { MAX_TASKS, staleTasks, startsJob, TASK_TTL_MS, taskResult, type JobInfo, type TaskRecord } from "../src/tasks";
 import { VERSION } from "../src/version";
 import { connectAgent, getAccessToken, ORIGIN, rpc } from "./helpers";
@@ -34,7 +35,7 @@ async function post(body: unknown, headers: Record<string, string>) {
 /** Sends one request the way a 2026-07-28 client does. */
 function modern(method: string, params: Record<string, unknown> = {}, options: Options = {}) {
   const headers: Record<string, string> = { "MCP-Protocol-Version": MODERN, "Mcp-Method": method };
-  const name = params.taskId ?? params.name;
+  const name = params.taskId ?? params.name ?? (method === "resources/read" ? params.uri : undefined);
   if (typeof name === "string") headers["Mcp-Name"] = name;
   for (const [key, value] of Object.entries(options.headers ?? {})) {
     if (value === null) delete headers[key];
@@ -433,5 +434,35 @@ describe("tasks", () => {
   it("knows which tools start jobs", () => {
     expect(TOOLS.filter(startsJob).map((tool) => tool.name)).toEqual(["build", "run_command"]);
     expect(startsJob(undefined)).toBe(false);
+  });
+});
+
+describe("skills", () => {
+  it("offers them in server/discover, with the shorter instructions", async () => {
+    const { result } = (await modern("server/discover")).body;
+    expect(result.capabilities).toMatchObject({ resources: {}, extensions: { "io.modelcontextprotocol/skills": {} } });
+    expect(result.instructions).toBe(MODERN_INSTRUCTIONS);
+    expect((await rpc(token, "initialize", { protocolVersion: "2025-11-25" })).result.instructions.length).toBeGreaterThan(MODERN_INSTRUCTIONS.length);
+  });
+
+  it("lists, gets and reads each one, for clients that don't declare the extension too", async () => {
+    const list = (await modern("skills/list")).body.result;
+    expect(list).toMatchObject({ resultType: "complete", ttlMs: expect.any(Number), cacheScope: "public" });
+    expect(list.skills.length).toBe(3);
+    for (const skill of list.skills) {
+      expect((await modern("skills/get", { uri: skill.uri })).body.result.skill).toEqual(skill);
+      const [file] = (await modern("resources/read", { uri: skill.uri })).body.result.contents;
+      const bytes = new TextEncoder().encode(file.text);
+      const hex = [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].map((b) => b.toString(16).padStart(2, "0")).join("");
+      expect(skill.resources).toEqual([{ uri: skill.uri, digest: `sha256:${hex}`, size: bytes.length }]);
+    }
+    expect((await modern("resources/list")).body.result.resources.map((r: { uri: string }) => r.uri)).toEqual(list.skills.map((s: { uri: string }) => s.uri));
+  });
+
+  it("refuses unknown skills and reads whose Mcp-Name is wrong", async () => {
+    expect((await modern("skills/get", { uri: "skill://nope/SKILL.md" })).body.error.code).toBe(-32602);
+    expect((await modern("resources/read", { uri: "skill://nope/SKILL.md" })).body.error.code).toBe(-32602);
+    const wrong = await modern("resources/read", { uri: "skill://run-tests/SKILL.md" }, { headers: { "Mcp-Name": "skill://other/SKILL.md" } });
+    expect([wrong.status, wrong.body.error.code]).toEqual([400, -32020]);
   });
 });

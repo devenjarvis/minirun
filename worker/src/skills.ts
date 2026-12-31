@@ -13,7 +13,8 @@ export const SKILLS_EXTENSION_SETTINGS: Record<string, never> = {};
 /**
  * The instructions for server/discover. Some clients that use it can't load skills, so everything
  * a session can't do without is here and the skills only add detail. Claude Code cuts instructions
- * at 4,096 characters. Clients that call initialize get the full INSTRUCTIONS in mcp.ts instead.
+ * at 4,096 characters. Clients that call initialize can't load
+ * skills, so they get the full INSTRUCTIONS in mcp.ts instead.
  */
 export const MODERN_INSTRUCTIONS = `minirun builds, runs, tests and drives iOS simulator and macOS apps on the user's Mac.
 
