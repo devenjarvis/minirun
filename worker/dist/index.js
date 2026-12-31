@@ -5499,7 +5499,8 @@ var VIDEO_WINDOW = 10;
 var KEYFRAME_INTERVAL_MS = 500;
 var CALL_TIMEOUT_MS = 11 * 60 * 1e3;
 var RECONNECT_GRACE_MS = 60 * 1e3;
-var TASK_POLL_TIMEOUT_MS = 10 * 1e3;
+var TASK_POLL_TIMEOUT_MS = 45 * 1e3;
+var TASK_CANCEL_TIMEOUT_MS = 10 * 1e3;
 var DEFAULT_STREAM = { fps: 12, quality: 60, scale: 0.5, codec: "jpeg" };
 var decoder = new TextDecoder();
 function streamKey(value) {
@@ -5596,7 +5597,7 @@ var MacRelay = class extends DurableObject {
     return { job };
   }
   /** What a task is doing, from the Mac if it answers and from the relay's own notes if not. */
-  async task(id) {
+  async task(id, timeout = TASK_POLL_TIMEOUT_MS) {
     const record = await this.ctx.storage.get(taskKey(id));
     const unreachable = /* @__PURE__ */ __name((reason) => record ? { state: "unreachable", record, reason } : { state: "unknown" }, "unreachable");
     if (!this.agent()) return unreachable("the Mac is offline");
@@ -5605,7 +5606,7 @@ var MacRelay = class extends DurableObject {
     }
     let answer;
     try {
-      answer = await this.ask("get_job", { job_id: id, wait_seconds: 0 }, TASK_POLL_TIMEOUT_MS);
+      answer = await this.ask("get_job", { job_id: id, wait_seconds: 0 }, timeout);
     } catch {
       return unreachable("the Mac is reconnecting");
     }
@@ -5614,6 +5615,7 @@ var MacRelay = class extends DurableObject {
       if (record && !record.ended && job.status !== "running") {
         await this.ctx.storage.put(taskKey(id), { ...record, ended: job.status === "cancelled" ? "cancelled" : "completed" });
       }
+      if (record?.cancelRequested && job.status === "running") this.ctx.waitUntil(this.deliverCancellations());
       return { state: "known", job, result };
     }
     if (!certain) return unreachable("the Mac isn't answering");
@@ -5625,7 +5627,7 @@ var MacRelay = class extends DurableObject {
    * told when it's back, since its job would otherwise run on after the client heard it was cancelled.
    */
   async cancelTask(id) {
-    const current = await this.task(id);
+    const current = await this.task(id, TASK_CANCEL_TIMEOUT_MS);
     if (current.state === "unknown") return false;
     if (current.state === "known") {
       if (current.job.status !== "running") return true;
@@ -5639,7 +5641,7 @@ var MacRelay = class extends DurableObject {
   /** Whether the Mac got the request to cancel this job. */
   async cancelJob(id) {
     try {
-      return (await this.ask("cancel_job", { job_id: id }, TASK_POLL_TIMEOUT_MS)).certain;
+      return (await this.ask("cancel_job", { job_id: id }, TASK_CANCEL_TIMEOUT_MS)).certain;
     } catch {
       return false;
     }
@@ -5708,7 +5710,7 @@ var MacRelay = class extends DurableObject {
     return new Response(null, { status: 101, webSocket: client });
   }
   agent() {
-    return this.ctx.getWebSockets("agent")[0] ?? null;
+    return this.ctx.getWebSockets("agent").find((ws) => ws.readyState === WebSocket.OPEN) ?? null;
   }
   viewers() {
     return this.ctx.getWebSockets("viewer");
@@ -6070,7 +6072,7 @@ var MacRelay = class extends DurableObject {
     } catch {
     }
     if (role === "agent") {
-      if (this.ctx.getWebSockets("agent").every((other) => other === ws)) {
+      if (this.ctx.getWebSockets("agent").every((other) => other === ws || other.readyState !== WebSocket.OPEN)) {
         if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
         this.reconnectTimer = setTimeout(() => {
           this.reconnectTimer = null;

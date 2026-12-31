@@ -65,10 +65,11 @@ export async function rpc(token: string, method: string, params: Record<string, 
   return (await response.json()) as { result?: any; error?: { code: number; message: string } };
 }
 
-export async function connectAgent(token = "test-agent-token"): Promise<WebSocket | Response> {
+export async function connectAgent(token = "test-agent-token", { answersClose = true } = {}): Promise<WebSocket | Response> {
   const response = await SELF.fetch(`${ORIGIN}/agent`, { headers: { Upgrade: "websocket", Authorization: `Bearer ${token}` } });
   if (!response.webSocket) return response;
-  response.webSocket.accept();
+  // allowHalfOpen: the runtime doesn't answer the other side's close for us.
+  (response.webSocket as any).accept({ allowHalfOpen: !answersClose });
   return response.webSocket;
 }
 

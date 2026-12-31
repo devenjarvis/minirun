@@ -59,8 +59,8 @@ interface Call { tool: string; arguments: any }
 interface Reply { text: string; isError?: boolean; job?: JobInfo }
 
 /** A Mac that answers calls with `reply` and keeps a list of them. `reply` returning null leaves one hanging. */
-async function connectMac(reply: (call: Call) => Reply | null, { version = 7, instance = "run-1" } = {}) {
-  const socket = (await connectAgent()) as WebSocket;
+async function connectMac(reply: (call: Call) => Reply | null, { version = 7, instance = "run-1", answersClose = true } = {}) {
+  const socket = (await connectAgent(undefined, { answersClose })) as WebSocket;
   const calls: Call[] = [];
   socket.addEventListener("message", (event) => {
     if (typeof event.data !== "string") return;
@@ -391,6 +391,22 @@ describe("tasks", () => {
     mac = await connectMac(jobs.reply);
     expect((await taskCall("tasks/get", taskId)).body.result.status).toBe("working");
     await mac.disconnect();
+  });
+
+  it("uses the new connection while a replaced one lingers", async () => {
+    const jobs = fakeJobs();
+    // A Mac that lost its network never answers the close, so its old socket stays half open.
+    const old = await connectMac(jobs.reply, { answersClose: false });
+    const mac = await connectMac(jobs.reply);
+    const { taskId } = (await callTool("build")).body.result;
+    expect((await taskCall("tasks/get", taskId)).body.result.statusMessage).toContain("running for");
+    await taskCall("tasks/cancel", taskId);
+    expect(jobs.status(taskId)).toBe("cancelled");
+    expect(old.calls).toEqual([]);
+
+    await mac.disconnect();
+    expect((await callTool("build")).body.result.content[0].text).toContain("The Mac is offline");
+    await old.disconnect();
   });
 
   it("cancels a task on an offline Mac once it's back", async () => {

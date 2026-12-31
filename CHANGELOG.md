@@ -15,6 +15,9 @@ shuts down. Update the app (it rebuilds its frameworks) and the Worker: tasks ne
 - **Skills.** The Worker serves `show-work-in-pr`, `test-mac-apps` and `run-tests` with the MCP
   Skills extension, so Claude reads those details only when it needs them. The instructions every
   session gets are about 40% shorter in clients that use the new protocol.
+- **A Mac that changes networks or wakes up is reachable at once.** The relay kept using the old
+  connection until it was fully closed, which one that lost its network can put off for minutes,
+  and every tool call failed meanwhile.
 - **MCP 2026-07-28.** The Worker speaks it next to the older versions, which are unchanged. After
   updating, a connector can take up to a day to show the skills.
 

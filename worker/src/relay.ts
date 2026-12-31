@@ -124,10 +124,14 @@ const CALL_TIMEOUT_MS = 11 * 60 * 1000;
 const RECONNECT_GRACE_MS = 60 * 1000;
 
 /**
- * How long a question about a task waits for the Mac. Short, because "can't tell yet" is a fine
- * answer to a client that asks again in a few seconds.
+ * How long a poll waits for the Mac. A finished job's result can hold several images, and a slow
+ * uplink needs time for them: giving up early would ask for them all again on the next poll. Still
+ * under the 60 seconds clients give a request.
  */
-const TASK_POLL_TIMEOUT_MS = 10 * 1000;
+const TASK_POLL_TIMEOUT_MS = 45 * 1000;
+
+/** The same for each step of a cancellation, which takes two and must also fit in that request. */
+const TASK_CANCEL_TIMEOUT_MS = 10 * 1000;
 
 const DEFAULT_STREAM: StreamSettings = { fps: 12, quality: 60, scale: 0.5, codec: "jpeg" };
 
@@ -258,7 +262,7 @@ export class MacRelay extends DurableObject<Env> {
   }
 
   /** What a task is doing, from the Mac if it answers and from the relay's own notes if not. */
-  async task(id: string): Promise<TaskState> {
+  async task(id: string, timeout = TASK_POLL_TIMEOUT_MS): Promise<TaskState> {
     const record = await this.ctx.storage.get<TaskRecord>(taskKey(id));
     const unreachable = (reason: string): TaskState => record ? { state: "unreachable", record, reason } : { state: "unknown" };
     if (!this.agent()) return unreachable("the Mac is offline");
@@ -267,7 +271,7 @@ export class MacRelay extends DurableObject<Env> {
     }
     let answer: Answer;
     try {
-      answer = await this.ask("get_job", { job_id: id, wait_seconds: 0 }, TASK_POLL_TIMEOUT_MS);
+      answer = await this.ask("get_job", { job_id: id, wait_seconds: 0 }, timeout);
     } catch {
       return unreachable("the Mac is reconnecting"); // its socket closed as we sent
     }
@@ -276,6 +280,8 @@ export class MacRelay extends DurableObject<Env> {
       if (record && !record.ended && job.status !== "running") {
         await this.ctx.storage.put(taskKey(id), { ...record, ended: job.status === "cancelled" ? "cancelled" : "completed" } satisfies TaskRecord);
       }
+      // A cancellation that didn't get through on the last hello gets another try.
+      if (record?.cancelRequested && job.status === "running") this.ctx.waitUntil(this.deliverCancellations());
       return { state: "known", job, result };
     }
     if (!certain) return unreachable("the Mac isn't answering");
@@ -289,7 +295,7 @@ export class MacRelay extends DurableObject<Env> {
    * told when it's back, since its job would otherwise run on after the client heard it was cancelled.
    */
   async cancelTask(id: string): Promise<boolean> {
-    const current = await this.task(id);
+    const current = await this.task(id, TASK_CANCEL_TIMEOUT_MS);
     if (current.state === "unknown") return false;
     if (current.state === "known") {
       if (current.job.status !== "running") return true;
@@ -306,7 +312,7 @@ export class MacRelay extends DurableObject<Env> {
   /** Whether the Mac got the request to cancel this job. */
   private async cancelJob(id: string): Promise<boolean> {
     try {
-      return (await this.ask("cancel_job", { job_id: id }, TASK_POLL_TIMEOUT_MS)).certain;
+      return (await this.ask("cancel_job", { job_id: id }, TASK_CANCEL_TIMEOUT_MS)).certain;
     } catch {
       return false;
     }
@@ -384,7 +390,9 @@ export class MacRelay extends DurableObject<Env> {
   }
 
   private agent(): WebSocket | null {
-    return this.ctx.getWebSockets("agent")[0] ?? null;
+    // A replaced connection stays listed until the Mac answers its close, which one that lost its
+    // network never does. It can't be sent to any more, so only an open one counts.
+    return this.ctx.getWebSockets("agent").find((ws) => ws.readyState === WebSocket.OPEN) ?? null;
   }
 
   private viewers(): WebSocket[] {
@@ -788,7 +796,7 @@ export class MacRelay extends DurableObject<Env> {
     }
     if (role === "agent") {
       // Only report offline if this wasn't replaced by a newer connection.
-      if (this.ctx.getWebSockets("agent").every((other) => other === ws)) {
+      if (this.ctx.getWebSockets("agent").every((other) => other === ws || other.readyState !== WebSocket.OPEN)) {
         if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
         this.reconnectTimer = setTimeout(() => {
           this.reconnectTimer = null;
