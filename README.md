@@ -51,7 +51,7 @@ open ports, and no tunnel to run.
   the Tasks extension (protocol 2026-07-28), a job still running after 5 seconds is handed over as
   a task with the same id. The client checks on it and Claude gets the result, without spending
   turns on `get_job`. If the Mac goes offline meanwhile, the task stays "working" for up to 24
-  hours. This needs both the Mac and the Worker on 0.12 or later; otherwise the `get_job` flow
+  hours. This needs both the Mac and the Worker on 0.13 or later; otherwise the `get_job` flow
   above applies.
 - **Skills hold the details.** Clients on protocol 2026-07-28 get short instructions, and Claude
   loads a skill from the Worker when it needs one: `show-work-in-pr`, `test-mac-apps` or

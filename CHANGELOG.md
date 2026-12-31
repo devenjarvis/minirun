@@ -2,9 +2,8 @@
 
 ## Unreleased
 
-Long builds report back by themselves in clients with MCP Tasks. Simulators cost the Mac less
-than half as much, so more agents fit on one Mac, and minirun no longer crashes when a simulator
-shuts down. Update the app (it rebuilds its frameworks) and the Worker: tasks need both.
+Long builds report back by themselves in clients with MCP Tasks, and Claude reads the details of
+testing and sharing work only when it needs them. Update the app and the Worker: tasks need both.
 
 - **Long jobs are MCP Tasks.** When the client supports the Tasks extension, a build, test run or
   command still going after 5 seconds becomes a task: Claude carries on, and the result arrives
@@ -20,6 +19,12 @@ shuts down. Update the app (it rebuilds its frameworks) and the Worker: tasks ne
   and every tool call failed meanwhile.
 - **MCP 2026-07-28.** The Worker speaks it next to the older versions, which are unchanged. After
   updating, a connector can take up to a day to show the skills.
+
+## 0.12.0
+
+Simulators cost the Mac less than half as much, so more agents fit on one Mac, and minirun no
+longer crashes when a simulator shuts down. Update the app (from source,
+`scripts/install.sh` rebuilds the frameworks); the Worker changes only its version.
 
 - **minirun no longer crashes when a simulator it screenshotted shuts down.** FBSimulatorControl's
   `takeScreenshot` attaches a listener to the simulator's display and keeps it for good, and
