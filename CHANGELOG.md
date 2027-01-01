@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.15.0
+
+minirun can sign an iOS app and send it to TestFlight, and it's built so the wrong Apple team can't
+be used. Update the app; the Worker only changes its version number.
+
 - **TestFlight uploads.** `minirun ci testflight` archives an iOS app, signs it for the App Store
   with a certificate and profile you give it, and checks that the signed app's team, bundle ID,
   profile and build number are the ones you asked for. That's a practice run, and it sends nothing.
