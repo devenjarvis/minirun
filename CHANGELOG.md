@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Test runs no longer fill the disk through the simulators.** An app keeps its data when it's
+  reinstalled, and a simulator never purges `tmp` like an iPhone does, so a test suite that leaves
+  temporary files behind added to them on every CI run: one app reached 63 GB on one simulator in
+  three days. `run_tests` now clears the apps' `tmp` folders and compiled Core ML models (each
+  install adds its own copies) before it starts. While free disk is under `minFreeDiskGB`, minirun
+  clears them on every idle simulator too, before it deletes any checkout.
+
 ## 0.14.0
 
 Claude can run a whole flow in an app with one call, and you can see which tools agents use. Update

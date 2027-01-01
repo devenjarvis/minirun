@@ -329,7 +329,9 @@ different branches of the same app (for example, two worktrees). minirun keeps t
 - **A simulator changes hands cleanly.** When a simulator another repo used is handed to a new
   one, minirun removes the old app, takes back the permissions apps were granted and clears the
   keychain, in about a second, instead of leaving the last session's data behind. A simulator
-  that stays with the same repo (another branch, say) keeps its app and data.
+  that stays with the same repo (another branch, say) keeps its app and data, except that each
+  test run starts by clearing the apps' `tmp` folders and compiled Core ML models. Simulators
+  never purge those themselves, so they used to grow with every run.
 - **Boots don't block each other.** A new simulator's first boot can take minutes. Other sessions
   can pick, and use, their own simulators while it runs.
 - **No guessing.** Results name the simulator's UDID, and Claude passes it as `device` on later calls.
@@ -584,7 +586,7 @@ Gatekeeper prompts.
 | `maxRecordingSeconds` | `60` | Recordings stop by themselves after this |
 | `mediaInlineLimitMB` | `5` | Largest GIF to put in a PR through the Worker (10 MB on a `pr-media` branch, or this if higher); bigger ones are shrunk |
 | `workspaceCleanupDays` | `3` | Deletes checkouts nobody has used for this many days; `0` keeps them |
-| `minFreeDiskGB` | `30` | While free disk is under this, deletes the least recently used checkouts (never one a job is using or that was used in the last hour), also before making a new one; `0` turns this off |
+| `minFreeDiskGB` | `30` | While free disk is under this, clears the temporary files apps left in idle simulators, then deletes the least recently used checkouts (never one a job is using or that was used in the last hour), also before making a new one; `0` turns this off |
 | `keepTestDaemon` | `true` | Keeps one tiny macOS test session open (`xcodebuild test` of a package in `~/Library/Caches/minirun/test-daemon-keeper`) so Xcode's test daemon keeps running and tests still work after you switch away from the Mac's screen. See [How it works](#how-it-works) |
 | `slimSimulators` | `true` | Boots simulators without the background services apps under test don't need, which roughly halves what each one costs. See [Several sessions at once](#several-sessions-at-once). Applies at each simulator's next boot |
 | `slimSimulatorKeep` | MapKit, CloudKit, StoreKit, HealthKit and EventKit's services | launchd labels a slim simulator keeps running anyway, e.g. add `"com.apple.linkd"` for App Intents or `"com.apple.passd"` for Wallet. `[]` switches all of them off. The full list is `SlimSimulators.services` |

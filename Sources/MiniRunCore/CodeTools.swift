@@ -235,7 +235,11 @@ extension ToolRegistry {
                     let output: XcodeBuild.TestOutput
                     let place: String
                     if let sim = prepared.sim {
-                        output = try await self.whileUsing(sim.udid) { try await XcodeBuild.test(prepared.options, onlyTesting: only, skipTesting: skip) }
+                        output = try await self.whileUsing(sim.udid) {
+                            // Before, not after: what this run leaves can still be looked at.
+                            _ = await Task.detached { SimulatorFiles.clear(udid: sim.udid) }.value
+                            return try await XcodeBuild.test(prepared.options, onlyTesting: only, skipTesting: skip)
+                        }
                         place = "\(sim.name) (\(sim.udid))"
                     } else {
                         output = try await self.macTests.withLock("mac-ui-tests", onWait: {
