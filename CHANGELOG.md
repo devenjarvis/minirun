@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.14.0
+
+Claude can run a whole flow in an app with one call, and you can see which tools agents use. Update
+the app and the Worker: the Worker is what tells Claude to use flows.
+
 - **A call log.** `minirun serve` now writes a line to `~/Library/Logs/minirun/calls.jsonl` for each
   tool call and each finished job: which tool, for which branch, how long it took and whether it
   failed. `minirun calls` sums up the last 7 days per tool and per branch, with the commands agents
