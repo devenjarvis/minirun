@@ -1,0 +1,66 @@
+name: minirun TestFlight practice
+description: >
+  Archive the checked-out iOS app on a self-hosted minirun Mac, sign it for the App Store and check
+  the result. Nothing is sent to Apple. Apart from ci/action.yml, so that one never sees a secret.
+inputs:
+  team:
+    description: The Apple team ID to sign with. Always needed, never guessed
+    required: true
+  bundle-id:
+    description: The app's bundle ID
+    required: true
+  build-number:
+    description: This build's number, e.g. 12.1
+    required: true
+  scheme:
+    description: Scheme to archive (picked automatically if empty)
+    required: false
+  project:
+    description: An .xcworkspace or .xcodeproj, relative to the repository
+    required: false
+  configuration:
+    description: Build configuration (default Release)
+    required: false
+  certificate:
+    description: The Apple Distribution certificate and its key, a .p12 in base64
+    required: true
+  certificate-password:
+    description: The .p12's password
+    required: true
+  profile:
+    description: The App Store provisioning profile, in base64
+    required: true
+  minirun:
+    description: Path to the minirun command (found on PATH or in /Applications/minirun.app if empty)
+    required: false
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        MR_TEAM: ${{ inputs.team }}
+        MR_BUNDLE_ID: ${{ inputs.bundle-id }}
+        MR_BUILD_NUMBER: ${{ inputs.build-number }}
+        MR_SCHEME: ${{ inputs.scheme }}
+        MR_PROJECT: ${{ inputs.project }}
+        MR_CONFIGURATION: ${{ inputs.configuration }}
+        MR_BIN: ${{ inputs.minirun }}
+        MINIRUN_TF_CERTIFICATE: ${{ inputs.certificate }}
+        MINIRUN_TF_CERTIFICATE_PASSWORD: ${{ inputs.certificate-password }}
+        MINIRUN_TF_PROFILE: ${{ inputs.profile }}
+      # Inputs go through the environment, never into the script text, so they can't run as shell.
+      run: |
+        set -euo pipefail
+        bin="$MR_BIN"
+        if [[ -z "$bin" ]]; then
+          bin=$(command -v minirun || true)
+          [[ -n "$bin" ]] || bin=/Applications/minirun.app/Contents/Helpers/minirun
+        fi
+        [[ -x "$bin" ]] || { echo "::error title=minirun::No minirun on this runner. Install minirun on the Mac, or set the minirun input."; exit 3; }
+        argv=(--team "$MR_TEAM" --bundle-id "$MR_BUNDLE_ID" --build-number "$MR_BUILD_NUMBER")
+        add() { if [[ -n "$2" ]]; then argv+=("$1" "$2"); fi; }
+        add --scheme "$MR_SCHEME"
+        add --project "$MR_PROJECT"
+        add --configuration "$MR_CONFIGURATION"
+        # exec, so GitHub's cancel signal reaches minirun, which then deletes its keychain.
+        exec "$bin" ci testflight "${argv[@]}"

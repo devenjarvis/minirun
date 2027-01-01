@@ -10,6 +10,7 @@ Usage:
   minirun serve                         Connect to the relay and serve tools (run by launchd)
   minirun setup --relay URL --token T   Save relay settings to ~/.config/minirun/config.json
         [--device "iPhone 17 Pro"] [--allow-shell] [--workspaces DIR]
+        [--release-team ID]             Let `minirun ci testflight` sign for this Apple team
   minirun worker deploy                 Deploy or update the Cloudflare Worker (see `minirun worker help`)
   minirun agent install|uninstall       Run `minirun serve` from this binary at login (a LaunchAgent)
   minirun status [--json]               Show what the running `minirun serve` is doing
@@ -21,6 +22,8 @@ Usage:
         failed in the last N days (default 7); --json prints the log's lines
   minirun ci build|test|swift-test|sync Run a CI job's build or tests through minirun serve
         [--scheme S] [--project P] ...  (see `minirun ci --help`)
+  minirun ci testflight                 Archive and sign an app for TestFlight, and check the result
+        --team ID --bundle-id ID ...    (see `minirun ci testflight --help`)
   minirun version
 """
 
@@ -53,6 +56,12 @@ func main() async {
         if let token = option("--token", in: args) { config.agentToken = token }
         if let device = option("--device", in: args) { config.defaultDevice = device }
         if let dir = option("--workspaces", in: args) { config.workspaceRoot = (dir as NSString).expandingTildeInPath }
+        if args.contains("--release-team") {
+            guard let team = option("--release-team", in: args), TestFlightRequest.isTeamID(team) else {
+                fail("--release-team needs an Apple team ID: 10 capital letters and digits.")
+            }
+            if !config.releaseTeams.contains(team) { config.releaseTeams.append(team) }
+        }
         if args.contains("--allow-shell") { config.allowShell = true }
         if args.contains("--no-shell") { config.allowShell = false }
         do { try config.save() } catch { fail("Could not save config: \(error.localizedDescription)") }
@@ -161,6 +170,7 @@ func main() async {
         }
 
     case "ci":
+        if args.dropFirst().first == "testflight" { exit(await runTestFlight(Array(args.dropFirst(2)), config: config)) }
         exit(runCI(Array(args.dropFirst())))
 
     case "version", "--version", "-v":
@@ -210,6 +220,40 @@ func runCI(_ argv: [String]) -> Int32 {
     }
     defer { sources.forEach { $0.cancel() } }
     return follower.follow(started, cancelled: { cancelled.isSet })
+}
+
+/// `minirun ci testflight`: runs in this process and not in `minirun serve`, which never sees its
+/// secrets. SIGINT and SIGTERM stop it, and it still deletes its keychain and the signed app.
+@MainActor
+func runTestFlight(_ argv: [String], config: MiniRunConfig) async -> Int32 {
+    let environment = ProcessInfo.processInfo.environment
+    TestFlightSecrets.removeFromEnvironment(environment)
+    let work = Task.detached { () async -> Int32 in
+        do {
+            let request = try TestFlightRequest.parse(argv, environment: environment, currentDirectory: FileManager.default.currentDirectoryPath)
+            try request.checkAllowed(teams: config.releaseTeams)
+            let secrets = try TestFlightSecrets(environment: environment)
+            let text = try await TestFlightRun(request: request, secrets: secrets, output: { print($0); fflush(stdout) }).run()
+            print(text)
+            return 0
+        } catch {
+            let text = Task.isCancelled ? "Cancelled. Nothing was sent." : error.localizedDescription
+            if argv.contains("-h") || argv.contains("--help") { print(text); return 0 }
+            print(text)
+            if environment["GITHUB_ACTIONS"] == "true" { print("::error title=minirun testflight::\(CIAnnotations.escapeData(String(text.prefix(900))))") }
+            return CIFollower.failed
+        }
+    }
+    var sources: [DispatchSourceSignal] = []
+    for signo in [SIGINT, SIGTERM] {
+        signal(signo, SIG_IGN)
+        let source = DispatchSource.makeSignalSource(signal: signo, queue: .global())
+        source.setEventHandler { work.cancel() }
+        source.resume()
+        sources.append(source)
+    }
+    defer { sources.forEach { $0.cancel() } }
+    return await work.value
 }
 
 /// Set from a signal handler's queue, read by the follower.

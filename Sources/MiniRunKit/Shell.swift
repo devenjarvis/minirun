@@ -57,8 +57,11 @@ public enum Shell {
             process.arguments = [executable] + arguments
         }
         if let cwd { process.currentDirectoryURL = URL(fileURLWithPath: cwd) }
-        if let environment {
-            process.environment = ProcessInfo.processInfo.environment.merging(environment) { _, new in new }
+        var inherited = ProcessInfo.processInfo.environment
+        if let environment { inherited.merge(environment) { _, new in new } }
+        // `minirun ci testflight`'s secrets stop here: it runs the project's own build scripts.
+        if environment != nil || inherited.keys.contains(where: TestFlightSecrets.isSecret) {
+            process.environment = inherited.filter { !TestFlightSecrets.isSecret($0.key) }
         }
 
         let stdoutPipe = Pipe()

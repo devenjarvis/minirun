@@ -1,0 +1,185 @@
+import Foundation
+import MiniRunKit
+import Security
+
+/// Does what `minirun ci testflight` asks: checks the secrets, archives, signs, and checks the
+/// signed app. See `TestFlightRequest` for why it's built this way.
+public struct TestFlightRun: Sendable {
+    let request: TestFlightRequest
+    let secrets: TestFlightSecrets
+    let output: @Sendable (String) -> Void
+
+    public init(request: TestFlightRequest, secrets: TestFlightSecrets, output: @escaping @Sendable (String) -> Void) {
+        self.request = request
+        self.secrets = secrets
+        self.output = output
+    }
+
+    /// Returns what to tell the person who started it. Throws if anything isn't as asked.
+    public func run() async throws -> String {
+        let folder = try Self.makeWorkFolder()
+        defer { try? FileManager.default.removeItem(atPath: folder) }
+        // One each: a program's output replaces what its log file held.
+        let archiveLog = Self.newLog("archive"), exportLog = Self.newLog("export")
+        output("Practice run for \(request.bundleID) build \(request.build), team \(request.team). Nothing is sent to Apple.")
+
+        // First, and without building anything, that the secrets are for this team and this app.
+        let profile = try await decodeProfile(secrets.profile)
+        try profile.check(team: request.team, bundleID: request.bundleID)
+        try await withKeychain(folder) { _, identity in
+            try Self.subject(of: identity.certificate).check(team: request.team)
+            try identity.check(allowedBy: profile)
+        }
+        output("The certificate and the profile \"\(profile.name)\" are team \(request.team)'s, for this app.")
+
+        let archive = try await archive(in: folder, log: archiveLog)
+        let (ipa, app) = try await withKeychain(folder) { keychain, identity in
+            try await keychain.setSearched(true)
+            let ipa = try await export(archive, identity: identity, profile: profile, in: folder, log: exportLog)
+            return (ipa, try await inspect(ipa, identity: identity, profile: profile, in: folder))
+        }
+        let size = (try? FileManager.default.attributesOfItem(atPath: ipa)[.size] as? Int) ?? 0
+        output("The signed app is \(app.bundleID) \(app.version) (\(app.build)), signed by team \(app.signatureTeam), \(size / 1_000_000) MB.")
+        return "Practice run passed. Nothing was sent, and the signed app was deleted.\nLogs: \(archiveLog.path)\n      \(exportLog.path)"
+    }
+
+    private func withKeychain<T: Sendable>(_ folder: String, _ body: @Sendable (SigningKeychain, SigningIdentity) async throws -> T) async throws -> T {
+        try await SigningKeychain.with(
+            folder: folder, certificate: secrets.certificate, password: secrets.certificatePassword,
+            run: { try await Shell.run($0, $1, timeout: 30, stdin: $2) }, body
+        )
+    }
+
+    // MARK: Build
+
+    /// An unsigned archive from a build folder of its own. Not the checkout's or the shared
+    /// cache's: those are filled by every branch's builds.
+    private func archive(in folder: String, log: URL) async throws -> String {
+        var options = XcodeBuild.Options(directory: request.directory, project: request.project, scheme: request.scheme)
+        options.configuration = request.configuration
+        options.log = log
+        let (container, scheme) = try await XcodeBuild.resolveScheme(options)
+        guard !container.isPackage else { throw ToolError("This is a Swift package. Pass --project with the app's project or workspace.") }
+        let common = container.flags + [
+            "-scheme", scheme, "-configuration", request.configuration, "-destination", "generic/platform=iOS",
+            "-derivedDataPath", folder + "/DerivedData", "-skipPackagePluginValidation", "-skipMacroValidation",
+        ] + request.archiveSettings
+        let settings = try await Shell.check("/usr/bin/xcrun", ["xcodebuild", "-showBuildSettings", "-json"] + common, cwd: request.directory, timeout: 600, what: "xcodebuild -showBuildSettings")
+        let entitled = try TestFlightRequest.targetsWithEntitlements(buildSettings: Data(settings.stdout.utf8))
+        guard entitled.isEmpty else {
+            throw ToolError("\(entitled.joined(separator: ", ")) has an entitlements file (CODE_SIGN_ENTITLEMENTS). minirun can't sign an app with entitlements for TestFlight yet: they'd be missing from it.")
+        }
+
+        output("Archiving \(scheme) (\(request.configuration)). This takes a few minutes…")
+        let path = folder + "/App.xcarchive"
+        let result = try await xcodebuild(common + ["-archivePath", path, "archive"], timeout: 3600, log: log)
+        guard result.succeeded else { throw ToolError(XcodeBuild.failureReport("Archiving \(scheme)", result: result)) }
+        output("Archived in \(Int(result.duration))s.")
+        return path
+    }
+
+    private func export(_ archive: String, identity: SigningIdentity, profile: ProvisioningProfile, in folder: String, log: URL) async throws -> String {
+        let options = folder + "/ExportOptions.plist", out = folder + "/Export"
+        try request.exportOptions(identity: identity.hash, profile: profile).write(to: URL(fileURLWithPath: options))
+        let installed = try Self.install(secrets.profile, uuid: profile.uuid)
+        defer { installed.map { try? FileManager.default.removeItem(atPath: $0) } }
+        // Never -allowProvisioningUpdates: without it xcodebuild has no business with Apple's servers.
+        let result = try await xcodebuild(["-exportArchive", "-archivePath", archive, "-exportPath", out, "-exportOptionsPlist", options], timeout: 900, log: log)
+        guard result.succeeded else { throw ToolError(XcodeBuild.failureReport("Signing the app", result: result)) }
+        let found = try FileManager.default.contentsOfDirectory(atPath: out).filter { $0.hasSuffix(".ipa") }
+        guard found.count == 1 else { throw ToolError("Stopped: the export made \(found.count) .ipa files instead of one.") }
+        return out + "/" + found[0]
+    }
+
+    private func xcodebuild(_ arguments: [String], timeout: TimeInterval, log: URL) async throws -> ShellResult {
+        let result = try await Shell.run("/usr/bin/xcrun", ["xcodebuild"] + arguments, cwd: request.directory, timeout: timeout, stallTimeout: 600, logURL: log)
+        try Task.checkCancellation()
+        return result
+    }
+
+    /// Puts the profile where Xcode looks. Returns where, or nil if it was there already.
+    private static func install(_ profile: Data, uuid: String) throws -> String? {
+        let folder = MiniRunConfig.home + "/Library/Developer/Xcode/UserData/Provisioning Profiles"
+        let path = "\(folder)/\(uuid).mobileprovision"
+        guard !FileManager.default.fileExists(atPath: path) else { return nil }
+        try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
+        try profile.write(to: URL(fileURLWithPath: path))
+        return path
+    }
+
+    // MARK: Checks
+
+    /// Opens the .ipa and checks what's in it against what was asked for.
+    private func inspect(_ ipa: String, identity: SigningIdentity, profile: ProvisioningProfile, in folder: String) async throws -> SignedApp {
+        let fm = FileManager.default
+        let opened = folder + "/Opened"
+        try await Shell.check("/usr/bin/ditto", ["-x", "-k", ipa, opened], timeout: 300, what: "Opening the .ipa")
+        let apps = try fm.contentsOfDirectory(atPath: opened + "/Payload").filter { $0.hasSuffix(".app") }
+        guard apps.count == 1 else { throw ToolError("Stopped: the .ipa holds \(apps.count) apps instead of one.") }
+        let app = opened + "/Payload/" + apps[0]
+        for part in ["PlugIns", "Extensions", "Watch", "AppClips"] where fm.fileExists(atPath: app + "/" + part) {
+            throw ToolError("Stopped: the app has a \(part) folder. minirun can't check apps with extensions, App Clips or watch apps yet.")
+        }
+
+        // codesign checks every file against the signature, and that Apple issued the certificate to this team.
+        let requirement = SignedApp.requirement(team: request.team)
+        for code in [app] + Self.frameworks(in: app) {
+            let verified = try await Shell.run("/usr/bin/codesign", ["--verify", "--strict", "--deep", "-R", requirement, code])
+            guard verified.succeeded else {
+                throw ToolError("Stopped: codesign says \((code as NSString).lastPathComponent) isn't properly signed by team \(request.team). Nothing was sent.\n\(verified.tail(1000))")
+            }
+        }
+        let details = try await Shell.check("/usr/bin/codesign", ["-dvv", app], what: "Reading the app's signature")
+        let entitlements = try await Shell.check("/usr/bin/codesign", ["-d", "--entitlements", "-", "--xml", app], what: "Reading the app's entitlements")
+        try await Shell.check("/usr/bin/codesign", ["-d", "--extract-certificates=\(folder)/signer", app], what: "Reading the app's certificate")
+        let signed = try SignedApp(
+            infoPlist: Data(contentsOf: URL(fileURLWithPath: app + "/Info.plist")), codesign: details.stderr,
+            entitlements: Data(entitlements.stdout.utf8), certificate: Data(contentsOf: URL(fileURLWithPath: folder + "/signer0"))
+        )
+        let embedded = try await decodeProfile(Data(contentsOf: URL(fileURLWithPath: app + "/embedded.mobileprovision")))
+        try signed.check(request, identity: identity, profile: profile, embedded: embedded)
+        return signed
+    }
+
+    private static func frameworks(in app: String) -> [String] {
+        let folder = app + "/Frameworks"
+        return ((try? FileManager.default.contentsOfDirectory(atPath: folder)) ?? []).sorted().map { folder + "/" + $0 }
+    }
+
+    private func decodeProfile(_ data: Data) async throws -> ProvisioningProfile {
+        let decoded = try await Shell.run("/usr/bin/security", ["cms", "-D"], timeout: 30, stdin: data)
+        guard decoded.succeeded else { throw ToolError("MINIRUN_TF_PROFILE isn't a provisioning profile. Download the App Store profile (.mobileprovision) again.") }
+        return try ProvisioningProfile(plist: Data(decoded.stdout.utf8))
+    }
+
+    static func subject(of certificate: Data) throws -> CertificateSubject {
+        guard let parsed = SecCertificateCreateWithData(nil, certificate as CFData),
+              let values = SecCertificateCopyValues(parsed, [kSecOIDX509V1SubjectName] as CFArray, nil) as? [String: Any],
+              let subject = values[kSecOIDX509V1SubjectName as String] as? [String: Any],
+              let parts = subject[kSecPropertyKeyValue as String] as? [[String: Any]] else {
+            throw ToolError("Couldn't read who the certificate belongs to.")
+        }
+        func all(_ oid: CFString) -> [String] {
+            parts.filter { $0[kSecPropertyKeyLabel as String] as? String == oid as String }.compactMap { $0[kSecPropertyKeyValue as String] as? String }
+        }
+        return CertificateSubject(commonName: all(kSecOIDCommonName).first ?? "", organizationalUnits: all(kSecOIDOrganizationalUnitName))
+    }
+
+    // MARK: Files
+
+    /// Only this user can look inside. In the runner's temporary folder when there is one, which
+    /// GitHub's runner empties before the next job if this process is killed.
+    private static func makeWorkFolder() throws -> String {
+        let root = ProcessInfo.processInfo.environment["RUNNER_TEMP"].flatMap { $0.isEmpty ? nil : $0 } ?? NSTemporaryDirectory()
+        let folder = URL(fileURLWithPath: root).appendingPathComponent("minirun-testflight-" + UUID().uuidString).path
+        try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+        return folder
+    }
+
+    private static func newLog(_ step: String) -> URL {
+        let folder = URL(fileURLWithPath: LaunchAgent.logPath).deletingLastPathComponent().appendingPathComponent("jobs")
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-")
+        return folder.appendingPathComponent("\(stamp)-testflight-\(step).log")
+    }
+}
