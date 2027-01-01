@@ -20,8 +20,8 @@ Usage:
   minirun call TOOL ['{"json":"args"}'] Run one tool locally (images are saved to /tmp)
   minirun calls [--days N] [--json]     Show which tools were called, how long they took and what
         failed in the last N days (default 7); --json prints the log's lines
-  minirun ci build|test|swift-test|sync Run a CI job's build or tests through minirun serve
-        [--scheme S] [--project P] ...  (see `minirun ci --help`)
+  minirun ci build|test|swift-test|sync|launch   Run a CI job's build, tests or launch check
+        through minirun serve: [--scheme S] [--project P] ...  (see `minirun ci --help`)
   minirun ci testflight                 Archive, sign and check an app, and with --upload send it to TestFlight
         --team ID --bundle-id ID ...    (see `minirun ci testflight --help`)
   minirun version
@@ -199,7 +199,8 @@ func runCI(_ argv: [String]) -> Int32 {
     let follower = CIFollower(
         send: { try ControlProtocol.send($0, timeout: 60) },
         output: { line in print(line); fflush(stdout) },
-        stepSummary: environment["GITHUB_STEP_SUMMARY"]
+        stepSummary: environment["GITHUB_STEP_SUMMARY"],
+        outputs: environment["GITHUB_OUTPUT"]
     )
     let started: ControlProtocol.JobReport
     do {
@@ -236,7 +237,7 @@ final class Latest<Value: Sendable>: @unchecked Sendable {
 func runTestFlight(_ argv: [String], config: MiniRunConfig) async -> Int32 {
     let environment = ProcessInfo.processInfo.environment
     TestFlightSecrets.removeFromEnvironment(environment)
-    let outputs = Latest<TestFlightOutputs>()
+    let outputs = Latest<StepOutputs>()
     let work = Task.detached { () async -> Int32 in
         defer { if let path = environment["GITHUB_OUTPUT"] { outputs.value?.write(to: path) } }
         do {

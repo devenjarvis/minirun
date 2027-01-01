@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **CI can check that an app opens.** `minirun ci launch`, or `command: launch` in the action, builds
+  an app, opens it on a simulator like a new install, and fails if what you expect doesn't come up or
+  the app doesn't stay up. A failure leaves a screenshot and the crash report. `runtime` picks the
+  iOS version. `build` and `test` take a `device` too.
+
 ## 0.15.0
 
 minirun can sign an iOS app and send it to TestFlight, and it's built so the wrong Apple team can't

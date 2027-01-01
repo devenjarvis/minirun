@@ -196,8 +196,8 @@ public struct TestFlightRequest: Equatable, Sendable {
     }
 }
 
-/// What a run found out, for the workflow's later steps (`GITHUB_OUTPUT`). None of it is secret.
-public struct TestFlightOutputs: Equatable, Sendable {
+/// What `minirun ci` found out, for the workflow's later steps (`GITHUB_OUTPUT`). Never a secret.
+public struct StepOutputs: Equatable, Sendable {
     public var values: [(name: String, value: String)] = []
     public init() {}
 

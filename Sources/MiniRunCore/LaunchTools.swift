@@ -1,0 +1,143 @@
+import Darwin
+import Foundation
+import MiniRunKit
+import MiniRunSim
+
+/// check_launch: `minirun ci launch`. Builds an app, opens it on a simulator and says whether it
+/// came up and stayed up.
+extension ToolRegistry {
+    func registerLaunchCheck() {
+        let source = Self.sourceProperties
+        registerUnlisted(ToolDefinition(
+            name: "check_launch",
+            description: "For minirun ci launch: build an iOS app, install it on a simulator without its earlier data, launch it, and fail if it doesn't open or stay up.",
+            properties: source.merging(Self.deviceProperty) { a, _ in a }.merging(Self.waitProperty) { a, _ in a }.merging([
+                "configuration": Schema.string("Build configuration (default Debug)."),
+                "extra_args": Schema.stringArray("Extra xcodebuild arguments."),
+                "runtime": Schema.string("The iOS version to use, e.g. 26.0, or 26 for any 26."),
+                "launch_arguments": Schema.stringArray("Arguments passed to the app at launch."),
+                "expect": Schema.stringArray("Ids, labels or values of elements that have to come up."),
+                "expect_timeout_seconds": Schema.number("How long they may take (default 30).", minimum: 1, maximum: LaunchCheck.maxTimeout),
+                "settle_seconds": Schema.number("How long the app has to stay up after that (default 5).", minimum: 1, maximum: LaunchCheck.maxSettle),
+                "timeout_seconds": Schema.integer("Stop the build after this long (default 3600).", minimum: 60, maximum: 7200),
+                "stall_seconds": Schema.integer("Stop the build if it prints nothing for this long (default 900).", minimum: 60, maximum: 3600),
+            ]) { a, _ in a }
+        )) { [self] args in
+            let workspace = try workspaceLabel(args)
+            if MacAppID.isMacDevice(args.string("device")) || (args.string("platform") ?? "ios") != "ios" {
+                throw ToolError("The launch check opens iOS apps on a simulator only.")
+            }
+            let check = LaunchCheck(
+                expect: args.strings("expect"),
+                timeout: min(LaunchCheck.maxTimeout, args.double("expect_timeout_seconds") ?? LaunchCheck.defaultTimeout),
+                settle: min(LaunchCheck.maxSettle, args.double("settle_seconds") ?? LaunchCheck.defaultSettle)
+            )
+            try await refuseOthersSimulator(args.string("device"), workspace: workspace)
+            let log = newLogURL("launch")
+            return await runAsJob(args, title: "launch check \(workspace)", log: log) { [self] in try await releasingCI(workspace) {
+                let (sim, note) = try await workspaceDevice(args, workspace: workspace, waiting: { XcodeBuild.appendLog(log, $0) })
+                if let runtime = args.string("runtime"), !SimulatorPicker.runs(runtime, on: sim) {
+                    throw ToolError("\(sim.name) runs \(sim.runtimeName), not iOS \(runtime). Leave device out, or name one that does.")
+                }
+                return try await whileUsing(sim.udid) { () async throws -> ToolResult in
+                    let (output, bundle) = try await installForLaunch(args, workspace: workspace, on: (sim, note), log: log, fresh: true)
+                    let report = try await openAndCheck(bundle, on: sim, arguments: args.strings("launch_arguments"), check: check, log: log)
+                    let place = "\(sim.name) (\(sim.runtimeName), \(sim.udid))"
+                    let lines = ["\(bundle) on \(place): \(report.opened ? "opened" : "FAILED")", report.text, describe(output, log: log), note]
+                    return ToolResult([.text(lines.compactMap { $0 }.joined(separator: "\n"))], isError: !report.opened)
+                }
+            } }
+        }
+    }
+
+    /// A simulator named by UDID is otherwise handed over whoever it's reserved for, and this
+    /// deletes the app and its data on it.
+    private func refuseOthersSimulator(_ device: String?, workspace: String) async throws {
+        guard let device, let owner = await claims.claim(device.uppercased())?.label, owner != workspace else { return }
+        throw ToolError("Simulator \(device) is reserved for \(owner). Leave device out and minirun picks one for \(workspace).")
+    }
+
+    /// Builds the commit the call names and installs it. With `fresh`, the app and its data go first.
+    private func installForLaunch(
+        _ args: ToolArguments, workspace: String, on early: EarlySimulator, log: URL, fresh: Bool
+    ) async throws -> (XcodeBuild.BuildOutput, bundle: String) {
+        // Hold the checkout through the install, so another build can't replace the .app first.
+        try await withCheckout(args, log: log) { () async throws -> (XcodeBuild.BuildOutput, bundle: String) in
+            var build = args.raw
+            build["platform"] = "ios"
+            var prepared = try await prepareBuild(ToolArguments(.object(build)), workspace: workspace, log: log, early: early)
+            if let timeout = args.int("timeout_seconds") { prepared.options.timeout = TimeInterval(timeout) }
+            if let stall = args.int("stall_seconds") { prepared.options.stallTimeout = TimeInterval(stall) }
+            let output = try await XcodeBuild.build(prepared.options)
+            guard let product = output.product, let bundle = product.bundleIdentifier else {
+                throw ToolError("Built \(output.scheme), but it doesn't produce an iOS app to launch.")
+            }
+            let udid = early.device.udid
+            // Uninstalling an app that isn't there is an error, and no problem.
+            if fresh { try? await Simctl.uninstall(udid, bundleID: bundle) }
+            try await Simctl.install(udid, appPath: product.appPath)
+            await claims.noteApp(udid, bundleID: bundle)
+            return (output, bundle)
+        }
+    }
+
+    private func openAndCheck(
+        _ bundle: String, on sim: XcodeParsing.SimDevice, arguments: [String], check: LaunchCheck, log: URL
+    ) async throws -> (opened: Bool, text: String) {
+        let started = Date()
+        let printed = Simctl.AppOutput(udid: sim.udid)
+        defer { printed.delete() }
+        let launched = try await Simctl.launch(sim.udid, bundleID: bundle, arguments: arguments, printingTo: printed)
+        guard let pid = Int(launched), pid > 0 else { throw ToolError("Launching \(bundle) gave no process id.") }
+        await SimulatorDriver.shared.forgetCoordinateMapping(udid: sim.udid)
+        let outcome = try await check.run(pid: pid, driver: SimulatorLaunchDriver(udid: sim.udid, pid: pid_t(pid)))
+        var lines: [String]
+        let crashed: Bool
+        switch outcome {
+        case .opened(let text): return (true, text)
+        case .gone(let text): (lines, crashed) = ([text], true)
+        case .wrong(let text): (lines, crashed) = ([text], false)
+        }
+        if let picture = try? await SimulatorDriver.shared.screenshotJPEG(udid: sim.udid, scale: 0.5) {
+            let path = log.deletingPathExtension().path + ".jpg"
+            if (try? picture.data.write(to: URL(fileURLWithPath: path))) != nil { lines.append(LaunchCheck.screenshotPrefix + path) }
+        }
+        let (stdout, stderr) = printed.read()
+        // Swift's "Fatal error: …" is here, and not in the crash report.
+        let said = stderr.split(separator: "\n").suffix(10)
+        if !said.isEmpty { lines += ["The last it printed to stderr:"] + said.map { "  " + Shell.tail(String($0), limit: 500) } }
+        if crashed {
+            if let crash = try await crashReport(pid: pid, since: started) {
+                lines += ["Crash report: \(crash.path)", crash.report.summary]
+            } else {
+                lines.append("No crash report came within \(Self.crashReportSeconds)s. It may have quit by itself, or the report is late: look in ~/Library/Logs/DiagnosticReports.")
+            }
+        }
+        XcodeBuild.appendLog(log, "\nWhat the app printed:\n\(stdout)\n\(stderr)\n")
+        if let process = await Simctl.executableName(sim.udid, bundleID: bundle),
+           let logged = try? await Simctl.logs(sim.udid, process: process, seconds: Int(Date().timeIntervalSince(started)) + 5, filter: nil) {
+            XcodeBuild.appendLog(log, "\nWhat \(process) logged:\n\(logged)\n")
+        }
+        return (false, lines.joined(separator: "\n"))
+    }
+
+    private static let crashReportSeconds = 45
+
+    /// macOS writes the report some time after the crash: 26 seconds has been seen.
+    private func crashReport(pid: Int, since start: Date) async throws -> (path: String, report: CrashReport)? {
+        for _ in 0..<Self.crashReportSeconds {
+            if let found = CrashReport.find(pid: pid, since: start) { return found }
+            try await Task.sleep(nanoseconds: 1_000_000_000)
+        }
+        return nil
+    }
+}
+
+private struct SimulatorLaunchDriver: LaunchDriver {
+    let udid: String
+    let pid: pid_t
+
+    /// A simulator's apps are ordinary processes of the Mac.
+    func isRunning() async -> Bool { kill(pid, 0) == 0 }
+    func readScreen() async throws -> Data { try await SimulatorDriver.shared.describeUI(udid: udid) }
+}

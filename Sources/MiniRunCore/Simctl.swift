@@ -59,8 +59,9 @@ enum Simctl {
     }
 
     /// Launches an app and returns its pid.
-    static func launch(_ udid: String, bundleID: String, arguments: [String] = [], environment: [String: String] = [:], terminateExisting: Bool = true) async throws -> String {
+    static func launch(_ udid: String, bundleID: String, arguments: [String] = [], environment: [String: String] = [:], terminateExisting: Bool = true, printingTo output: AppOutput? = nil) async throws -> String {
         var args = ["launch"]
+        if let output { args += ["--stdout=\(output.stdout)", "--stderr=\(output.stderr)"] }
         if terminateExisting { args.append("--terminate-running-process") }
         args += [udid, bundleID] + arguments
         // simctl forwards SIMCTL_CHILD_* variables into the launched app's environment.
@@ -69,6 +70,25 @@ enum Simctl {
         guard result.succeeded else { throw ToolError("Launching \(bundleID) failed:\n\(result.tail(2000))") }
         // Output: "com.example.app: 12345"
         return result.stdout.split(separator: ":").last.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) } ?? ""
+    }
+
+    /// Files an app's stdout and stderr go to. simctl takes the paths as the simulator sees them,
+    /// so they're in its own tmp.
+    struct AppOutput {
+        private let name = "/tmp/minirun-launch-" + UUID().uuidString
+        private let data: String
+        var stdout: String { name + ".out" }
+        var stderr: String { name + ".err" }
+
+        init(udid: String) { data = SimulatorFiles.devicesFolder + "/\(udid)/data" }
+
+        /// What it printed so far, and nothing if that can't be read.
+        func read() -> (stdout: String, stderr: String) {
+            func text(_ path: String) -> String { FileManager.default.contents(atPath: data + path).map { String(decoding: $0, as: UTF8.self) } ?? "" }
+            return (text(stdout), text(stderr))
+        }
+
+        func delete() { for path in [stdout, stderr] { try? FileManager.default.removeItem(atPath: data + path) } }
     }
 
     static func terminate(_ udid: String, bundleID: String) async throws {
