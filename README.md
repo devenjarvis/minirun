@@ -697,8 +697,8 @@ stay up. Tests mostly run a Debug build, so a Release build that crashes at laun
           configuration: Release
           expect: |                            # ids, labels or values that have to be on screen
             tapButton
-          settle: 5                            # and the app still has to run this many seconds later
-          # launch-args: |, expect-timeout: 30, runtime: 26.0, device …
+          settle: 5                            # and still be there this many seconds later
+          # launch-args: |, expect-timeout: 30, runtime: "26.0", device …
       - if: failure() && steps.opens.outputs.screenshot
         uses: actions/upload-artifact@v4
         with: { name: screenshot, path: "${{ steps.opens.outputs.screenshot }}" }
@@ -706,9 +706,9 @@ stay up. Tests mostly run a Debug build, so a Release build that crashes at laun
 
 Any earlier copy of the app on that simulator is deleted first, **with its data**, so every run starts
 like a new install. A failure says what was on the screen and what the app printed last, and gives the crash
-report if macOS wrote one. The simulator is the job's own until it ends. With `runtime`, one
-that runs that version has to be free or able to boot: with every place taken by other versions the
-job waits up to 10 minutes, then fails.
+report if macOS wrote one. The simulator is the job's own until it ends. With `runtime`
+(in quotes, or YAML makes `26.0` into 26), one that runs that version has to be free or able to boot: with every place taken by other versions the
+job waits up to 10 minutes, then fails. One started for it is shut down again afterwards.
 
 **Updating over an older build.** With `update-from`, the older commit's build is installed and opened
 first, then the new one is installed over it, as an update does, and has to open with the data the old

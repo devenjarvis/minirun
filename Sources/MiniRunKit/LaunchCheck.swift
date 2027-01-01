@@ -30,6 +30,8 @@ public struct LaunchCheck: Equatable, Sendable {
     public static let defaultTimeout = 30.0, maxTimeout = 300.0
     public static let defaultSettle = 5.0, maxSettle = 60.0
     static let poll = 0.5
+    /// How long the last look may take to find the app as it was.
+    static let recheckTime = 10.0
     /// Starts the line of a result that says where the picture of a failed launch is.
     public static let screenshotPrefix = "Screenshot: "
 
@@ -81,12 +83,29 @@ public struct LaunchCheck: Equatable, Sendable {
                 return .gone("The app opened, then quit or crashed \(Self.seconds(driver.now() - opened)) later.")
             }
         }
-        // A tree that can't be read now isn't the app's fault: it was fine, and it still runs.
-        if let data = try? await driver.readScreen(), let tree = ScreenTree(json: data), tree.systemPrompt == nil,
-           let front = tree.app, front.pid != nil, front.pid != pid {
-            return .wrong("The app opened, but \(Self.seconds(settle)) later \(front.description) was in front.")
+        // And it has to still show it: one that hangs or goes blank keeps running. A few tries,
+        // because one read can fail on a busy Mac. A prompt from iOS may have come over it by now.
+        let recheck = driver.now()
+        while true {
+            guard await driver.isRunning() else { return .gone("The app opened, then quit or crashed \(Self.seconds(driver.now() - opened)) later.") }
+            do {
+                guard let tree = ScreenTree(json: try await driver.readScreen()) else { throw ToolError("the accessibility tree came back empty.") }
+                trouble = nil
+                last = tree
+                if tree.systemPrompt != nil || (tree.app?.pid == pid && notFound(in: tree).isEmpty) { break }
+            } catch {
+                try Task.checkCancellation()
+                if error is CancellationError { throw error }
+                trouble = error.localizedDescription
+            }
+            guard driver.now() - recheck < Self.recheckTime else {
+                let after = Self.seconds(driver.now() - opened)
+                if let trouble { return .wrong("The app opened, but \(after) later the screen couldn't be read, so it may hang: \(trouble)") }
+                if let front = last?.app, front.pid != pid { return .wrong("The app opened, but \(after) later \(front.description) was in front.") }
+                return .wrong("The app opened, but \(after) later it no longer showed " + (last.map { notFound(in: $0) } ?? expect).map(Self.quoted).joined(separator: ", ") + ".")
+            }
+            try await driver.sleep(Self.poll)
         }
-        try Task.checkCancellation()
         let what = expect.isEmpty ? "" : " showing " + expect.map(Self.quoted).joined(separator: ", ")
         return .opened("Opened in \(Self.seconds(opened - started))\(what), and still running \(Self.seconds(settle)) later.")
     }

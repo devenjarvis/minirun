@@ -155,7 +155,8 @@ public final class ToolRegistry: @unchecked Sendable {
     /// `SimulatorPicker.target`). If every simulator is in use it waits up to
     /// `simulatorWaitSeconds` for one, calling `waiting` once, rather than failing straight away.
     /// The pick and reservation happen under the allocation lock; waiting for a boot doesn't.
-    func workspaceDevice(_ args: ToolArguments, workspace: String, waiting: (@Sendable (String) -> Void)? = nil) async throws -> (device: XcodeParsing.SimDevice, note: String?) {
+    /// With `onlyOwn`, a `device` named by UDID is refused when it's reserved for other work.
+    func workspaceDevice(_ args: ToolArguments, workspace: String, onlyOwn: Bool = false, waiting: (@Sendable (String) -> Void)? = nil) async throws -> (device: XcodeParsing.SimDevice, note: String?) {
         enum Pick { case got(Allocation, SimulatorHandOver.Cleanup?), full(String) }
         let started = Date()
         var announced = false
@@ -168,6 +169,9 @@ public final class ToolRegistry: @unchecked Sendable {
                     busy: await busySimulators(), runtime: args.string("runtime")
                 )
                 if case .full(let message) = choice { return .full(message) }
+                if onlyOwn, args.string("device") != nil, case .use(let named, _) = choice, let owner = current[named.udid]?.label, owner != workspace {
+                    throw ToolError("Simulator \(named.name) (\(named.udid)) is reserved for \(owner). Leave device out and minirun picks one for \(workspace).")
+                }
                 var allocated = try await realize(choice, boot: true)
                 let previousClaim = await claims.claim(allocated.device.udid)
                 let cleanup = SimulatorHandOver.cleanup(previous: previousClaim, to: workspace)

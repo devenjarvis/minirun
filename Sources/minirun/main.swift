@@ -220,7 +220,7 @@ func runCI(_ argv: [String]) -> Int32 {
         sources.append(source)
     }
     defer { sources.forEach { $0.cancel() } }
-    return follower.follow(started, hook: invocation.hook.map { command in { runHook(command, $0, cancelled: cancelled) } }, cancelled: { cancelled.isSet })
+    return follower.follow(started, hook: invocation.hook.map { command in { runHook(command, $0, stop: $1) } }, cancelled: { cancelled.isSet })
 }
 
 /// The newest of something handed over from another task.
@@ -269,7 +269,7 @@ func runTestFlight(_ argv: [String], config: MiniRunConfig) async -> Int32 {
 
 /// Runs the workflow's script for `minirun ci launch`, with what it prints going straight to the
 /// step's log. Returns why it failed, or nil.
-func runHook(_ command: String, _ hook: ControlProtocol.JobHook, cancelled: Flag) -> String? {
+func runHook(_ command: String, _ hook: ControlProtocol.JobHook, stop: () -> Bool) -> String? {
     let process = Process()
     process.executableURL = URL(fileURLWithPath: "/bin/sh")
     process.arguments = ["-c", command]
@@ -279,9 +279,13 @@ func runHook(_ command: String, _ hook: ControlProtocol.JobHook, cancelled: Flag
     // Shorter than the job waits, so it's this that says so.
     let deadline = Date(timeIntervalSinceNow: 540)
     while process.isRunning {
-        if cancelled.isSet || Date() > deadline {
-            process.terminate()
-            return cancelled.isSet ? "the run was cancelled." : "it took longer than 9 minutes."
+        let late = Date() > deadline
+        if late || stop() {
+            // What it started goes too, and nothing goes on before it's gone: it writes to the
+            // app's files. Killed after 5 seconds.
+            Shell.stop(process)
+            process.waitUntilExit()
+            return late ? "it took longer than 9 minutes." : "the run was cancelled."
         }
         Thread.sleep(forTimeInterval: 0.1)
     }

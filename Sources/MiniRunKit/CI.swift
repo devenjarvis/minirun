@@ -266,8 +266,8 @@ public struct CIAnnotations {
 /// result. The daemon is behind `send`, so tests can stand in for it.
 public struct CIFollower {
     public typealias Send = (ControlProtocol.Request) throws -> ControlProtocol.Response
-    /// Runs the workflow's script. Returns why it failed, or nil.
-    public typealias Hook = (ControlProtocol.JobHook) -> String?
+    /// Runs the workflow's script, and stops it once `stop` is true. Returns why it failed, or nil.
+    public typealias Hook = (_ hook: ControlProtocol.JobHook, _ stop: () -> Bool) -> String?
 
     let send: Send
     let output: (String) -> Void
@@ -336,8 +336,19 @@ public struct CIFollower {
                     if ran?.stage != waiting.stage {
                         for line in tail.read() { print(line, &annotations) }
                         output("minirun: running the hook (\(waiting.stage.rawValue))")
-                        ran = (waiting.stage, hook.map { $0(waiting) } ?? "minirun ci has no hook to run.")
+                        // Also when the job was cancelled on the Mac: its simulator is free for others then.
+                        var looked = Date()
+                        func stop() -> Bool {
+                            if cancelled() { return true }
+                            guard Date().timeIntervalSince(looked) >= 2 else { return false }
+                            looked = Date()
+                            guard let now = (try? send(ControlProtocol.Request(command: "job", id: job.id)))?.job else { return false }
+                            return now.hook?.stage != waiting.stage
+                        }
+                        ran = (waiting.stage, hook.map { $0(waiting, stop) } ?? "minirun ci has no hook to run.")
                     }
+                    // The next turn of the loop cancels the job, which is what should be reported.
+                    if cancelled() { continue }
                     _ = try send(ControlProtocol.Request(command: "continue_job", id: job.id, failure: ran?.failure))
                 }
                 misses = 0

@@ -164,7 +164,7 @@ public enum Shell {
     /// Terminates a running program and its direct children (e.g. the command a shell is
     /// running), then kills it if it's still there 5 seconds later. Returns at once; the work
     /// happens on another thread.
-    static func stop(_ process: Process) {
+    public static func stop(_ process: Process) {
         DispatchQueue.global().async {
             guard process.isRunning else { return }
             let pid = process.processIdentifier

@@ -40,50 +40,72 @@ extension ToolRegistry {
                 guard CIRun.isCommit(updateFrom) else { throw ToolError("update_from must be a commit SHA (hex), not \(updateFrom).") }
                 guard args.string("repo") != nil, args.string("ref") != nil else { throw ToolError("update_from needs repo and ref, to check out both commits.") }
             }
-            try await refuseOthersSimulator(args.string("device"), workspace: workspace)
-            let log = newLogURL("launch")
+            // Its own name also for two in the same second: the log is what a hook's answer goes by.
+            let log = newLogURL("launch-" + UUID().uuidString.prefix(8).lowercased())
             return await runAsJob(args, title: "launch check \(workspace)", log: log) { [self] in try await releasingCI(workspace) {
-                let (sim, note) = try await workspaceDevice(args, workspace: workspace, waiting: { XcodeBuild.appendLog(log, $0) })
+                let booted = Set(try await simulators().devices.filter(\.isBooted).map(\.udid))
+                // onlyOwn: this deletes the app and its data on it.
+                let (sim, note) = try await workspaceDevice(args, workspace: workspace, onlyOwn: true, waiting: { XcodeBuild.appendLog(log, $0) })
                 if let runtime = args.string("runtime"), !SimulatorPicker.runs(runtime, on: sim) {
                     throw ToolError("\(sim.name) runs \(sim.runtimeName), not iOS \(runtime). Leave device out, or name one that does.")
                 }
-                return try await whileUsing(sim.udid) { () async throws -> ToolResult in
-                    let place = "\(sim.name) (\(sim.runtimeName), \(sim.udid))"
-                    let arguments = args.strings("launch_arguments"), hook = args.bool("hook") == true
-                    var lines: [String] = []
-                    if let updateFrom {
-                        var older = args.raw
-                        older["commit"] = .string(updateFrom)
-                        var check = check
-                        if args.raw["expect_old"] != nil { check.expect = args.strings("expect_old") }
-                        let (_, bundle) = try await installForLaunch(ToolArguments(.object(older)), workspace: workspace, on: (sim, note), log: log, fresh: true)
-                        if hook { try await runHook(.oldInstalled, bundle, on: sim, log: log) }
-                        let report = try await openAndCheck(bundle, on: sim, arguments: arguments, check: check, log: log)
-                        lines.append("The older build (\(updateFrom.prefix(10))): \(report.opened ? "opened" : "FAILED")\n\(report.text)")
-                        guard report.opened else { return .error("\(bundle) on \(place)\n" + lines.joined(separator: "\n")) }
-                        try await Simctl.terminate(sim.udid, bundleID: bundle)
-                        if hook { try await runHook(.oldOpened, bundle, on: sim, log: log) }
-                    }
-                    let (output, bundle) = try await installForLaunch(args, workspace: workspace, on: (sim, note), log: log, fresh: updateFrom == nil)
-                    if hook { try await runHook(.newInstalled, bundle, on: sim, log: log) }
-                    let report = try await openAndCheck(bundle, on: sim, arguments: arguments, check: check, log: log)
-                    lines.append((updateFrom == nil ? "" : "The new build, installed over it: ") + (report.opened ? "opened" : "FAILED") + "\n" + report.text)
-                    if report.opened, hook {
-                        try await Simctl.terminate(sim.udid, bundleID: bundle)
-                        try await runHook(.newOpened, bundle, on: sim, log: log)
-                    }
-                    lines = ["\(bundle) on \(place)"] + lines + [describe(output, log: log)] + [note].compactMap { $0 }
-                    return ToolResult([.text(lines.joined(separator: "\n"))], isError: !report.opened)
-                }
+                // Left running, one with an iOS version this job asked for would be handed to the
+                // next build that asked for none.
+                let isGuest = args.string("runtime") != nil && !booted.contains(sim.udid)
+                let result: Result<ToolResult, Error>
+                do { result = .success(try await launchCheck(args, workspace: workspace, on: (sim, note), check: check, log: log)) } catch { result = .failure(error) }
+                if isGuest { await Task.detached { [self] in await shutDownGuest(sim.udid, workspace: workspace) }.value }
+                return try result.get()
             } }
         }
     }
 
-    /// A simulator named by UDID is otherwise handed over whoever it's reserved for, and this
-    /// deletes the app and its data on it.
-    private func refuseOthersSimulator(_ device: String?, workspace: String) async throws {
-        guard let device, let owner = await claims.claim(device.uppercased())?.label, owner != workspace else { return }
-        throw ToolError("Simulator \(device) is reserved for \(owner). Leave device out and minirun picks one for \(workspace).")
+    private func launchCheck(_ args: ToolArguments, workspace: String, on early: EarlySimulator, check: LaunchCheck, log: URL) async throws -> ToolResult {
+        let (sim, note) = early
+        let updateFrom = args.string("update_from")
+        // The checkout is held to the end, hooks and all: another job of the same branch has the
+        // same simulator, and would replace the app in the middle of this.
+        return try await whileUsing(sim.udid) { try await withCheckout(args, log: log) { () async throws -> ToolResult in
+            let place = "\(sim.name) (\(sim.runtimeName), \(sim.udid))"
+            let arguments = args.strings("launch_arguments"), hook = args.bool("hook") == true
+            var lines: [String] = []
+            var old: (bundle: String, commit: String)?
+            if let updateFrom {
+                var older = args.raw
+                older["commit"] = .string(updateFrom)
+                var check = check
+                if args.raw["expect_old"] != nil { check.expect = args.strings("expect_old") }
+                let (_, bundle, commit) = try await installForLaunch(ToolArguments(.object(older)), workspace: workspace, on: (sim, note), log: log, fresh: true)
+                old = (bundle, commit)
+                if hook { try await runHook(.oldInstalled, bundle, on: sim, log: log) }
+                let report = try await openAndCheck(bundle, on: sim, arguments: arguments, check: check, log: log)
+                lines.append("The older build (\(updateFrom.prefix(10))): \(report.opened ? "opened" : "FAILED")\n\(report.text)")
+                guard report.opened else { return .error("\(bundle) on \(place)\n" + lines.joined(separator: "\n")) }
+                try await Simctl.terminate(sim.udid, bundleID: bundle)
+                if hook { try await runHook(.oldOpened, bundle, on: sim, log: log) }
+            }
+            let (output, bundle, _) = try await installForLaunch(args, workspace: workspace, on: (sim, note), log: log, fresh: updateFrom == nil, over: old)
+            if hook { try await runHook(.newInstalled, bundle, on: sim, log: log) }
+            let report = try await openAndCheck(bundle, on: sim, arguments: arguments, check: check, log: log)
+            lines.append((updateFrom == nil ? "" : "The new build, installed over it: ") + (report.opened ? "opened" : "FAILED") + "\n" + report.text)
+            if report.opened, hook {
+                try await Simctl.terminate(sim.udid, bundleID: bundle)
+                try await runHook(.newOpened, bundle, on: sim, log: log)
+            }
+            lines = ["\(bundle) on \(place)"] + lines + [describe(output, log: log)] + [note].compactMap { $0 }
+            return ToolResult([.text(lines.joined(separator: "\n"))], isError: !report.opened)
+        } }
+    }
+
+    private func shutDownGuest(_ udid: String, workspace: String) async {
+        _ = try? await allocation.withLock("simulators") { () async throws -> Void in
+            // Another job of this branch may be using it by now.
+            guard await !busySimulators().contains(udid), await claims.claim(udid)?.label == workspace else { return }
+            try await Simctl.shutdown(udid)
+            await claims.release(udid)
+            await SimulatorDriver.shared.reset(udid: udid)
+            await geometry.invalidate(udid: udid)
+        }
     }
 
     /// Waits while `minirun ci` runs the workflow's script. Throws if the script failed.
@@ -96,28 +118,41 @@ extension ToolRegistry {
         if let failure = try await hooks.wait(log.path, for: hook) { throw ToolError("The hook failed (\(stage.rawValue)): \(failure)") }
     }
 
-    /// Builds the commit the call names and installs it. With `fresh`, the app and its data go first.
+    /// Builds the commit the call names and installs it. With `fresh`, the app and its data go
+    /// first. With `over`, it has to be an update of that one. Call inside `withCheckout`.
     private func installForLaunch(
-        _ args: ToolArguments, workspace: String, on early: EarlySimulator, log: URL, fresh: Bool
-    ) async throws -> (XcodeBuild.BuildOutput, bundle: String) {
-        // Hold the checkout through the install, so another build can't replace the .app first.
-        try await withCheckout(args, log: log) { () async throws -> (XcodeBuild.BuildOutput, bundle: String) in
-            var build = args.raw
-            build["platform"] = "ios"
-            var prepared = try await prepareBuild(ToolArguments(.object(build)), workspace: workspace, log: log, early: early)
-            if let timeout = args.int("timeout_seconds") { prepared.options.timeout = TimeInterval(timeout) }
-            if let stall = args.int("stall_seconds") { prepared.options.stallTimeout = TimeInterval(stall) }
-            let output = try await XcodeBuild.build(prepared.options)
-            guard let product = output.product, let bundle = product.bundleIdentifier else {
-                throw ToolError("Built \(output.scheme), but it doesn't produce an iOS app to launch.")
-            }
-            let udid = early.device.udid
-            // Uninstalling an app that isn't there is an error, and no problem.
-            if fresh { try? await Simctl.uninstall(udid, bundleID: bundle) }
-            try await Simctl.install(udid, appPath: product.appPath)
-            await claims.noteApp(udid, bundleID: bundle)
-            return (output, bundle)
+        _ args: ToolArguments, workspace: String, on early: EarlySimulator, log: URL, fresh: Bool, over old: (bundle: String, commit: String)? = nil
+    ) async throws -> (output: XcodeBuild.BuildOutput, bundle: String, commit: String) {
+        var build = args.raw
+        build["platform"] = "ios"
+        var prepared = try await prepareBuild(ToolArguments(.object(build)), workspace: workspace, log: log, early: early)
+        let commit = try await Shell.run("/usr/bin/git", ["rev-parse", "HEAD"], cwd: prepared.options.directory).stdout.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let old, old.commit == commit {
+            throw ToolError("update_from is the same commit as the one to check (\(commit.prefix(10))), so there's no update to try.")
         }
+        if let timeout = args.int("timeout_seconds") { prepared.options.timeout = TimeInterval(timeout) }
+        if let stall = args.int("stall_seconds") { prepared.options.stallTimeout = TimeInterval(stall) }
+        let output = try await XcodeBuild.build(prepared.options)
+        guard let product = output.product, let bundle = product.bundleIdentifier else {
+            throw ToolError("Built \(output.scheme), but it doesn't produce an iOS app to launch.")
+        }
+        if let old, old.bundle != bundle {
+            throw ToolError("The older build is \(old.bundle) and the new one \(bundle). iOS would install them side by side, so it isn't an update.")
+        }
+        let udid = early.device.udid
+        if fresh {
+            // Uninstalling an app that isn't there may be an error, and no problem. What counts is
+            // that it's gone.
+            try? await Simctl.uninstall(udid, bundleID: bundle)
+            if (try? await Simctl.container(udid, bundleID: bundle, "app")) != nil {
+                throw ToolError("Couldn't delete the \(bundle) from before, so this wouldn't start like a new install.")
+            }
+            // An app's keychain items outlive it.
+            try await Simctl.resetKeychain(udid)
+        }
+        try await Simctl.install(udid, appPath: product.appPath)
+        await claims.noteApp(udid, bundleID: bundle)
+        return (output, bundle, commit)
     }
 
     private func openAndCheck(
@@ -139,6 +174,7 @@ extension ToolRegistry {
         }
         if let picture = try? await SimulatorDriver.shared.screenshotJPEG(udid: sim.udid, scale: 0.5) {
             let path = log.deletingPathExtension().path + ".jpg"
+            Self.deleteOldScreenshots(in: logsDirectory)
             if (try? picture.data.write(to: URL(fileURLWithPath: path))) != nil { lines.append(LaunchCheck.screenshotPrefix + path) }
         }
         let (stdout, stderr) = printed.read()
@@ -158,6 +194,16 @@ extension ToolRegistry {
             XcodeBuild.appendLog(log, "\nWhat \(process) logged:\n\(logged)\n")
         }
         return (false, lines.joined(separator: "\n"))
+    }
+
+    /// Nothing else deletes them.
+    static func deleteOldScreenshots(in folder: URL, now: Date = Date()) {
+        for file in (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.contentModificationDateKey])) ?? [] {
+            guard file.pathExtension == "jpg", file.lastPathComponent.contains("-launch-"),
+                  let written = try? file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate,
+                  now.timeIntervalSince(written) > 7 * 86_400 else { continue }
+            try? FileManager.default.removeItem(at: file)
+        }
     }
 
     private static let crashReportSeconds = 45

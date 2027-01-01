@@ -70,4 +70,23 @@ status=0; out=$(FAIL_AT=new-installed launch) || status=$?
 [[ $status -eq 1 ]] || { echo "$out"; fail "a failing hook should fail the run, not exit $status"; }
 has "$out" "The hook failed (new-installed): exit status 1."
 echo "$out" | tail -n 3
+
+echo "--- not an update"
+status=0; out=$("$BIN" ci launch --repo you/app --ref ci/main --commit "$new" --update-from "$new" --device "$UDID" --settle 1 2>&1) || status=$?
+[[ $status -eq 1 ]] || fail "the same commit twice should fail, not exit $status"
+has "$out" "there's no update to try"
+
+echo "--- cancelled during a hook"
+# Its child has to stop too: the simulator is somebody else's after this.
+"$BIN" ci launch --repo you/app --ref ci/main --commit "$new" --device "$UDID" --settle 1 \
+  --hook "touch $TMP/hooked; (sleep 12; touch $TMP/too-late) & wait" > "$TMP/cancelled.log" 2>&1 &
+CI_PID=$!
+for _ in $(seq 1 120); do [[ -e "$TMP/hooked" ]] && break; sleep 0.5; done
+[[ -e "$TMP/hooked" ]] || { cat "$TMP/cancelled.log"; fail "the hook never ran"; }
+kill -TERM $CI_PID
+status=0; wait $CI_PID || status=$?
+[[ $status -eq 1 ]] || { cat "$TMP/cancelled.log"; fail "a cancelled run should exit 1, not $status"; }
+has "$(cat "$TMP/cancelled.log")" "launch check you/app@ci/main cancelled"
+sleep 12
+[[ ! -e "$TMP/too-late" ]] || fail "the hook's child went on after the run was cancelled"
 echo "OK"
