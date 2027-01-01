@@ -79,19 +79,28 @@ public struct SigningKeychain: Sendable {
     public func setSearched(_ searched: Bool) async throws {
         let listed = try await run(Self.security, ["list-keychains", "-d", "user"], nil)
         guard listed.succeeded else { throw ToolError("Couldn't read the keychain search list.") }
-        let list = Self.searchList(listed.stdout, adding: searched ? path : nil, removing: path) { FileManager.default.fileExists(atPath: $0) }
+        let current = Self.paths(listed.stdout)
+        // Setting an empty list would take the login keychain away from every app.
+        guard !current.isEmpty else { throw ToolError("The keychain search list came back empty, so it wasn't changed.") }
+        let list = Self.searchList(current, adding: searched ? path : nil, removing: path) { FileManager.default.fileExists(atPath: $0) }
+        guard list != current, !list.isEmpty else { return }
         let set = try await run(Self.security, ["list-keychains", "-d", "user", "-s"] + list, nil)
         guard set.succeeded else { throw ToolError("Couldn't change the keychain search list.") }
     }
 
-    static func searchList(_ output: String, adding: String?, removing: String, exists: (String) -> Bool) -> [String] {
-        let current = output.split(separator: "\n").map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " \t\"")) }.filter { !$0.isEmpty }
+    static func paths(_ output: String) -> [String] {
+        output.split(separator: "\n").map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " \t\"")) }.filter { !$0.isEmpty }
+    }
+
+    static func searchList(_ current: [String], adding: String?, removing: String, exists: (String) -> Bool) -> [String] {
         let kept = current.filter { path in
             // By name, which is unique: macOS may list /private/var/… for a keychain made in /var/….
             let name = (path as NSString).lastPathComponent
             guard name != (removing as NSString).lastPathComponent else { return false }
             return !name.hasPrefix(filePrefix) || exists(path)
         }
-        return kept + (adding.map { [$0] } ?? [])
+        // First: if the login keychain holds the same certificate, codesign would use that one and
+        // wait for a password.
+        return (adding.map { [$0] } ?? []) + kept
     }
 }

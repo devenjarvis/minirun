@@ -2,45 +2,165 @@ import Foundation
 import MiniRunKit
 import Security
 
-/// Does what `minirun ci testflight` asks: checks the secrets, archives, signs, and checks the
-/// signed app. See `TestFlightRequest` for why it's built this way.
+/// Does what `minirun ci testflight` asks: checks the secrets, archives, signs, checks the signed
+/// app and, with `--upload`, sends it. See `TestFlightRequest` for why it's built this way.
 public struct TestFlightRun: Sendable {
     let request: TestFlightRequest
     let secrets: TestFlightSecrets
     let output: @Sendable (String) -> Void
+    /// Called each time there's more to tell the workflow, so a run that fails later still says
+    /// what it sent.
+    let report: @Sendable (TestFlightOutputs) -> Void
 
-    public init(request: TestFlightRequest, secrets: TestFlightSecrets, output: @escaping @Sendable (String) -> Void) {
+    public init(
+        request: TestFlightRequest, secrets: TestFlightSecrets, output: @escaping @Sendable (String) -> Void,
+        report: @escaping @Sendable (TestFlightOutputs) -> Void = { _ in }
+    ) {
+        self.report = report
         self.request = request
         self.secrets = secrets
         self.output = output
     }
 
-    /// Returns what to tell the person who started it. Throws if anything isn't as asked.
+    /// Returns what to tell the person who started it. Throws if anything isn't as asked, and a
+    /// `CancellationError` only while nothing has been sent.
     public func run() async throws -> String {
+        let lock = try await OneAtATime.take(waiting: { output("Waiting for another TestFlight run on this Mac to finish…") })
+        defer { lock.release() }
         let folder = try Self.makeWorkFolder()
         defer { try? FileManager.default.removeItem(atPath: folder) }
         // One each: a program's output replaces what its log file held.
         let archiveLog = Self.newLog("archive"), exportLog = Self.newLog("export")
-        output("Practice run for \(request.bundleID) build \(request.build), team \(request.team). Nothing is sent to Apple.")
+        output("\(request.upload ? "TestFlight upload" : "Practice run") for \(request.bundleID) build \(request.build), team \(request.team).\(request.upload ? "" : " Nothing will be sent.")")
 
-        // First, and without building anything, that the secrets are for this team and this app.
-        let profile = try await decodeProfile(secrets.profile)
-        try profile.check(team: request.team, bundleID: request.bundleID)
-        try await withKeychain(folder) { _, identity in
-            try Self.subject(of: identity.certificate).check(team: request.team)
-            try identity.check(allowedBy: profile)
-        }
-        output("The certificate and the profile \"\(profile.name)\" are team \(request.team)'s, for this app.")
+        let commit = try await checkCommit()
+        let ready: (ipa: String, app: SignedApp, earlierFailures: Set<String>)
+        var outputs = TestFlightOutputs()
+        let store = try request.store.map { store in (id: store.appID, key: try secrets.storeKey(store)) }
+        let connect = try store.map { try AppStoreConnect.live(key: $0.key) }
+        do {
+            // First what needs no network: the secrets are for this team and this app.
+            let profile = try await decodeProfile(secrets.profile)
+            try profile.check(team: request.team, bundleID: request.bundleID)
+            try await withKeychain(folder) { _, identity in
+                try Self.subject(of: identity.certificate).check(team: request.team)
+                try identity.check(allowedBy: profile)
+            }
+            output("The certificate and the profile \"\(profile.name)\" are team \(request.team)'s, for this app.")
+            // Then that the key is. It can only read: see `AppStoreConnect`.
+            if let connect, let store {
+                try await connect.confirmApp(bundleID: request.bundleID, appID: store.id)
+                output("The App Store Connect key sees \(request.bundleID) as app \(store.id).")
+            }
 
-        let archive = try await archive(in: folder, log: archiveLog)
-        let (ipa, app) = try await withKeychain(folder) { keychain, identity in
-            try await keychain.setSearched(true)
-            let ipa = try await export(archive, identity: identity, profile: profile, in: folder, log: exportLog)
-            return (ipa, try await inspect(ipa, identity: identity, profile: profile, in: folder))
+            let archive = try await archive(in: folder, log: archiveLog)
+            let (ipa, app) = try await withKeychain(folder) { keychain, identity in
+                try await keychain.setSearched(true)
+                let ipa = try await export(archive, identity: identity, profile: profile, in: folder, log: exportLog)
+                return (ipa, try await inspect(ipa, identity: identity, profile: profile, in: folder))
+            }
+            let size = (try? FileManager.default.attributesOfItem(atPath: ipa)[.size] as? Int) ?? 0
+            output("The signed app is \(app.bundleID) \(app.version) (\(app.build)), signed by team \(app.signatureTeam), \(size / 1_000_000) MB.")
+            if !app.answersEncryption {
+                output("Its Info.plist has no ITSAppUsesNonExemptEncryption, so testers won't get a build until you answer Apple's question about encryption in App Store Connect.")
+            }
+            var failures: Set<String> = []
+            if let connect, let store {
+                failures = try await connect.ensureBuildNumberIsFree(appID: store.id, version: app.version, build: app.build, log: output)
+                output("Build \(app.build) of \(app.version) is free.")
+            }
+            outputs.set("version", app.version)
+            outputs.set("build-number", app.build)
+            outputs.set("commit", commit)
+            outputs.set("ipa-sha256", try await Self.sha256(ipa))
+            if let keep = request.keep {
+                let kept = try await self.keep(ipa, archive: archive, in: keep)
+                outputs.set("ipa", kept.ipa)
+                outputs.set("dsyms", kept.symbols)
+            }
+            outputs.set("state", "not-sent")
+            report(outputs)
+            try Task.checkCancellation()
+            ready = (ipa, app, failures)
+        } catch {
+            // A cancelled program fails in all sorts of ways.
+            if Task.isCancelled { throw CancellationError() }
+            throw error
         }
-        let size = (try? FileManager.default.attributesOfItem(atPath: ipa)[.size] as? Int) ?? 0
-        output("The signed app is \(app.bundleID) \(app.version) (\(app.build)), signed by team \(app.signatureTeam), \(size / 1_000_000) MB.")
-        return "Practice run passed. Nothing was sent, and the signed app was deleted.\nLogs: \(archiveLog.path)\n      \(exportLog.path)"
+
+        let logs = "Logs: \(archiveLog.path)\n      \(exportLog.path)"
+        guard request.upload, let connect, let store else {
+            return "Practice run passed. Nothing was sent.\n\(logs)"
+        }
+        return try await send(ready.ipa, in: folder, ready.app, with: connect, appID: store.id, key: store.key, ignoring: ready.earlierFailures, outputs: outputs) + "\n" + logs
+    }
+
+    private func send(_ ipa: String, in folder: String, _ app: SignedApp, with connect: AppStoreConnect, appID: String, key: AppStoreConnectKey, ignoring: Set<String>, outputs: TestFlightOutputs) async throws -> String {
+        let name = "Build \(app.build) of \(app.version)"
+        var outputs = outputs
+        func say(_ state: String, buildID: String? = nil) {
+            outputs.set("state", state)
+            outputs.set("build-id", buildID)
+            report(outputs)
+        }
+        output("Uploading…")
+        // Until altool says it worked: if it fails, the upload may still have gone through.
+        say("unknown")
+        try await TestFlightUpload.send(
+            ipa: ipa, app: TestFlightUpload.App(appID: appID, bundleID: app.bundleID, version: app.version, build: app.build),
+            key: key, temporaryDirectory: URL(fileURLWithPath: folder), log: output
+        )
+        say("processing")
+        output("Uploaded. Waiting for Apple to process it…")
+        let outcome: AppStoreConnect.Outcome
+        do {
+            outcome = try await connect.waitForProcessing(appID: appID, version: app.version, build: app.build, ignoring: ignoring, log: output)
+        } catch is CancellationError {
+            throw ToolError("\(name) was uploaded. minirun was stopped while waiting for Apple to process it, which goes on without it. Don't upload it again.")
+        }
+        switch outcome {
+        case .complete(let warnings, let buildID):
+            say("complete", buildID: buildID)
+            return "\(name) is in TestFlight, \(request.internalOnly ? "for internal testers only" : "and can be promoted in App Store Connect").\(app.answersEncryption ? "" : " It says Missing Compliance until you answer Apple's question about encryption there.")" + warnings.map { "\nApple warns: \($0)" }.joined()
+        case .failed(let errors):
+            say("failed")
+            throw ToolError("\(name) was uploaded, but Apple refused it:\n" + errors.joined(separator: "\n"))
+        case .stillProcessing(listed: false):
+            throw ToolError("altool says \(name) was uploaded, but App Store Connect hasn't listed it. It may not have arrived. Look under Build Uploads in the app's TestFlight tab before you run this again.")
+        case .stillProcessing(listed: true):
+            return "\(name) was uploaded, and Apple is still processing it. Look at the app's TestFlight tab later; don't upload it again."
+        }
+    }
+
+    /// The commit being built, or nil outside a git checkout. With `--commit` it has to be that
+    /// one, with no tracked file changed.
+    func checkCommit() async throws -> String? {
+        let head = try await Shell.run("/usr/bin/git", ["rev-parse", "HEAD"], cwd: request.directory)
+        let commit = head.succeeded ? head.stdout.trimmingCharacters(in: .whitespacesAndNewlines) : nil
+        guard let wanted = request.commit else { return commit }
+        guard commit == wanted else { throw ToolError("Stopped: the checkout is at \(commit ?? "no commit"), not \(wanted).") }
+        let changed = try await Shell.check("/usr/bin/git", ["status", "--porcelain", "--untracked-files=no"], cwd: request.directory)
+        guard changed.stdout.isEmpty else { throw ToolError("Stopped: files in the checkout were changed since \(wanted.prefix(10)):\n\(changed.tail(1000))") }
+        return commit
+    }
+
+    static func sha256(_ path: String) async throws -> String {
+        let sum = try await Shell.check("/usr/bin/shasum", ["-a", "256", path], timeout: 300, what: "Hashing the .ipa").stdout.prefix(64)
+        guard sum.count == 64, sum.allSatisfy(\.isHexDigit) else { throw ToolError("Couldn't hash the .ipa.") }
+        return String(sum)
+    }
+
+    /// Copies the signed app and its debug symbols out of the folder that's about to be deleted.
+    func keep(_ ipa: String, archive: String, in folder: String) async throws -> (ipa: String, symbols: String?) {
+        let root = URL(fileURLWithPath: folder, relativeTo: URL(fileURLWithPath: request.directory)).path
+        let name = "\(request.bundleID)-\(request.build)"
+        let ipaCopy = "\(root)/\(name).ipa", symbolsCopy = "\(root)/\(name).dSYMs.zip", symbols = archive + "/dSYMs"
+        try FileManager.default.createDirectory(atPath: root, withIntermediateDirectories: true)
+        for old in [ipaCopy, symbolsCopy] { try? FileManager.default.removeItem(atPath: old) }
+        try FileManager.default.copyItem(atPath: ipa, toPath: ipaCopy)
+        guard FileManager.default.fileExists(atPath: symbols) else { return (ipaCopy, nil) }
+        try await Shell.check("/usr/bin/ditto", ["-c", "-k", "--keepParent", symbols, symbolsCopy], timeout: 300, what: "Packing the debug symbols")
+        return (ipaCopy, symbolsCopy)
     }
 
     func withKeychain<T: Sendable>(_ folder: String, _ body: @Sendable (SigningKeychain, SigningIdentity) async throws -> T) async throws -> T {
@@ -82,29 +202,45 @@ public struct TestFlightRun: Sendable {
         let options = folder + "/ExportOptions.plist", out = folder + "/Export"
         try request.exportOptions(identity: identity.hash, profile: profile).write(to: URL(fileURLWithPath: options))
         let installed = try Self.install(secrets.profile, uuid: profile.uuid)
-        defer { installed.map { try? FileManager.default.removeItem(atPath: $0) } }
+        defer { installed?.remove() }
+        // Xcode stages the signed app in its temporary folder. In here it's deleted with the rest.
+        let temporary = folder + "/tmp"
+        try FileManager.default.createDirectory(atPath: temporary, withIntermediateDirectories: true)
         // Never -allowProvisioningUpdates: without it xcodebuild has no business with Apple's servers.
-        let result = try await xcodebuild(["-exportArchive", "-archivePath", archive, "-exportPath", out, "-exportOptionsPlist", options], timeout: 900, log: log)
+        let result = try await xcodebuild(["-exportArchive", "-archivePath", archive, "-exportPath", out, "-exportOptionsPlist", options], timeout: 900, log: log, environment: ["TMPDIR": temporary + "/"])
         guard result.succeeded else { throw ToolError(XcodeBuild.failureReport("Signing the app", result: result)) }
         let found = try FileManager.default.contentsOfDirectory(atPath: out).filter { $0.hasSuffix(".ipa") }
         guard found.count == 1 else { throw ToolError("Stopped: the export made \(found.count) .ipa files instead of one.") }
         return out + "/" + found[0]
     }
 
-    private func xcodebuild(_ arguments: [String], timeout: TimeInterval, log: URL) async throws -> ShellResult {
-        let result = try await Shell.run("/usr/bin/xcrun", ["xcodebuild"] + arguments, cwd: request.directory, timeout: timeout, stallTimeout: 600, logURL: log)
+    private func xcodebuild(_ arguments: [String], timeout: TimeInterval, log: URL, environment: [String: String]? = nil) async throws -> ShellResult {
+        let result = try await Shell.run("/usr/bin/xcrun", ["xcodebuild"] + arguments, cwd: request.directory, environment: environment, timeout: timeout, stallTimeout: 600, logURL: log)
         try Task.checkCancellation()
         return result
     }
 
-    /// Puts the profile where Xcode looks. Returns where, or nil if it was there already.
-    private static func install(_ profile: Data, uuid: String) throws -> String? {
-        let folder = MiniRunConfig.home + "/Library/Developer/Xcode/UserData/Provisioning Profiles"
-        let path = "\(folder)/\(uuid).mobileprovision"
-        guard !FileManager.default.fileExists(atPath: path) else { return nil }
-        try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
-        try profile.write(to: URL(fileURLWithPath: path))
-        return path
+    /// The profile where Xcode looks for it, if minirun put it there. A marker next to it says so:
+    /// a run that was killed leaves both, and the next one knows it may delete them.
+    struct InstalledProfile {
+        let path: String
+        var marker: String { path + ".from-minirun" }
+
+        func remove() {
+            for file in [path, marker] { try? FileManager.default.removeItem(atPath: file) }
+        }
+    }
+
+    static func install(
+        _ profile: Data, uuid: String, folder: String = MiniRunConfig.home + "/Library/Developer/Xcode/UserData/Provisioning Profiles"
+    ) throws -> InstalledProfile? {
+        let installed = InstalledProfile(path: "\(folder)/\(uuid).mobileprovision")
+        let fm = FileManager.default
+        if fm.fileExists(atPath: installed.path), !fm.fileExists(atPath: installed.marker) { return nil }
+        try fm.createDirectory(atPath: folder, withIntermediateDirectories: true)
+        try Data().write(to: URL(fileURLWithPath: installed.marker))
+        try profile.write(to: URL(fileURLWithPath: installed.path))
+        return installed
     }
 
     // MARK: Checks
@@ -182,4 +318,31 @@ public struct TestFlightRun: Sendable {
         let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-")
         return folder.appendingPathComponent("\(stamp)-testflight-\(step).log")
     }
+}
+
+/// One TestFlight run at a time on this Mac, whichever repository it's for: they'd change the same
+/// keychain search list and profiles folder. The system lets go of the lock if the process dies.
+struct OneAtATime {
+    private let descriptor: Int32
+
+    static func take(
+        _ path: String = MiniRunConfig.configURL.deletingLastPathComponent().appendingPathComponent("testflight.lock").path,
+        poll: TimeInterval = 5, waiting: () -> Void = {}
+    ) async throws -> OneAtATime {
+        try FileManager.default.createDirectory(atPath: (path as NSString).deletingLastPathComponent, withIntermediateDirectories: true)
+        let descriptor = open(path, O_RDWR | O_CREAT | O_CLOEXEC, 0o600)
+        guard descriptor >= 0 else { throw ToolError("Couldn't open \(path).") }
+        var said = false
+        while flock(descriptor, LOCK_EX | LOCK_NB) != 0 {
+            if !said { waiting() }
+            said = true
+            do { try await Task.sleep(nanoseconds: UInt64(poll * 1_000_000_000)) } catch {
+                close(descriptor)
+                throw error
+            }
+        }
+        return OneAtATime(descriptor: descriptor)
+    }
+
+    func release() { close(descriptor) }
 }

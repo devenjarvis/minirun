@@ -348,6 +348,33 @@ final class ConfigTests: XCTestCase {
 }
 
 final class ShellAndJobTests: XCTestCase {
+    func testAQuickCommandsOutputIsNeverMissed() async throws {
+        // Many at once: the first read then often comes well after the exit.
+        let missed = try await withThrowingTaskGroup(of: Bool.self) { group in
+            for _ in 0..<200 { group.addTask { try await Shell.run("/bin/echo", ["hello"]).stdout != "hello\n" } }
+            return try await group.reduce(0) { $0 + ($1 ? 1 : 0) }
+        }
+        XCTAssertEqual(missed, 0)
+    }
+
+    func testLongOutputArrivesWhole() async throws {
+        for _ in 0..<20 {
+            let result = try await Shell.run("/bin/sh", ["-c", "head -c 300000 /dev/zero | tr '\\0' x; echo; echo end >&2"])
+            XCTAssertEqual(result.stdout.utf8.count, 300_001)
+            XCTAssertEqual(result.stderr, "end\n")
+        }
+    }
+
+    #if canImport(Darwin)
+    // On Linux, Foundation itself doesn't say a program ended while its children run.
+    func testAChildHoldingThePipeDoesNotHoldTheResult() async throws {
+        let started = Date()
+        let result = try await Shell.run("/bin/sh", ["-c", "sleep 20 & echo out"])
+        XCTAssertEqual(result.stdout, "out\n")
+        XCTAssertLessThan(Date().timeIntervalSince(started), 10)
+    }
+    #endif
+
     func testShellCapturesOutput() async throws {
         let result = try await Shell.run("/bin/sh", ["-c", "echo out; echo err >&2; exit 3"])
         XCTAssertEqual(result.exitCode, 3)

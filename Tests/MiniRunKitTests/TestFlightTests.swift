@@ -28,14 +28,14 @@ private func message(_ body: () throws -> Void) -> String {
 }
 
 final class TestFlightRequestTests: XCTestCase {
-    let good = ["--team", team, "--bundle-id", bundle, "--build-number", "12.1"]
+    let good = ["--team", team, "--bundle-id", bundle, "--build-number", "12.1", "--internal-only", "true"]
     func parse(_ argv: [String], _ environment: [String: String] = [:]) throws -> TestFlightRequest {
         try TestFlightRequest.parse(argv, environment: environment, currentDirectory: "/here")
     }
 
     func testReadsWhatItIsGiven() throws {
         let request = try parse(good + ["--scheme", "App"], ["GITHUB_WORKSPACE": "/work/app"])
-        XCTAssertEqual(request, TestFlightRequest(team: team, bundleID: bundle, build: "12.1", scheme: "App", directory: "/work/app"))
+        XCTAssertEqual(request, TestFlightRequest(team: team, bundleID: bundle, build: "12.1", scheme: "App", internalOnly: true, directory: "/work/app"))
         XCTAssertEqual(request.configuration, "Release")
         XCTAssertEqual(try parse(good).directory, "/here")
     }
@@ -55,13 +55,13 @@ final class TestFlightRequestTests: XCTestCase {
             XCTAssertThrowsError(try parse(argv), "\(argv)")
         }
         for bad in ["", "*", "app", "com.example.*", "com..app", "com.example.app/../x"] {
-            XCTAssertThrowsError(try parse(["--team", team, "--bundle-id", bad, "--build-number", "1"]), bad)
+            XCTAssertThrowsError(try parse(["--team", team, "--bundle-id", bad, "--build-number", "1", "--internal-only", "true"]), bad)
         }
         for bad in ["", "0", "012", "1.02", "1.2.3.4", "1.", "-1", "1a", "1 2", "١"] {
-            XCTAssertThrowsError(try parse(["--team", team, "--bundle-id", bundle, "--build-number", bad]), bad)
+            XCTAssertThrowsError(try parse(["--team", team, "--bundle-id", bundle, "--build-number", bad, "--internal-only", "true"]), bad)
         }
         for fine in ["1", "10", "3.0", "1.2.3"] {
-            XCTAssertNoThrow(try parse(["--team", team, "--bundle-id", bundle, "--build-number", fine]), fine)
+            XCTAssertNoThrow(try parse(["--team", team, "--bundle-id", bundle, "--build-number", fine, "--internal-only", "true"]), fine)
         }
     }
 
@@ -74,6 +74,26 @@ final class TestFlightRequestTests: XCTestCase {
         XCTAssertEqual(try JSONDecoder().decode(MiniRunConfig.self, from: Data("{}".utf8)).releaseTeams, [])
         let saved = try JSONEncoder().encode(MiniRunConfig(releaseTeams: [team]))
         XCTAssertEqual(try JSONDecoder().decode(MiniRunConfig.self, from: saved).releaseTeams, [team])
+    }
+
+    func testUploadingHasToBeAskedForAndNeedsTheKeysIDs() throws {
+        let issuer = "00000000-0000-0000-0000-000000000000"
+        let store = ["--app-id", "1234567890", "--issuer-id", issuer, "--key-id", "ABCDEFGHIJ"]
+        let practice = try parse(good)
+        XCTAssertFalse(practice.upload)
+        XCTAssertNil(practice.store)
+        let lookups = try parse(good + store, ["MR_UPLOAD": "true"])
+        XCTAssertFalse(lookups.upload, "the key's IDs alone don't upload")
+        XCTAssertEqual(lookups.store, TestFlightRequest.Store(appID: "1234567890", issuerID: issuer, keyID: "ABCDEFGHIJ"))
+        XCTAssertTrue(try parse(good + ["--upload"] + store).upload)
+        XCTAssertThrowsError(try parse(good + ["--upload"]))
+        for missing in stride(from: 0, to: store.count, by: 2) {
+            var some = store
+            some.removeSubrange(missing..<(missing + 2))
+            XCTAssertThrowsError(try parse(good + some), "\(some)")
+            XCTAssertThrowsError(try parse(good + ["--upload"] + some), "\(some)")
+        }
+        XCTAssertThrowsError(try parse(good + ["--upload", "--app-id", bundle] + store.dropFirst(2)))
     }
 
     func testTheDaemonCannotRunIt() {
@@ -96,6 +116,39 @@ final class TestFlightRequestTests: XCTestCase {
         XCTAssertEqual(request.archiveSettings, ["CODE_SIGNING_ALLOWED=NO", "CURRENT_PROJECT_VERSION=12.1"])
     }
 
+    func testWhoCanGetTheBuildIsAlwaysSaid() throws {
+        let unsaid = Array(good.dropLast(2)), profile = try ProvisioningProfile(plist: profilePlist())
+        XCTAssertTrue(message { _ = try self.parse(unsaid) }.contains("Pass --internal-only"))
+        for bad in ["", "yes", "TRUE", "1"] { XCTAssertThrowsError(try parse(unsaid + ["--internal-only", bad]), bad) }
+        let promotable = try parse(unsaid + ["--internal-only", "false"])
+        let options = try PropertyListSerialization.propertyList(from: promotable.exportOptions(identity: "AB", profile: profile), options: [], format: nil) as? [String: Any]
+        XCTAssertEqual(options?["testFlightInternalTestingOnly"] as? Bool, false)
+    }
+
+    func testVersionAndCommit() throws {
+        let sha = String(repeating: "aB", count: 20)
+        let request = try parse(good + ["--version", "2027.1.0", "--commit", sha])
+        XCTAssertEqual(request.commit, sha.lowercased())
+        XCTAssertEqual(request.archiveSettings.last, "MARKETING_VERSION=2027.1.0")
+        for bad in [["--version", "1.0-beta"], ["--version", "1 X=Y"], ["--commit", "main"], ["--commit", "abc1234"]] {
+            XCTAssertThrowsError(try parse(good + bad), "\(bad)")
+        }
+    }
+
+    func testOutputsAreOneLineEach() throws {
+        var outputs = TestFlightOutputs()
+        outputs.set("state", "unknown")
+        outputs.set("version", "1\nstate=complete")
+        outputs.set("build-id", nil)
+        outputs.set("state", "processing")
+        XCTAssertEqual(outputs.text, "state=processing\n")
+        let path = NSTemporaryDirectory() + "outputs-\(UUID().uuidString)"
+        try "before=1\n".write(toFile: path, atomically: true, encoding: .utf8)
+        defer { try? FileManager.default.removeItem(atPath: path) }
+        outputs.write(to: path)
+        XCTAssertEqual(try String(contentsOfFile: path, encoding: .utf8), "before=1\nstate=processing\n")
+    }
+
     func testFindsEntitlementsTheArchiveWouldLose() throws {
         let settings = #"[{"target":"App","buildSettings":{"CODE_SIGN_ENTITLEMENTS":"App/App.entitlements"}},{"target":"Kit","buildSettings":{"CODE_SIGN_ENTITLEMENTS":""}},{"target":"Plain","buildSettings":{}}]"#
         XCTAssertEqual(try TestFlightRequest.targetsWithEntitlements(buildSettings: Data(settings.utf8)), ["App"])
@@ -111,6 +164,8 @@ final class TestFlightSecretsTests: XCTestCase {
     func testReadsThemAndNeverPrintsThem() throws {
         let secrets = try TestFlightSecrets(environment: environment)
         XCTAssertEqual(secrets.certificate, certificate)
+        XCTAssertNil(secrets.key)
+        XCTAssertThrowsError(try secrets.storeKey(TestFlightRequest.Store(appID: "1", issuerID: UUID().uuidString, keyID: "ABCDEFGHIJ")))
         var dumped = ""
         dump(secrets, to: &dumped)
         for text in ["\(secrets)", String(reflecting: secrets), dumped] { XCTAssertFalse(text.contains("hunter"), text) }
@@ -129,7 +184,7 @@ final class TestFlightSecretsTests: XCTestCase {
     func testProgramsItStartsDoNotInheritThem() async throws {
         let result = try await Shell.run("/usr/bin/env", [], environment: ["MINIRUN_TF_TEST_ONLY": "s3cret", "MINIRUN_OTHER": "kept"])
         XCTAssertFalse(result.stdout.contains("MINIRUN_TF_"))
-        XCTAssertTrue(result.stdout.contains("MINIRUN_OTHER=kept"))
+        XCTAssertTrue(result.stdout.contains("MINIRUN_OTHER=kept"), "exit \(result.exitCode), \(result.stdout.utf8.count) bytes")
         XCTAssertTrue(result.stdout.contains("PATH="))
     }
 }
@@ -198,24 +253,25 @@ final class SigningCheckTests: XCTestCase {
     }
 
     func testTheSignedApp() throws {
-        let request = TestFlightRequest(team: team, bundleID: bundle, build: "12", directory: "/x")
+        let request = TestFlightRequest(team: team, bundleID: bundle, build: "12", version: "0.1", internalOnly: true, directory: "/x")
         let identity = SigningIdentity(hash: Self.sha1, certificate: certificate)
         let profile = try ProvisioningProfile(plist: profilePlist())
         func app(
             id: String = bundle, build: String = "12", signer: String = team, identifier: String = bundle,
-            appID: String = "\(team).\(bundle)", entitled: String? = team, debug: Bool = false, with leaf: Data = certificate
+            version: String = "0.1", appID: String = "\(team).\(bundle)", entitled: String? = team, debug: Bool = false, with leaf: Data = certificate
         ) throws -> SignedApp {
             var entitlements: [String: Any] = ["application-identifier": appID, "get-task-allow": debug]
             entitlements["com.apple.developer.team-identifier"] = entitled
             return try SignedApp(
-                infoPlist: plist(["CFBundleIdentifier": id, "CFBundleShortVersionString": "0.1", "CFBundleVersion": build]),
+                infoPlist: plist(["CFBundleIdentifier": id, "CFBundleShortVersionString": version, "CFBundleVersion": build]),
                 codesign: "Executable=/x/App\nIdentifier=\(identifier)\nAuthority=Apple Distribution: You\nTeamIdentifier=\(signer)\n",
                 entitlements: plist(entitlements), certificate: leaf
             )
         }
         XCTAssertNoThrow(try app().check(request, identity: identity, profile: profile, embedded: profile))
+        XCTAssertFalse(try app().answersEncryption)
         let wrong = try [
-            app(id: "com.example.other"), app(build: "1"), app(signer: other), app(signer: "not set"), app(identifier: "com.example.other"),
+            app(id: "com.example.other"), app(build: "1"), app(version: "0.2"), app(signer: other), app(signer: "not set"), app(identifier: "com.example.other"),
             app(appID: "\(other).\(bundle)"), app(entitled: other), app(entitled: nil), app(debug: true), app(with: otherCertificate),
         ]
         for (index, app) in wrong.enumerated() {
@@ -235,6 +291,7 @@ final class SigningKeychainTests: XCTestCase {
         var list = ["/Users/you/Library/Keychains/login.keychain-db"]
         let failing: String?
         init(failing: String? = nil) { self.failing = failing }
+        func clearList() { list = [] }
 
         func run(_ program: String, _ args: [String], _ stdin: Data?) throws -> ShellResult {
             XCTAssertEqual(program, "/usr/bin/security")
@@ -273,7 +330,7 @@ final class SigningKeychainTests: XCTestCase {
         try await use(security) { keychain in
             try await keychain.setSearched(true)
             let list = await security.list
-            XCTAssertEqual(list, login + [keychain.path])
+            XCTAssertEqual(list, [keychain.path] + login, "before a login keychain that may hold the same certificate")
         }
         let list = await security.list, arguments = await security.arguments, commands = await security.commands
         XCTAssertEqual(list, login)
@@ -281,6 +338,20 @@ final class SigningKeychainTests: XCTestCase {
         XCTAssertFalse(arguments.joined().contains { $0.contains("hunter2") }, "never in the process list")
         XCTAssertTrue(commands.allSatisfy { $0.split(separator: "\n").count == 1 }, "one at a time, or a failure goes unseen")
         XCTAssertEqual(try leftovers(), [])
+    }
+
+    func testNeverEmptiesOrNeedlesslySetsTheSearchList() async throws {
+        let security = Security()
+        try await use(security)
+        let untouched = await security.arguments
+        XCTAssertFalse(untouched.contains { $0.contains("-s") && $0.first == "list-keychains" })
+        await security.clearList()
+        do {
+            try await use(security) { try await $0.setSearched(true) }
+            XCTFail("an empty list can't be right")
+        } catch {}
+        let after = await security.arguments
+        XCTAssertFalse(after.contains { $0.contains("-s") && $0.first == "list-keychains" })
     }
 
     func testAFailureCleansUpAndSaysNoPassword() async throws {
@@ -321,7 +392,7 @@ final class SigningKeychainTests: XCTestCase {
     }
 
     func testTheSearchListKeepsWhatIsNotOurs() {
-        let output = "    \"/l/login.keychain-db\"\n    \"/private/t/minirun-testflight-A.keychain-db\"\n    \"/t/minirun-testflight-gone.keychain-db\"\n    \"/t/minirun-testflight-other.keychain-db\"\n"
+        let output = SigningKeychain.paths("    \"/l/login.keychain-db\"\n    \"/private/t/minirun-testflight-A.keychain-db\"\n    \"/t/minirun-testflight-gone.keychain-db\"\n    \"/t/minirun-testflight-other.keychain-db\"\n")
         let list = SigningKeychain.searchList(output, adding: nil, removing: "/t/minirun-testflight-A.keychain-db") { !$0.contains("gone") }
         XCTAssertEqual(list, ["/l/login.keychain-db", "/t/minirun-testflight-other.keychain-db"])
     }

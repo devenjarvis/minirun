@@ -22,7 +22,7 @@ Usage:
         failed in the last N days (default 7); --json prints the log's lines
   minirun ci build|test|swift-test|sync Run a CI job's build or tests through minirun serve
         [--scheme S] [--project P] ...  (see `minirun ci --help`)
-  minirun ci testflight                 Archive and sign an app for TestFlight, and check the result
+  minirun ci testflight                 Archive, sign and check an app, and with --upload send it to TestFlight
         --team ID --bundle-id ID ...    (see `minirun ci testflight --help`)
   minirun version
 """
@@ -222,22 +222,32 @@ func runCI(_ argv: [String]) -> Int32 {
     return follower.follow(started, cancelled: { cancelled.isSet })
 }
 
+/// The newest of something handed over from another task.
+final class Latest<Value: Sendable>: @unchecked Sendable {
+    private let lock = NSLock()
+    private var stored: Value?
+    func set(_ value: Value) { lock.withLock { stored = value } }
+    var value: Value? { lock.withLock { stored } }
+}
+
 /// `minirun ci testflight`: runs in this process and not in `minirun serve`, which never sees its
 /// secrets. SIGINT and SIGTERM stop it, and it still deletes its keychain and the signed app.
 @MainActor
 func runTestFlight(_ argv: [String], config: MiniRunConfig) async -> Int32 {
     let environment = ProcessInfo.processInfo.environment
     TestFlightSecrets.removeFromEnvironment(environment)
+    let outputs = Latest<TestFlightOutputs>()
     let work = Task.detached { () async -> Int32 in
+        defer { if let path = environment["GITHUB_OUTPUT"] { outputs.value?.write(to: path) } }
         do {
             let request = try TestFlightRequest.parse(argv, environment: environment, currentDirectory: FileManager.default.currentDirectoryPath)
             try request.checkAllowed(teams: config.releaseTeams)
             let secrets = try TestFlightSecrets(environment: environment)
-            let text = try await TestFlightRun(request: request, secrets: secrets, output: { print($0); fflush(stdout) }).run()
+            let text = try await TestFlightRun(request: request, secrets: secrets, output: { print($0); fflush(stdout) }, report: { outputs.set($0) }).run()
             print(text)
             return 0
         } catch {
-            let text = Task.isCancelled ? "Cancelled. Nothing was sent." : error.localizedDescription
+            let text = error is CancellationError ? "Cancelled. Nothing was sent." : error.localizedDescription
             if argv.contains("-h") || argv.contains("--help") { print(text); return 0 }
             print(text)
             if environment["GITHUB_ACTIONS"] == "true" { print("::error title=minirun testflight::\(CIAnnotations.escapeData(String(text.prefix(900))))") }
