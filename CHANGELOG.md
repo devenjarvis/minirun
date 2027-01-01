@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Whole flows in one call.** The new `run_steps` tool runs a list of taps, typing, swipes and
+  checks (`expect`, `expect_gone`) on a simulator or Mac app. It waits for each target and for the
+  screen to settle, and says what each step changed, including when nothing did. It stops at the
+  first surprise (a missing, disabled or ambiguous target, a check that fails, the app crashing)
+  and returns what was done, the closest matches, the UI tree and a screenshot, so Claude can
+  recover in one turn. All steps are checked before the first runs.
+
 ## 0.13.0
 
 Long builds report back by themselves in clients with MCP Tasks, and Claude reads the details of

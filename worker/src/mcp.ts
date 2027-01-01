@@ -21,7 +21,7 @@ const SERVER_INFO = { name: "minirun", title: "minirun — iOS simulators and Ma
 
 const INSTRUCTIONS = `minirun drives iOS simulators, macOS apps and Xcode on the user's Mac.
 Typical loop: push your branch to GitHub, call build_and_run with repo + ref, read any errors (they come back with file:line), fix, push, repeat.
-Then exercise the app: describe_ui to find elements, tap by id/label (or x,y in points), type_text, swipe, screenshot to look.
+Then exercise the app: describe_ui to find elements, tap by id/label (or x,y in points), type_text, swipe, screenshot to look. Once you've seen a screen, prefer run_steps over separate taps: it does a whole flow in one call, with expect steps to check it worked, and stops at the first surprise with the screen as it is.
 Long builds return a job_id after at most 50 seconds; call get_job (repeatedly if need be) to wait for it. If a call ever times out, the work keeps running on the Mac: list_jobs finds it. A job of yours that's stuck or no longer needed: cancel_job stops it and frees its simulator. Jobs survive a restart of minirun; one cut off by a restart reports that.
 
 Tests:

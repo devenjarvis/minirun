@@ -83,6 +83,27 @@ run describe_ui "{\"device\":\"$UDID\"}" | expect "Hello, Claude!"
 shot=$(run screenshot "{\"device\":\"$UDID\"}" | sed -n 's/.*image saved to \(.*\)]/\1/p')
 mkdir -p "$ROOT/ci-logs/screens" && cp "$shot" "$ROOT/ci-logs/screens/hello-app.jpg" || true
 
+# The same flow in one call, on a fresh launch (the steps above left a count and a name).
+run launch_app "{\"device\":\"$UDID\",\"bundle_id\":\"dev.minirun.HelloApp\"}" | expect "Launched"
+run run_steps "{\"device\":\"$UDID\",\"steps\":[
+  {\"action\":\"expect\",\"target\":\"countLabel\",\"text\":\"Taps: 0\"},
+  {\"action\":\"tap\",\"target\":\"tapButton\"},
+  {\"action\":\"expect\",\"target\":\"Taps: 1\"},
+  {\"action\":\"type\",\"target\":\"nameField\",\"text\":\"Claude\"},
+  {\"action\":\"expect\",\"target\":\"greeting\",\"text\":\"Hello, Claude!\"},
+  {\"action\":\"expect_gone\",\"target\":\"Hello!\"}]}" | tee /tmp/minirun-steps.txt | expect "All 6 steps are done"
+expect '"Taps: 0" → "Taps: 1"' < /tmp/minirun-steps.txt
+expect "image saved" < /tmp/minirun-steps.txt
+# One that can't work stops there, says what there is instead, and leaves the rest alone.
+if out=$(run run_steps "{\"device\":\"$UDID\",\"steps\":[
+  {\"action\":\"tap\",\"target\":\"Tap me\"},
+  {\"action\":\"tap\",\"target\":\"tapButon\",\"timeout_seconds\":1},
+  {\"action\":\"tap\",\"target\":\"tapButton\"}]}"); then echo "FAILED: run_steps should stop at a target that isn't there" >&2; exit 1; fi
+echo "$out" | expect "Stopped at step 2 of 3"
+echo "$out" | expect "Closest: .*id=tapButton"
+echo "$out" | expect "Not run: 3"
+echo "$out" | expect "Taps: 2"
+
 run swipe "{\"device\":\"$UDID\",\"direction\":\"up\"}" | expect "Swiped"
 run press_button "{\"device\":\"$UDID\",\"button\":\"home\"}" | expect "Pressed"
 run app_logs "{\"device\":\"$UDID\",\"bundle_id\":\"dev.minirun.HelloApp\",\"seconds\":120}" > /dev/null
@@ -193,6 +214,23 @@ print(json.dumps({"x": f["x"] + f["width"] / 2, "y": f["y"] + f["height"] / 2})[
     mac_logs | expect "HelloMacApp: name=Claude"
   fi
   run describe_ui "{\"device\":\"$MAC_ID\"}" | expect "Hello, Claude"
+  # A flow in one call, from a count of 0. No typing: see the note above.
+  run press_menu_item "{\"device\":\"$MAC_ID\",\"path\":[\"Counter\",\"Reset Counter\"]}" | expect "Picked"
+  run run_steps "{\"device\":\"$MAC_ID\",\"steps\":[
+    {\"action\":\"expect\",\"target\":\"countLabel\",\"text\":\"Count: 0\"},
+    {\"action\":\"tap\",\"target\":\"incrementButton\"},
+    {\"action\":\"expect\",\"target\":\"Count: 1\"},
+    {\"action\":\"tap\",\"target\":\"Increment\"},
+    {\"action\":\"expect\",\"target\":\"countLabel\",\"text\":\"Count: 2\"},
+    {\"action\":\"expect_gone\",\"text\":\"Count: 0\"}]}" | tee /tmp/minirun-mac-steps.txt | expect "All 6 steps are done"
+  expect '"Count: 0" → "Count: 1"' < /tmp/minirun-mac-steps.txt
+  if out=$(run run_steps "{\"device\":\"$MAC_ID\",\"steps\":[
+    {\"action\":\"tap\",\"target\":\"incrementButton\"},
+    {\"action\":\"expect\",\"target\":\"countLabel\",\"text\":\"Count: 9\",\"timeout_seconds\":1},
+    {\"action\":\"tap\",\"target\":\"incrementButton\"}]}"); then echo "FAILED: run_steps should stop at an expect that isn't met" >&2; exit 1; fi
+  echo "$out" | expect "Stopped at step 2 of 3"
+  echo "$out" | expect "It's StaticText \"Count: 3\""
+  echo "$out" | expect "Not run: 3"
   run press_key "{\"device\":\"$MAC_ID\",\"key\":\"r\",\"modifiers\":[\"command\"]}" | expect "Pressed command+r"
   run scroll "{\"device\":\"$MAC_ID\",\"direction\":\"down\"}" | expect "Scrolled"
   run swipe "{\"device\":\"$MAC_ID\",\"direction\":\"left\"}" | expect "Dragged"

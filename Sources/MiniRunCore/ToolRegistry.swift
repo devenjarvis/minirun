@@ -67,6 +67,7 @@ public final class ToolRegistry: @unchecked Sendable {
         logsDirectory = URL(fileURLWithPath: MiniRunConfig.home + "/Library/Logs/minirun/jobs", isDirectory: true)
         try? FileManager.default.createDirectory(at: logsDirectory, withIntermediateDirectories: true)
         registerSimulatorTools()
+        registerStepTools()
         registerAppTools()
         registerCodeTools()
         registerMacTools()
