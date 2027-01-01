@@ -12,6 +12,20 @@ inputs:
   build-number:
     description: This build's number, e.g. 12.1
     required: true
+  internal-only:
+    description: >
+      "true": only internal testers can ever get this build. "false": you can promote this same build
+      to outside testers in App Store Connect. Always needed
+    required: true
+  version:
+    description: Replaces MARKETING_VERSION, e.g. 1.2.0
+    required: false
+  commit:
+    description: Stop unless the checkout is at this commit (a whole SHA) with nothing changed
+    required: false
+  keep:
+    description: A folder to leave the signed .ipa and its dSYMs in. They're deleted if empty
+    required: false
   scheme:
     description: Scheme to archive (picked automatically if empty)
     required: false
@@ -49,14 +63,44 @@ inputs:
   minirun:
     description: Path to the minirun command (found on PATH or in /Applications/minirun.app if empty)
     required: false
+outputs:
+  version:
+    description: The signed app's version
+    value: ${{ steps.testflight.outputs.version }}
+  build-number:
+    description: The signed app's build number
+    value: ${{ steps.testflight.outputs.build-number }}
+  commit:
+    description: The commit it was built from
+    value: ${{ steps.testflight.outputs.commit }}
+  ipa-sha256:
+    description: SHA-256 of the signed .ipa, the same file that's sent
+    value: ${{ steps.testflight.outputs.ipa-sha256 }}
+  ipa:
+    description: Where the .ipa is, with keep
+    value: ${{ steps.testflight.outputs.ipa }}
+  dsyms:
+    description: Where the zipped dSYMs are, with keep
+    value: ${{ steps.testflight.outputs.dsyms }}
+  state:
+    description: not-sent, unknown (the upload failed but may have gone through), processing, complete or failed
+    value: ${{ steps.testflight.outputs.state }}
+  build-id:
+    description: App Store Connect's ID for the build, once it's processed
+    value: ${{ steps.testflight.outputs.build-id }}
 runs:
   using: composite
   steps:
-    - shell: bash
+    - id: testflight
+      shell: bash
       env:
         MR_TEAM: ${{ inputs.team }}
         MR_BUNDLE_ID: ${{ inputs.bundle-id }}
         MR_BUILD_NUMBER: ${{ inputs.build-number }}
+        MR_INTERNAL_ONLY: ${{ inputs.internal-only }}
+        MR_VERSION: ${{ inputs.version }}
+        MR_COMMIT: ${{ inputs.commit }}
+        MR_KEEP: ${{ inputs.keep }}
         MR_SCHEME: ${{ inputs.scheme }}
         MR_PROJECT: ${{ inputs.project }}
         MR_CONFIGURATION: ${{ inputs.configuration }}
@@ -78,8 +122,11 @@ runs:
           [[ -n "$bin" ]] || bin=/Applications/minirun.app/Contents/Helpers/minirun
         fi
         [[ -x "$bin" ]] || { echo "::error title=minirun::No minirun on this runner. Install minirun on the Mac, or set the minirun input."; exit 3; }
-        argv=(--team "$MR_TEAM" --bundle-id "$MR_BUNDLE_ID" --build-number "$MR_BUILD_NUMBER")
+        argv=(--team "$MR_TEAM" --bundle-id "$MR_BUNDLE_ID" --build-number "$MR_BUILD_NUMBER" --internal-only "$MR_INTERNAL_ONLY")
         add() { if [[ -n "$2" ]]; then argv+=("$1" "$2"); fi; }
+        add --version "$MR_VERSION"
+        add --commit "$MR_COMMIT"
+        add --keep "$MR_KEEP"
         add --scheme "$MR_SCHEME"
         add --project "$MR_PROJECT"
         add --configuration "$MR_CONFIGURATION"

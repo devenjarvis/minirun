@@ -2,14 +2,17 @@
 
 ## Unreleased
 
-- **TestFlight uploads.** `minirun ci testflight` archives an iOS app, signs it for the App Store with
-  a certificate and profile you give it, and checks that the signed app's team, bundle ID, profile
-  and build number are the ones you asked for. That's a practice run, and it sends nothing. With
-  `--upload` it then sends that app to TestFlight, for internal testers only, and says when Apple
-  has processed it, or why it was refused. The team is named every time and has to be on the Mac's
-  own list (`minirun setup --release-team ID`), and the App Store Connect key has to see the right
-  app before anything is sent. It isn't a tool Claude can call, and it never uses an account signed
-  in to Xcode.
+- **TestFlight uploads.** `minirun ci testflight` archives an iOS app, signs it for the App Store
+  with a certificate and profile you give it, and checks that the signed app's team, bundle ID,
+  profile and build number are the ones you asked for. That's a practice run, and it sends nothing.
+  With `--upload` it then sends that app to TestFlight, and says when Apple has processed it, or why
+  it was refused. The team is named every time and has to be on the Mac's own list (`minirun setup
+  --release-team ID`), and the App Store Connect key has to see the right app before anything is
+  sent. Each run says whether the build is for internal testers only or may be promoted later, which
+  minirun never does itself. It isn't a tool Claude can call, and it never uses an account signed in
+  to Xcode.
+- **A quick command's output isn't lost on a busy Mac.** minirun could decide a program had printed
+  nothing when it just hadn't read it yet. It now reads to the end.
 
 ## 0.14.1
 

@@ -97,11 +97,17 @@ public enum TestFlightUpload {
         // Redacted whole, before any cutting: half a key line wouldn't be recognized.
         let output = redact([result.stdout, result.stderr].filter { !$0.isEmpty }.joined(separator: "\n"), key: key)
         for line in output.split(whereSeparator: \.isNewline) { log(String(line)) }
-        if result.succeeded { return }
+        if result.succeeded, !saysFailed(output) { return }
         if Task.isCancelled { throw ToolError("The upload was cancelled. \(unsure)") }
         if result.timedOut { throw ToolError("altool didn't finish in \(Int(timeout)) seconds and was stopped. \(unsure)") }
         let said = short(output, key: key)
-        throw ToolError("altool failed (exit status \(result.exitCode))\(said.isEmpty ? "." : ": \(said)")\n\(unsure)")
+        throw ToolError("altool \(result.succeeded ? "reported an error" : "failed (exit status \(result.exitCode))")\(said.isEmpty ? "." : ": \(said)")\n\(unsure)")
+    }
+
+    /// Whether altool's output says it failed. Some versions exit with 0 all the same.
+    static func saysFailed(_ output: String) -> Bool {
+        guard !output.uppercased().contains("UPLOAD SUCCEEDED") else { return false }
+        return output.split(whereSeparator: \.isNewline).contains { $0.range(of: #"(^|\s|\*)ERROR:"#, options: .regularExpression) != nil }
     }
 
     /// `text` without the private key (whole, or any one of its lines) and without anything that

@@ -688,7 +688,7 @@ cancels the job on the Mac. `minirun ci --help` lists the same options for a pla
 
 `minirun ci testflight` archives an iOS app, signs it for the App Store and checks the result.
 That's a practice run, and it sends nothing. With `--upload`, or `upload: true` in the action, the
-app it just checked goes to TestFlight, for internal testers only.
+app it just checked goes to TestFlight.
 
 It's made so the wrong Apple team can't be used, even if you can sign in to more than one:
 
@@ -703,6 +703,10 @@ It's made so the wrong Apple team can't be used, even if you can sign in to more
 - It opens the signed app and stops unless its signature, certificate, profile, bundle ID and build
   number are the ones asked for. That same file is what's sent, once. It never tries again by itself.
 
+You say every time whether a build is `internal-only`. With `true`, only internal testers can ever
+get it. With `false`, you can later promote that same build in App Store Connect. minirun never does
+that: it doesn't add builds to groups, submit them to Apple or set "What to Test".
+
 It runs in the GitHub job and not in `minirun serve`. Claude has no tool for it, and its secrets
 never reach the job history or a tool result. That doesn't make them safe from everything: a program
 running as the same user could read them during a run, and any workflow in the repository can read
@@ -715,7 +719,10 @@ the repository's secrets. So give the key the least it needs, and revoke it if y
 2. The certificate exported with its private key as a `.p12`, with a password. Include Apple's WWDR
    intermediate certificate if minirun says there's no certificate it can sign with.
 3. In App Store Connect, under Users and Access → Integrations, a **team** key with the
-   **Developer** role. That's enough to upload, and it can't manage people or certificates.
+   **Developer** role. That should be enough to upload. Apple's role table gives it no way to add
+   builds to outside groups, submit them, or manage people. The same table says uploading also needs
+   access to certificates, which keys have no setting for, so if Apple refuses the upload, that may
+   be why.
 4. In the app's repository, four Actions secrets: the `.p12` and the profile in base64
    (`base64 -i FILE | pbcopy`), the `.p12`'s password, and the key's `.p8` as it is. Keep them out of
    chats and out of the repository. The issuer ID, key ID and the app's Apple ID aren't secret.
@@ -741,6 +748,8 @@ jobs:
           bundle-id: com.example.app
           app-id: "1234567890"
           build-number: ${{ github.run_number }}.${{ github.run_attempt }}
+          internal-only: "true"
+          commit: ${{ github.sha }}
           issuer-id: 00000000-0000-0000-0000-000000000000
           key-id: ABCDEFGHIJ
           key: ${{ secrets.TESTFLIGHT_KEY }}
@@ -748,6 +757,11 @@ jobs:
           certificate-password: ${{ secrets.TESTFLIGHT_CERTIFICATE_PASSWORD }}
           profile: ${{ secrets.TESTFLIGHT_PROFILE }}
 ```
+
+Later steps can use its outputs: `version`, `build-number`, `commit`, `ipa-sha256`, `state` and
+`build-id`. With `keep`, the signed `.ipa` and zipped dSYMs are left in that folder, as `ipa` and
+`dsyms`, for a step that stores them. It doesn't queue behind other work on the Mac: the runner takes
+one job at a time, and minirun's own builds go on beside it. Set `timeout-minutes` on the job.
 
 Do a practice run first. Without `app-id`, `issuer-id` and `key-id` it doesn't contact App Store
 Connect at all. Apps with an entitlements file, extensions, an App Clip or a watch app aren't

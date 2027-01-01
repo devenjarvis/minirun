@@ -73,8 +73,8 @@ private func apps(_ apps: (id: String, bundle: String)...) -> String {
     #"{"data": [\#(apps.map { #"{"type": "apps", "id": "\#($0.id)", "attributes": {"bundleId": "\#($0.bundle)"}}"# }.joined(separator: ", "))], "links": {"self": "x"}}"#
 }
 
-private func upload(_ build: String, _ state: String, id: String = "u", version: String = "1.2.0", details: String = "") -> String {
-    #"{"type": "buildUploads", "id": "\#(id)", "attributes": {"cfBundleShortVersionString": "\#(version)", "cfBundleVersion": "\#(build)", "platform": "IOS", "state": {"state": "\#(state)"\#(details)}}}"#
+private func upload(_ build: String, _ state: String, id: String = "u", version: String = "1.2.0", details: String = "", ascBuild: String? = nil) -> String {
+    #"{"type": "buildUploads", "id": "\#(id)", "attributes": {"cfBundleShortVersionString": "\#(version)", "cfBundleVersion": "\#(build)", "platform": "IOS", "state": {"state": "\#(state)"\#(details)}}\#(ascBuild.map { #", "relationships": {"build": {"data": {"type": "builds", "id": "\#($0)"}}}"# } ?? "")}"#
 }
 
 private func page(_ items: String..., included: String = "", next: String? = nil, meta: String = "") -> String {
@@ -441,27 +441,27 @@ final class AppStoreConnectWaitTests: XCTestCase {
 
     func testAnOldFailureIsNotTheNewUploads() async throws {
         let old = upload("7", "FAILED", id: "old")
-        apple.on(uploadsPath, .json(page(old)), .json(page(old, upload("7", "PROCESSING", id: "new"))), .json(page(old, upload("7", "COMPLETE", id: "new"))))
+        apple.on(uploadsPath, .json(page(old)), .json(page(old, upload("7", "PROCESSING", id: "new"))), .json(page(old, upload("7", "COMPLETE", id: "new", ascBuild: "asc-7"))))
         let outcome = try await wait(ignoring: ["old"])
-        XCTAssertEqual(outcome, .complete(warnings: []))
+        XCTAssertEqual(outcome, .complete(warnings: [], buildID: "asc-7"))
         apple.on(uploadsPath, .json(page(old, upload("7", "PROCESSING", id: "new"))))
         let pending = try await wait()
-        XCTAssertEqual(pending, .stillProcessing, "one under way outweighs an old failure")
+        XCTAssertEqual(pending, .stillProcessing(listed: true), "one under way outweighs an old failure")
     }
 
     func testOtherBuildsAreNotThisOne() async throws {
         apple.on(uploadsPath, .json(page(upload("70", "COMPLETE"), upload("7", "FAILED", version: "1.2.1"))))
         let outcome = try await wait()
-        XCTAssertEqual(outcome, .stillProcessing)
+        XCTAssertEqual(outcome, .stillProcessing(listed: false))
     }
 
     func testTheWaitEndsOnTime() async throws {
         apple.on(uploadsPath, .json(page(upload("7", "PROCESSING"))))
         var outcome = try await wait(timeout: 70)
-        XCTAssertEqual(outcome, .stillProcessing)
+        XCTAssertEqual(outcome, .stillProcessing(listed: true))
         XCTAssertEqual(apple.slept, [30, 30, 10])
         outcome = try await wait(timeout: 2, poll: 0)
-        XCTAssertEqual(outcome, .stillProcessing)
+        XCTAssertEqual(outcome, .stillProcessing(listed: true))
         XCTAssertEqual(apple.slept.suffix(2), [1, 1], "never a busy loop")
     }
 
@@ -471,7 +471,7 @@ final class AppStoreConnectWaitTests: XCTestCase {
         XCTAssertEqual(outcome, .complete(warnings: []))
         apple.on(uploadsPath, .offline)
         outcome = try await wait()
-        XCTAssertEqual(outcome, .stillProcessing)
+        XCTAssertEqual(outcome, .stillProcessing(listed: false))
     }
 
     func testARefusedKeyIsExplained() async {
@@ -491,7 +491,7 @@ final class AppStoreConnectWaitTests: XCTestCase {
         apple.on(uploadsPath, .status(403))
         apple.on(buildsPath, .json(empty), .json(page(build("7", "PROCESSING"), included: releaseJSON("1.2.0"))), .json(page(build("70"), build("7", "VALID"), included: releaseJSON("1.2.0"))))
         var outcome = try await wait()
-        XCTAssertEqual(outcome, .complete(warnings: []))
+        XCTAssertEqual(outcome, .complete(warnings: [], buildID: "b7"))
         XCTAssertEqual(apple.requests.filter { $0.url?.path == uploadsPath }.count, 1, "asked once")
         for state in ["FAILED", "INVALID"] {
             apple.on(buildsPath, .json(page(build("7", state), included: releaseJSON("1.2.0"))))

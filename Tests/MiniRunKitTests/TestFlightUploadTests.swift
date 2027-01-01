@@ -95,6 +95,15 @@ final class TestFlightUploadTests: XCTestCase {
         XCTAssertLessThan(text.count, 2000)
     }
 
+    func testAnErrorWithExitStatusZeroIsAFailure() {
+        for bad in ["*** ERROR: Asset validation failed (90189)", "2027-01-01 12:00 altool[1]  ERROR: [x] The bundle is invalid", "done\nERROR: no"] {
+            XCTAssertTrue(TestFlightUpload.saysFailed(bad), bad)
+        }
+        for fine in ["", "No errors uploading 'App.ipa'.", "UPLOAD SUCCEEDED with no errors", "ERROR: retried a part\nUPLOAD SUCCEEDED with no errors"] {
+            XCTAssertFalse(TestFlightUpload.saysFailed(fine), fine)
+        }
+    }
+
     func testTimeoutsAndLaunchFailures() async {
         var text = await failure { _, _, _ in ShellResult(exitCode: 15, stdout: "", timedOut: true) }
         XCTAssertTrue(text.contains("didn't finish in 900 seconds") && text.contains("may still have gone through"), text)

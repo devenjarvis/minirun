@@ -134,6 +134,8 @@ public struct SignedApp: Equatable, Sendable {
     public var entitlements: Entitlements
     /// The certificate it was signed with, DER.
     public var certificate: Data
+    /// Whether it answers Apple's question about encryption (ITSAppUsesNonExemptEncryption).
+    public var answersEncryption: Bool
 
     public struct Entitlements: Equatable, Sendable {
         public var applicationIdentifier: String?
@@ -167,6 +169,7 @@ public struct SignedApp: Equatable, Sendable {
         signatureIdentifier = field("Identifier")
         self.entitlements = try Entitlements(plist: entitlements)
         self.certificate = certificate
+        answersEncryption = info["ITSAppUsesNonExemptEncryption"] != nil
     }
 
     public func check(_ request: TestFlightRequest, identity: SigningIdentity, profile: ProvisioningProfile, embedded: ProvisioningProfile) throws {
@@ -181,6 +184,9 @@ public struct SignedApp: Equatable, Sendable {
         }
         guard !entitlements.debuggable else { throw stop("the app is signed for debugging.") }
         guard embedded == profile else { throw stop("the app carries another provisioning profile than the one given.") }
+        guard request.version == nil || version == request.version else {
+            throw stop("the app's version is \(version), not \(request.version ?? ""). Its Info.plist has to take it from $(MARKETING_VERSION).")
+        }
         guard build == request.build else {
             throw stop("the app's build number is \(build), not \(request.build). Its Info.plist has to take it from $(CURRENT_PROJECT_VERSION).")
         }

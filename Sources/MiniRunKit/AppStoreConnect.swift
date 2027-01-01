@@ -78,11 +78,13 @@ public struct AppStoreConnect: Sendable {
 
     public enum Outcome: Equatable, Sendable {
         /// Ready to test. The warnings are worth fixing before the next upload.
-        case complete(warnings: [String])
+        /// `buildID` is App Store Connect's ID for the build, when its answer had one.
+        case complete(warnings: [String], buildID: String? = nil)
         /// Apple refused the build, for these reasons.
         case failed(errors: [String])
-        /// The wait ran out first. The upload itself is fine.
-        case stillProcessing
+        /// The wait ran out first. `listed` is whether App Store Connect ever showed the upload:
+        /// if it never did, it may not have arrived.
+        case stillProcessing(listed: Bool)
     }
 
     static let host = "api.appstoreconnect.apple.com"
@@ -237,7 +239,7 @@ public struct AppStoreConnect: Sendable {
         try Self.checkVersion(version)
         try Self.checkBuild(build)
         let deadline = now().addingTimeInterval(timeout)
-        var canReadUploads = true
+        var canReadUploads = true, listed = false
         var lastNote = ""
         func note(_ text: String) {
             if text != lastNote { log(text) }
@@ -255,6 +257,7 @@ public struct AppStoreConnect: Sendable {
                     report = Self.report(on: try await builds(appID: appID, version: version, build: build, platform: platform))
                 }
                 if let outcome = report.outcome { return outcome }
+                if report.state != Self.notListed { listed = true }
                 note("Build \(build) of \(version): \(report.state)")
             } catch let failure as Failure {
                 guard failure.isTransient else {
@@ -263,7 +266,7 @@ public struct AppStoreConnect: Sendable {
                 note("Couldn't ask App Store Connect about build \(build); trying again. \(failure.message)")
             }
             let left = deadline.timeIntervalSince(now())
-            guard left > 0 else { return .stillProcessing }
+            guard left > 0 else { return .stillProcessing(listed: listed) }
             try await sleep(min(max(poll, 1), left))
         }
     }
@@ -275,16 +278,18 @@ public struct AppStoreConnect: Sendable {
         var build: String?
         var state: String?
         var errors: [String], warnings: [String], infos: [String]
+        var buildID: String?
     }
 
     struct Build {
+        var id: String?
         var number: String?
         var state: String?
     }
 
     /// https://developer.apple.com/documentation/appstoreconnectapi/get-v1-apps-_id_-builduploads
     private func uploads(appID: String, version: String, build: String?, platform: Platform) async throws -> [Upload] {
-        var query = [("filter[cfBundleShortVersionString]", version), ("filter[platform]", platform.rawValue)]
+        var query = [("filter[cfBundleShortVersionString]", version), ("filter[platform]", platform.rawValue), ("include", "build")]
         if let build { query.append(("filter[cfBundleVersion]", build)) }
         return try await list("/v1/apps/\(appID)/buildUploads", query: query).data.compactMap { item in
             let attributes = item["attributes"]
@@ -298,7 +303,8 @@ public struct AppStoreConnect: Sendable {
                 }
             }
             return Upload(id: item["id"]?.stringValue ?? "", build: number, state: state?["state"]?.stringValue,
-                          errors: details("errors"), warnings: details("warnings"), infos: details("infos"))
+                          errors: details("errors"), warnings: details("warnings"), infos: details("infos"),
+                          buildID: item["relationships"]?["build"]?["data"]?["id"]?.stringValue)
         }
     }
 
@@ -320,15 +326,17 @@ public struct AppStoreConnect: Sendable {
             guard Self.mayBe(release.flatMap { versions[$0] }, version) else { return nil }
             let number = item["attributes"]?["version"]?.stringValue
             if let build, !Self.same(number ?? "", build) { return nil }
-            return Build(number: number, state: item["attributes"]?["processingState"]?.stringValue)
+            return Build(id: item["id"]?.stringValue, number: number, state: item["attributes"]?["processingState"]?.stringValue)
         }
     }
 
+    private static let notListed = "not listed yet"
+
     private static func report(on uploads: [Upload], log: (String) -> Void) -> (outcome: Outcome?, state: String) {
-        guard !uploads.isEmpty else { return (nil, "not listed yet") }
+        guard !uploads.isEmpty else { return (nil, notListed) }
         if let done = uploads.first(where: { $0.state == "COMPLETE" }) {
             for info in done.infos { log(info) }
-            return (.complete(warnings: done.warnings), "complete")
+            return (.complete(warnings: done.warnings, buildID: done.buildID), "complete")
         }
         // An earlier upload with this number may have failed, so only fail if none is under way.
         if let pending = uploads.first(where: { $0.state != "FAILED" }) {
@@ -339,8 +347,8 @@ public struct AppStoreConnect: Sendable {
     }
 
     private static func report(on builds: [Build]) -> (outcome: Outcome?, state: String) {
-        guard !builds.isEmpty else { return (nil, "not listed yet") }
-        if builds.contains(where: { $0.state == "VALID" }) { return (.complete(warnings: []), "complete") }
+        guard !builds.isEmpty else { return (nil, notListed) }
+        if let done = builds.first(where: { $0.state == "VALID" }) { return (.complete(warnings: [], buildID: done.id), "complete") }
         if let bad = builds.first(where: { $0.state == "FAILED" || $0.state == "INVALID" }) {
             return (.failed(errors: ["App Store Connect marked the build \(bad.state ?? ""). The reason is under Build Uploads in the app's TestFlight tab."]), "failed")
         }

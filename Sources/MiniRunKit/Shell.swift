@@ -78,14 +78,18 @@ public enum Shell {
         }
 
         let collector = OutputCollector(logURL: logURL)
-        stdoutPipe.fileHandleForReading.readabilityHandler = { handle in
-            let data = handle.availableData
-            if !data.isEmpty { collector.append(data, isError: false) }
+        let sources = [(stdoutPipe.fileHandleForReading, false), (stderrPipe.fileHandleForReading, true)].map { reading, isError in
+            // Only this end: the program's writes still block as it expects.
+            let descriptor = reading.fileDescriptor
+            _ = fcntl(descriptor, F_SETFL, fcntl(descriptor, F_GETFL) | O_NONBLOCK)
+            let source = DispatchSource.makeReadSource(fileDescriptor: descriptor, queue: .global())
+            source.setEventHandler { if collector.drain(descriptor, isError: isError) { source.cancel() } }
+            // Keeps the pipe open until the source has let go of it.
+            source.setCancelHandler { withExtendedLifetime(reading) {} }
+            source.resume()
+            return source
         }
-        stderrPipe.fileHandleForReading.readabilityHandler = { handle in
-            let data = handle.availableData
-            if !data.isEmpty { collector.append(data, isError: true) }
-        }
+        defer { sources.forEach { $0.cancel() } }
 
         let started = Date()
         let exit = ExitBox()
@@ -124,17 +128,11 @@ public enum Shell {
             stop(process)
         }
 
-        // Let the readability handlers drain what's buffered. Don't block on EOF: a child the
-        // command left running (or a daemon it spawned) can hold the pipe open indefinitely.
-        var lastCount = -1
-        for _ in 0..<20 {
-            let count = collector.byteCount
-            if count == lastCount { break }
-            lastCount = count
-            try? await Task.sleep(nanoseconds: 50_000_000)
-        }
-        stdoutPipe.fileHandleForReading.readabilityHandler = nil
-        stderrPipe.fileHandleForReading.readabilityHandler = nil
+        // The program has exited, so all it wrote is in the pipes by now: read it here instead of
+        // trusting that the sources have got to it. Not until the end of the pipe, which a child the
+        // command left running (or a daemon it spawned) can hold open indefinitely.
+        collector.drain(stdoutPipe.fileHandleForReading.fileDescriptor, isError: false)
+        collector.drain(stderrPipe.fileHandleForReading.fileDescriptor, isError: true)
         collector.close()
 
         let (out, err) = collector.snapshot()
@@ -243,6 +241,11 @@ final class OutputCollector: @unchecked Sendable {
     func append(_ data: Data, isError: Bool) {
         lock.lock()
         defer { lock.unlock() }
+        keep(data, isError: isError)
+    }
+
+    /// Call with the lock held.
+    private func keep(_ data: Data, isError: Bool) {
         if isError { stderr.append(data) } else { stdout.append(data) }
         _lastOutputAt = Date()
         // Keep memory bounded for very chatty builds; the log file keeps everything.
@@ -254,17 +257,33 @@ final class OutputCollector: @unchecked Sendable {
         try? logHandle?.write(contentsOf: data)
     }
 
+    /// Reads what's in a non-blocking pipe now. Returns whether that was its end. Reading and
+    /// keeping happen under one lock, so nobody finds the pipe empty while another thread still
+    /// holds what was in it.
+    @discardableResult
+    func drain(_ descriptor: Int32, isError: Bool) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        var buffer = [UInt8](repeating: 0, count: 65_536)
+        // Not forever: something may be writing faster than this reads.
+        for _ in 0..<1024 {
+            let count = read(descriptor, &buffer, buffer.count)
+            if count > 0 {
+                keep(Data(buffer[0..<count]), isError: isError)
+            } else if count == 0 {
+                return true
+            } else if errno != EINTR {
+                return false
+            }
+        }
+        return false
+    }
+
     /// When the program last wrote anything (or started, if it hasn't yet).
     var lastOutputAt: Date {
         lock.lock()
         defer { lock.unlock() }
         return _lastOutputAt
-    }
-
-    var byteCount: Int {
-        lock.lock()
-        defer { lock.unlock() }
-        return stdout.count + stderr.count
     }
 
     func snapshot() -> (String, String) {

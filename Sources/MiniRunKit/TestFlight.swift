@@ -23,6 +23,15 @@ public struct TestFlightRequest: Equatable, Sendable {
     public var scheme: String?
     public var project: String?
     public var configuration = "Release"
+    /// Replaces MARKETING_VERSION, when given.
+    public var version: String?
+    /// The commit the checkout has to be at, when given.
+    public var commit: String?
+    /// Whether the build can only ever go to internal testers. There's no default: a build sent
+    /// with it can't be promoted to outside testers or the App Store later, and one without it can.
+    public var internalOnly: Bool
+    /// Where to leave the signed .ipa and its debug symbols.
+    public var keep: String?
     /// The checkout to build.
     public var directory: String
     /// The app and key to ask App Store Connect about, and to upload with.
@@ -42,8 +51,9 @@ public struct TestFlightRequest: Equatable, Sendable {
 
     Archives the app in this folder, signs it for the App Store, and checks that the signature,
     profile, team, bundle ID and build number are the ones asked for. Without --upload that's all:
-    a practice run, which sends nothing. With it, the app then goes to TestFlight, for internal
-    testers only. The signed app is deleted afterwards either way.
+    a practice run, which sends nothing. With it, the app then goes to TestFlight. Internal groups
+    with automatic distribution get it from there. This command never adds a build to a group, and
+    never submits one to Apple for review.
 
     It runs here and not in `minirun serve`, and Claude has no tool for it. The team has to be on
     this Mac's list first: minirun setup --release-team ID
@@ -52,6 +62,11 @@ public struct TestFlightRequest: Equatable, Sendable {
       --team ID                the Apple team to sign with (10 letters and digits)
       --bundle-id ID           the app's bundle ID
       --build-number N         e.g. 12 or 12.1; replaces CURRENT_PROJECT_VERSION
+      --internal-only true|false   true: only internal testers can ever get this build. false: you
+                               can promote this same build to outside testers in App Store Connect
+      --version N.N.N          replaces MARKETING_VERSION
+      --commit SHA             stop unless the checkout is at this commit, with nothing changed
+      --keep PATH              leave the signed .ipa and its dSYMs in this folder; else they're deleted
       --scheme NAME            --project PATH       --configuration NAME (default Release)
       --upload                 send it to TestFlight; needs the three below and the key
       --app-id N               the app's Apple ID, a number (App Store Connect > App Information)
@@ -69,7 +84,7 @@ public struct TestFlightRequest: Equatable, Sendable {
     /// Reads the options after `minirun ci testflight`.
     public static func parse(_ argv: [String], environment: [String: String], currentDirectory: String) throws -> TestFlightRequest {
         var values: [String: String] = [:]
-        let known: Set<String> = ["--team", "--bundle-id", "--build-number", "--scheme", "--project", "--configuration", "--directory", "--app-id", "--issuer-id", "--key-id"]
+        let known: Set<String> = ["--team", "--bundle-id", "--build-number", "--scheme", "--project", "--configuration", "--directory", "--internal-only", "--version", "--commit", "--keep", "--app-id", "--issuer-id", "--key-id"]
         var index = 0, upload = false
         while index < argv.count {
             let flag = argv[index]
@@ -96,6 +111,15 @@ public struct TestFlightRequest: Equatable, Sendable {
         guard isTeamID(team) else { throw ToolError("--team must be an Apple team ID: 10 capital letters and digits.") }
         guard isBundleID(bundleID) else { throw ToolError("--bundle-id must be one app's bundle ID, like com.example.app.") }
         guard isBuildNumber(build) else { throw ToolError("--build-number must be one to three whole numbers with dots, like 12 or 12.1.") }
+        let internalOnly: Bool
+        switch try required("--internal-only") {
+        case "true": internalOnly = true
+        case "false": internalOnly = false
+        default: throw ToolError("--internal-only must be true or false.")
+        }
+        let version = optional("--version"), commit = optional("--commit")
+        guard version.map(isBuildNumber) ?? true else { throw ToolError("--version must be one to three whole numbers with dots, like 1.2.0.") }
+        guard commit.map({ $0.count == 40 && CIRun.isCommit($0) }) ?? true else { throw ToolError("--commit must be a whole commit SHA (40 hex digits).") }
         var store: Store?
         if upload || ["--app-id", "--issuer-id", "--key-id"].contains(where: { optional($0) != nil }) {
             store = Store(appID: try required("--app-id"), issuerID: try required("--issuer-id"), keyID: try required("--key-id"))
@@ -103,7 +127,8 @@ public struct TestFlightRequest: Equatable, Sendable {
         }
         return TestFlightRequest(
             team: team, bundleID: bundleID, build: build, scheme: optional("--scheme"), project: optional("--project"),
-            configuration: optional("--configuration") ?? "Release",
+            configuration: optional("--configuration") ?? "Release", version: version, commit: commit?.lowercased(),
+            internalOnly: internalOnly, keep: optional("--keep"),
             directory: optional("--directory") ?? environment["GITHUB_WORKSPACE"].flatMap { $0.isEmpty ? nil : $0 } ?? currentDirectory,
             store: store, upload: upload
         )
@@ -139,7 +164,7 @@ public struct TestFlightRequest: Equatable, Sendable {
 
     /// Build settings for the archive. Unsigned: it runs the project's own scripts, and nothing it
     /// says about signing counts. The export signs it.
-    public var archiveSettings: [String] { ["CODE_SIGNING_ALLOWED=NO", "CURRENT_PROJECT_VERSION=\(build)"] }
+    public var archiveSettings: [String] { ["CODE_SIGNING_ALLOWED=NO", "CURRENT_PROJECT_VERSION=\(build)"] + (version.map { ["MARKETING_VERSION=\($0)"] } ?? []) }
 
     /// The `-exportOptionsPlist`. Everything that Xcode would otherwise choose is named.
     public func exportOptions(identity: String, profile: ProvisioningProfile) throws -> Data {
@@ -153,8 +178,7 @@ public struct TestFlightRequest: Equatable, Sendable {
             "provisioningProfiles": [bundleID: profile.uuid],
             // Or Xcode picks the build number itself.
             "manageAppVersionAndBuildNumber": false,
-            // Can't go to outside testers or the App Store, even by a wrong tap later.
-            "testFlightInternalTestingOnly": true,
+            "testFlightInternalTestingOnly": internalOnly,
             "uploadSymbols": true,
         ]
         return try PropertyListSerialization.data(fromPropertyList: options, format: .xml, options: 0)
@@ -169,6 +193,30 @@ public struct TestFlightRequest: Equatable, Sendable {
             guard let file = entry["buildSettings"]?["CODE_SIGN_ENTITLEMENTS"]?.stringValue, !file.isEmpty else { return nil }
             return entry["target"]?.stringValue ?? "?"
         }
+    }
+}
+
+/// What a run found out, for the workflow's later steps (`GITHUB_OUTPUT`). None of it is secret.
+public struct TestFlightOutputs: Equatable, Sendable {
+    public var values: [(name: String, value: String)] = []
+    public init() {}
+
+    public mutating func set(_ name: String, _ value: String?) {
+        values.removeAll { $0.name == name }
+        // One line each, or a value could add an output of its own.
+        if let value, !value.contains(where: \.isNewline) { values.append((name, value)) }
+    }
+
+    public var text: String { values.map { "\($0.name)=\($0.value)\n" }.joined() }
+
+    public static func == (one: Self, other: Self) -> Bool { one.text == other.text }
+
+    /// Adds them to the file at `path`, as GitHub asks.
+    public func write(to path: String) {
+        guard let handle = FileHandle(forWritingAtPath: path) else { return }
+        _ = try? handle.seekToEnd()
+        try? handle.write(contentsOf: Data(text.utf8))
+        try? handle.close()
     }
 }
 

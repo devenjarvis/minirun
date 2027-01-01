@@ -17,7 +17,7 @@ final class TestFlightRunTests: XCTestCase {
     private func makeRun(directory: String = "/", project: String? = nil, scheme: String? = nil) throws -> TestFlightRun {
         let garbage = Data("not a certificate".utf8).base64EncodedString()
         return TestFlightRun(
-            request: TestFlightRequest(team: team, bundleID: bundle, build: "42.1", scheme: scheme, project: project, directory: directory),
+            request: TestFlightRequest(team: team, bundleID: bundle, build: "42.1", scheme: scheme, project: project, version: "3.2.1", internalOnly: true, directory: directory),
             secrets: try TestFlightSecrets(environment: [
                 "MINIRUN_TF_CERTIFICATE": garbage, "MINIRUN_TF_PROFILE": garbage, "MINIRUN_TF_CERTIFICATE_PASSWORD": "hunter2",
             ]),
@@ -49,9 +49,18 @@ final class TestFlightRunTests: XCTestCase {
         let info = try Data(contentsOf: URL(fileURLWithPath: "\(archive)/Products/Applications/\(apps[0])/Info.plist"))
         let plist = try XCTUnwrap(PropertyListSerialization.propertyList(from: info, options: [], format: nil) as? [String: Any])
         XCTAssertEqual(plist["CFBundleVersion"] as? String, "42.1")
+        XCTAssertEqual(plist["CFBundleShortVersionString"] as? String, "3.2.1")
         XCTAssertEqual(plist["DTPlatformName"] as? String, "iphoneos")
         let signature = try await Shell.run("/usr/bin/codesign", ["-dv", "\(archive)/Products/Applications/\(apps[0])"])
         XCTAssertFalse(signature.stderr.contains("TeamIdentifier"), signature.stderr)
+
+        let ipa = folder + "/App.ipa"
+        try Data("ipa".utf8).write(to: URL(fileURLWithPath: ipa))
+        let kept = try await run.keep(ipa, archive: archive, in: "kept")
+        XCTAssertEqual(kept.ipa, app + "/kept/\(bundle)-42.1.ipa")
+        XCTAssertTrue(try FileManager.default.fileExists(atPath: XCTUnwrap(kept.symbols)))
+        let sum = try await TestFlightRun.sha256(kept.ipa)
+        XCTAssertEqual(sum.count, 64)
     }
 
     func testAWrongCertificateFileLeavesNoKeychain() async throws {
@@ -63,6 +72,27 @@ final class TestFlightRunTests: XCTestCase {
         let after = try await searchList()
         XCTAssertEqual(before, after)
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder), [])
+    }
+
+    func testOneRunAtATime() async throws {
+        let path = folder + "/lock", first = try await OneAtATime.take(path)
+        let second = Task { try await OneAtATime.take(path, poll: 0.05) }
+        try await Task.sleep(nanoseconds: 200_000_000)
+        let cancelled = Task { try await OneAtATime.take(path, poll: 60) }
+        cancelled.cancel()
+        let stopped = await cancelled.result
+        XCTAssertThrowsError(try stopped.get())
+        first.release()
+        try await second.value.release()
+    }
+
+    func testOnlyAProfileItPutThereIsRemoved() throws {
+        let fm = FileManager.default, path = folder + "/A.mobileprovision"
+        try Data("yours".utf8).write(to: URL(fileURLWithPath: path))
+        XCTAssertNil(try TestFlightRun.install(Data("new".utf8), uuid: "A", folder: folder))
+        _ = try TestFlightRun.install(Data("old".utf8), uuid: "B", folder: folder) // as if killed
+        try XCTUnwrap(TestFlightRun.install(Data("new".utf8), uuid: "B", folder: folder)).remove()
+        XCTAssertEqual(try fm.contentsOfDirectory(atPath: folder), ["A.mobileprovision"])
     }
 
     func testAWrongProfileIsRefused() async throws {
