@@ -292,8 +292,9 @@ public enum ControlProtocol {
     /// daemon. 1 had only `status` and sent no `controlVersion`; 2 added the rest; 3 added
     /// shared media and recordings; 4 added the macOS app commands (request_mac_permissions,
     /// quit_mac_app, activate_mac_app); 5 added forget_mac_app and forget_stopped_mac_apps; 6
-    /// added reconnect_relay; 7 added start_tool and job (`minirun ci`).
-    public static let version = 7
+    /// added reconnect_relay; 7 added start_tool and job (`minirun ci`); 8 added continue_job and
+    /// the hook in a job's report.
+    public static let version = 8
     /// The first version with start_tool and job.
     public static let startToolVersion = 7
 
@@ -311,8 +312,11 @@ public enum ControlProtocol {
         public var text: String?
         /// The checkout the job builds in (from start_tool), for paths relative to the repository.
         public var checkout: String?
+        /// Set while the job waits for `minirun ci` to run its hook and send continue_job.
+        public var hook: JobHook?
 
-        public init(id: String, title: String, status: String, logPath: String? = nil, text: String? = nil, checkout: String? = nil) {
+        public init(id: String, title: String, status: String, logPath: String? = nil, text: String? = nil, checkout: String? = nil, hook: JobHook? = nil) {
+            self.hook = hook
             self.id = id
             self.title = title
             self.status = status
@@ -324,6 +328,34 @@ public enum ControlProtocol {
         public init(_ job: JobStore.Job, checkout: String? = nil) {
             self.init(id: job.id, title: job.title, status: job.status.rawValue, logPath: job.logPath,
                       text: job.result.map { JobStore.text(of: $0) }, checkout: checkout)
+        }
+    }
+
+    /// A place in a launch check where the workflow's own script may look at the app's files or
+    /// change them. The app isn't running then.
+    public struct JobHook: Codable, Equatable, Sendable {
+        public enum Stage: String, Codable, Sendable, CaseIterable {
+            case oldInstalled = "old-installed", oldOpened = "old-opened", newInstalled = "new-installed", newOpened = "new-opened"
+        }
+
+        public var stage: Stage
+        public var udid: String
+        public var bundleID: String
+        /// The installed .app, and the app's data container (its Documents, Library and tmp).
+        public var app: String
+        public var data: String
+
+        public init(stage: Stage, udid: String, bundleID: String, app: String, data: String) {
+            self.stage = stage
+            self.udid = udid
+            self.bundleID = bundleID
+            self.app = app
+            self.data = data
+        }
+
+        /// What the script finds in its environment.
+        public var environment: [String: String] {
+            ["MINIRUN_STAGE": stage.rawValue, "MINIRUN_UDID": udid, "MINIRUN_BUNDLE_ID": bundleID, "MINIRUN_APP": app, "MINIRUN_DATA": data]
         }
     }
 
@@ -341,11 +373,11 @@ public enum ControlProtocol {
         /// One of: status, reload_config, shutdown_simulator, release_simulator, cancel_job,
         /// workspaces, delete_workspace, doctor, list_media, delete_media, delete_all_media,
         /// stop_recording, request_mac_permissions, quit_mac_app, activate_mac_app, forget_mac_app,
-        /// forget_stopped_mac_apps, reconnect_relay, start_tool, job.
+        /// forget_stopped_mac_apps, reconnect_relay, start_tool, job, continue_job.
         public var command: String
         /// The simulator for shutdown_simulator, release_simulator and stop_recording.
         public var udid: String?
-        /// The job for cancel_job and job, the item for delete_media, or the Mac app id (mac-…)
+        /// The job for cancel_job, job and continue_job, the item for delete_media, or the Mac app id (mac-…)
         /// for quit_mac_app and activate_mac_app.
         public var id: String?
         /// The checkout folder for delete_workspace.
@@ -356,9 +388,12 @@ public enum ControlProtocol {
         /// For start_tool: the tool (one of `startableTools`) and its arguments.
         public var tool: String?
         public var arguments: JSONValue?
+        /// For continue_job: why the hook failed. Nil when it didn't.
+        public var failure: String?
 
         public init(command: String, udid: String? = nil, id: String? = nil, path: String? = nil, bundle: String? = nil,
-                    tool: String? = nil, arguments: JSONValue? = nil) {
+                    tool: String? = nil, arguments: JSONValue? = nil, failure: String? = nil) {
+            self.failure = failure
             self.command = command
             self.udid = udid
             self.id = id
@@ -476,6 +511,9 @@ public enum ControlProtocol {
                 }
                 guard let arguments = request.arguments?.objectValue else { throw ToolError("start_tool needs arguments, a JSON object.") }
                 return encode(Response(ok: true, job: try await commands.startTool(tool, arguments: arguments)))
+            case "continue_job":
+                try await commands.continueJob(id: required(request.id, "id"), failure: request.failure)
+                return encode(Response(ok: true))
             case "job":
                 return encode(Response(ok: true, job: try await commands.job(id: required(request.id, "id"))))
             default:
@@ -541,6 +579,8 @@ public protocol ControlCommands: Sendable {
     func startTool(_ name: String, arguments: [String: JSONValue]) async throws -> ControlProtocol.JobReport
     /// A job's state, and its result once it has finished.
     func job(id: String) async throws -> ControlProtocol.JobReport
+    /// Lets a job go on that waits for its hook, or fails it with `failure`.
+    func continueJob(id: String, failure: String?) async throws
 }
 
 extension ControlCommands {
@@ -551,5 +591,6 @@ extension ControlCommands {
     public func forgetStoppedMacApps() async throws -> String { throw ToolError("This minirun serve can't run macOS apps.") }
     public func reconnectRelay(expectingBundle: String?) async throws -> String { throw ToolError("This minirun serve has no relay connection.") }
     public func startTool(_ name: String, arguments: [String: JSONValue]) async throws -> ControlProtocol.JobReport { throw ToolError("This minirun serve can't run tools.") }
+    public func continueJob(id: String, failure: String?) async throws { throw ToolError("This minirun serve can't run tools.") }
     public func job(id: String) async throws -> ControlProtocol.JobReport { throw ToolError("This minirun serve can't run tools.") }
 }

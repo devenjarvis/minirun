@@ -131,7 +131,7 @@ public enum SimulatorPicker {
                     busyHint
                 )
             }
-            let choice = fresh(query: nil, label: nil, devices: devices.filter(fits), claims: claims, preferredName: preferredName, maxBooted: maxBooted, now: now)
+            let choice = fresh(query: nil, label: nil, devices: devices.filter(fits), claims: claims, preferredName: preferredName, maxBooted: maxBooted, names: devices.map(\.name), now: now)
             guard !booted.isEmpty else { return choice }
             let note = "The running simulators are reserved for other work, so \(workspace) gets its own."
             switch choice {
@@ -156,7 +156,8 @@ public enum SimulatorPicker {
     /// simulator of the wanted model is already running.
     ///
     /// A UDID returns that simulator. A `label` that already has a booted simulator returns it,
-    /// so calling boot_simulator twice with the same label is harmless.
+    /// so calling boot_simulator twice with the same label is harmless. `names` are those a new
+    /// one can't have, when `devices` isn't all there are.
     public static func fresh(
         query: String?,
         label: String?,
@@ -164,6 +165,7 @@ public enum SimulatorPicker {
         claims: [String: SimulatorClaim],
         preferredName: String?,
         maxBooted: Int = 4,
+        names: [String]? = nil,
         now: Date = Date()
     ) -> Choice {
         let available = devices.filter(\.isAvailable)
@@ -195,7 +197,7 @@ public enum SimulatorPicker {
         if let idle = kind.first(where: { !$0.isBooted }) { return .use(idle) }
         guard let model = kind.first(where: { !$0.name.contains(cloneMarker) }) ?? kind.first else { return .failure(noSimulators) }
         let base = baseName(model.name)
-        return .create(name: cloneName(base, existing: available.map(\.name)), like: model)
+        return .create(name: cloneName(base, existing: names ?? available.map(\.name)), like: model)
     }
 
     /// A simulator reserved for other work that a workspace may take when no more can boot: not

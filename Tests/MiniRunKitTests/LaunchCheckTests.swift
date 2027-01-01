@@ -80,6 +80,22 @@ final class LaunchCheckTests: XCTestCase {
         XCTAssertTrue(unread.contains("no screen"), unread)
     }
 
+    func testAnAppThatHangsOrGoesBlankDidNotStayOpen() async throws {
+        phone.screens = [(0, Self.screen(pid: 7, "Hello", ["Start"])), (1, nil)]
+        guard case .wrong(let hung) = try await run(["Start"]) else { return XCTFail("it hangs") }
+        XCTAssertTrue(hung.contains("may hang"), hung)
+        phone.clock = 0
+        phone.screens = [(0, Self.screen(pid: 7, "Hello", ["Start"])), (1, Self.screen(pid: 7))]
+        guard case .wrong(let blank) = try await run(["Start"]) else { return XCTFail("it's blank") }
+        XCTAssertTrue(blank.contains(#"no longer showed "Start""#), blank)
+        // One failed read, or a prompt from iOS that came later, is fine.
+        for middle in [nil, Self.screen(pid: 1, nil, ["Allow Hello?"], type: "Alert")] {
+            phone.clock = 0
+            phone.screens = [(0, Self.screen(pid: 7, "Hello", ["Start"])), (4.9, middle), (7, Self.screen(pid: 7, "Hello", ["Start"]))]
+            guard case .opened = try await run(["Start"]) else { return XCTFail("it's open") }
+        }
+    }
+
     func testAnotherAppInFrontAtTheEnd() async throws {
         phone.screens = [(0, Self.screen(pid: 7, "Hello", ["Start"])), (2, Self.screen(pid: 1, "Home"))]
         guard case .wrong(let text) = try await run(["Start"]) else { return XCTFail() }
@@ -154,6 +170,63 @@ final class LaunchCITests: XCTestCase {
         }
     }
 
+    func testTheHookStaysOnThisSide() throws {
+        let run = try CIRun.parse(["launch", "--update-from", "1234567", "--expect", "New", "--expect-old", "Old", "--hook", "./check.sh --all"], environment: environment)
+        XCTAssertEqual(run.hook, "./check.sh --all")
+        XCTAssertEqual(run.arguments["hook"], true, "minirun serve only hears that there is one")
+        XCTAssertEqual(run.arguments["update_from"], "1234567")
+        XCTAssertEqual(run.arguments["expect_old"], ["Old"])
+        XCTAssertNil(try CIRun.parse(["launch"], environment: environment).hook)
+        XCTAssertThrowsError(try CIRun.parse(["launch", "--update-from", "main"], environment: environment))
+        XCTAssertThrowsError(try CIRun.parse(["test", "--hook", "x"], environment: environment))
+    }
+
+    private static func hook(_ stage: ControlProtocol.JobHook.Stage) -> ControlProtocol.JobHook {
+        ControlProtocol.JobHook(stage: stage, udid: "U", bundleID: "b", app: "/a", data: "/d")
+    }
+
+    func testRunsTheHookOnceAStageEvenIfTheAnswerGetsLost() throws {
+        func report(_ stage: ControlProtocol.JobHook.Stage?, _ status: String = "running") -> ControlProtocol.JobReport {
+            .init(id: "job_00000001", title: "t", status: status, text: status == "running" ? nil : "done", hook: stage.map(Self.hook))
+        }
+        var reports = [report(nil), report(.oldInstalled), report(.oldInstalled), report(nil), report(.newOpened), report(nil, "succeeded")]
+        var answers: [String] = [], ran: [String] = [], lost = true
+        let follower = CIFollower(send: { request in
+            if request.command == "continue_job" {
+                if lost { lost = false; throw ToolError("no answer") }
+                answers.append(request.failure ?? "fine")
+                return .init(ok: true)
+            }
+            return .init(ok: true, job: reports.removeFirst())
+        }, output: { _ in }, pollInterval: 0)
+        let status = follower.follow(report(nil), hook: { hook, _ in
+            ran.append(hook.environment["MINIRUN_STAGE"]! + hook.environment["MINIRUN_DATA"]!)
+            return hook.stage == .newOpened ? "exit status 1." : nil
+        }, sleep: { _ in })
+        XCTAssertEqual(status, 0)
+        XCTAssertEqual(ran, ["old-installed/d", "new-opened/d"])
+        XCTAssertEqual(answers, ["fine", "exit status 1."])
+    }
+
+    func testAHookIsStoppedWhenItsJobIsOver() throws {
+        var polls = 0
+        let waiting = ControlProtocol.JobReport(id: "job_00000001", title: "t", status: "running", hook: Self.hook(.newInstalled))
+        let over = ControlProtocol.JobReport(id: "job_00000001", title: "t", status: "cancelled", text: "Cancelled.")
+        let follower = CIFollower(send: { request in
+            if request.command == "continue_job" { throw ToolError("it isn't waiting") }
+            polls += 1
+            return .init(ok: true, job: polls == 1 ? waiting : over)
+        }, output: { _ in }, pollInterval: 0)
+        var stopped = false
+        let status = follower.follow(.init(id: "job_00000001", title: "t", status: "running"), hook: { _, stop in
+            let end = Date(timeIntervalSinceNow: 10)
+            while Date() < end, !stopped { stopped = stop(); Thread.sleep(forTimeInterval: 0.05) }
+            return "the run was cancelled."
+        }, sleep: { _ in })
+        XCTAssertTrue(stopped)
+        XCTAssertEqual(status, 1)
+    }
+
     func testPicksASimulatorWithTheRuntime() {
         func device(_ udid: String, _ runtime: String, booted: Bool) -> XcodeParsing.SimDevice {
             XcodeParsing.SimDevice(udid: udid, name: "iPhone 17 Pro", state: booted ? "Booted" : "Shutdown",
@@ -171,6 +244,12 @@ final class LaunchCITests: XCTestCase {
         XCTAssertEqual(udid(pick("26", claims: ["NEW": SimulatorClaim(label: "you/app@ci/main", updatedAt: Date())])), "OLD")
         guard case .failure(let text) = pick("2") else { return XCTFail("2 isn't 26 or 27") }
         XCTAssertTrue(text.contains("iOS 26.0, iOS 27.2"), text)
+        // A new one's name is free among all of them, not only those with the runtime.
+        let taken = [device("A", "iOS-26-0", booted: true), XcodeParsing.SimDevice(
+            udid: "B", name: "iPhone 17 Pro (minirun 2)", state: "Shutdown", runtime: "com.apple.CoreSimulator.SimRuntime.iOS-27-2", isAvailable: true, deviceType: "iPhone-17-Pro")]
+        let made = SimulatorPicker.target(query: nil, workspace: "w", devices: taken, claims: ["A": SimulatorClaim(label: "other", updatedAt: Date())], preferredName: nil, runtime: "26")
+        guard case .create(let name, _, _) = made else { return XCTFail("\(made)") }
+        XCTAssertEqual(name, "iPhone 17 Pro (minirun 3)")
         guard case .full = pick("26", maxBooted: 1) else { return XCTFail("no room to boot one") }
     }
 }
