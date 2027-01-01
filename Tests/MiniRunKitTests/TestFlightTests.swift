@@ -171,8 +171,8 @@ final class SigningCheckTests: XCTestCase {
         XCTAssertThrowsError(try CertificateSubject(commonName: "Apple Development: You", organizationalUnits: [team]).check(team: team))
     }
 
-    static let hash = String(repeating: "AB", count: 20)
-    static let identities = "  1) \(hash) \"Apple Distribution: You (\(team))\"\n     1 valid identities found\n"
+    static let sha1 = String(repeating: "AB", count: 20)
+    static let identities = "  1) \(sha1) \"Apple Distribution: You (\(team))\"\n     1 valid identities found\n"
     static let certificates = """
     SHA-256 hash: 00
     SHA-1 hash: \(String(repeating: "CD", count: 20))
@@ -180,7 +180,7 @@ final class SigningCheckTests: XCTestCase {
     \(otherCertificate.base64EncodedString())
     -----END CERTIFICATE-----
     SHA-256 hash: 00
-    SHA-1 hash: \(hash)
+    SHA-1 hash: \(sha1)
     -----BEGIN CERTIFICATE-----
     bGVh
     Zg==
@@ -189,7 +189,7 @@ final class SigningCheckTests: XCTestCase {
 
     func testReadsTheOneIdentity() throws {
         let identity = try SigningIdentity(identities: Self.identities, certificates: Self.certificates)
-        XCTAssertEqual(identity, SigningIdentity(hash: Self.hash, certificate: certificate))
+        XCTAssertEqual(identity, SigningIdentity(hash: Self.sha1, certificate: certificate))
         XCTAssertNoThrow(try identity.check(allowedBy: ProvisioningProfile(plist: profilePlist())))
         XCTAssertThrowsError(try identity.check(allowedBy: ProvisioningProfile(plist: profilePlist { root, _ in root["DeveloperCertificates"] = [otherCertificate] })))
         XCTAssertThrowsError(try SigningIdentity(identities: "     0 valid identities found\n", certificates: Self.certificates))
@@ -199,7 +199,7 @@ final class SigningCheckTests: XCTestCase {
 
     func testTheSignedApp() throws {
         let request = TestFlightRequest(team: team, bundleID: bundle, build: "12", directory: "/x")
-        let identity = SigningIdentity(hash: Self.hash, certificate: certificate)
+        let identity = SigningIdentity(hash: Self.sha1, certificate: certificate)
         let profile = try ProvisioningProfile(plist: profilePlist())
         func app(
             id: String = bundle, build: String = "12", signer: String = team, identifier: String = bundle,

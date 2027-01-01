@@ -14,7 +14,7 @@ final class TestFlightRunTests: XCTestCase {
     }
     override func tearDown() { try? FileManager.default.removeItem(atPath: folder) }
 
-    private func run(directory: String = "/", project: String? = nil, scheme: String? = nil) throws -> TestFlightRun {
+    private func makeRun(directory: String = "/", project: String? = nil, scheme: String? = nil) throws -> TestFlightRun {
         let garbage = Data("not a certificate".utf8).base64EncodedString()
         return TestFlightRun(
             request: TestFlightRequest(team: team, bundleID: bundle, build: "42.1", scheme: scheme, project: project, directory: directory),
@@ -38,7 +38,7 @@ final class TestFlightRunTests: XCTestCase {
         let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Fixtures/HelloApp").path
         let app = folder + "/HelloApp"
         try FileManager.default.copyItem(atPath: fixture, toPath: app)
-        let run = try run(directory: app)
+        let run = try makeRun(directory: app)
         let archive: String
         do {
             archive = try await run.archive(in: folder, log: URL(fileURLWithPath: folder + "/log"))
@@ -56,7 +56,7 @@ final class TestFlightRunTests: XCTestCase {
 
     func testAWrongCertificateFileLeavesNoKeychain() async throws {
         let before = try await searchList()
-        let run = try run()
+        let run = try makeRun()
         let text = await failure { try await run.withKeychain(folder) { _, _ in XCTFail("there's no identity") } }
         XCTAssertTrue(text.contains("Couldn't open the .p12"), text)
         XCTAssertFalse(text.contains("hunter2"), text)
@@ -66,7 +66,7 @@ final class TestFlightRunTests: XCTestCase {
     }
 
     func testAWrongProfileIsRefused() async throws {
-        let run = try run()
+        let run = try makeRun()
         let text = await failure { _ = try await run.decodeProfile(Data("nope".utf8)) }
         XCTAssertTrue(text.contains("MINIRUN_TF_PROFILE"), text)
     }
@@ -95,7 +95,7 @@ final class TestFlightRunTests: XCTestCase {
             "Name": "P", "UUID": UUID().uuidString, "TeamIdentifier": [team], "ExpirationDate": Date(), "DeveloperCertificates": [Data()],
             "Entitlements": ["application-identifier": "\(team).\(bundle)"],
         ] as [String: Any], format: .xml, options: 0))
-        let run = try run(), identity = SigningIdentity(hash: "", certificate: Data())
+        let run = try makeRun(), identity = SigningIdentity(hash: "", certificate: Data())
         func refusal(_ name: String) async throws -> String {
             let ipa = "\(folder)/\(name).ipa", into = "\(folder)/\(name)"
             try FileManager.default.createDirectory(atPath: into, withIntermediateDirectories: true)
