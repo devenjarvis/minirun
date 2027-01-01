@@ -43,7 +43,7 @@ public struct TestFlightRun: Sendable {
         return "Practice run passed. Nothing was sent, and the signed app was deleted.\nLogs: \(archiveLog.path)\n      \(exportLog.path)"
     }
 
-    private func withKeychain<T: Sendable>(_ folder: String, _ body: @Sendable (SigningKeychain, SigningIdentity) async throws -> T) async throws -> T {
+    func withKeychain<T: Sendable>(_ folder: String, _ body: @Sendable (SigningKeychain, SigningIdentity) async throws -> T) async throws -> T {
         try await SigningKeychain.with(
             folder: folder, certificate: secrets.certificate, password: secrets.certificatePassword,
             run: { try await Shell.run($0, $1, timeout: 30, stdin: $2) }, body
@@ -54,7 +54,7 @@ public struct TestFlightRun: Sendable {
 
     /// An unsigned archive from a build folder of its own. Not the checkout's or the shared
     /// cache's: those are filled by every branch's builds.
-    private func archive(in folder: String, log: URL) async throws -> String {
+    func archive(in folder: String, log: URL) async throws -> String {
         var options = XcodeBuild.Options(directory: request.directory, project: request.project, scheme: request.scheme)
         options.configuration = request.configuration
         options.log = log
@@ -110,7 +110,7 @@ public struct TestFlightRun: Sendable {
     // MARK: Checks
 
     /// Opens the .ipa and checks what's in it against what was asked for.
-    private func inspect(_ ipa: String, identity: SigningIdentity, profile: ProvisioningProfile, in folder: String) async throws -> SignedApp {
+    func inspect(_ ipa: String, identity: SigningIdentity, profile: ProvisioningProfile, in folder: String) async throws -> SignedApp {
         let fm = FileManager.default
         let opened = folder + "/Opened"
         try await Shell.check("/usr/bin/ditto", ["-x", "-k", ipa, opened], timeout: 300, what: "Opening the .ipa")
@@ -146,7 +146,7 @@ public struct TestFlightRun: Sendable {
         return ((try? FileManager.default.contentsOfDirectory(atPath: folder)) ?? []).sorted().map { folder + "/" + $0 }
     }
 
-    private func decodeProfile(_ data: Data) async throws -> ProvisioningProfile {
+    func decodeProfile(_ data: Data) async throws -> ProvisioningProfile {
         let decoded = try await Shell.run("/usr/bin/security", ["cms", "-D"], timeout: 30, stdin: data)
         guard decoded.succeeded else { throw ToolError("MINIRUN_TF_PROFILE isn't a provisioning profile. Download the App Store profile (.mobileprovision) again.") }
         return try ProvisioningProfile(plist: Data(decoded.stdout.utf8))
