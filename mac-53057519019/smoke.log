@@ -1,0 +1,190 @@
+✓ Xcode: Xcode 26.6
+✓ Simulator frameworks: loaded
+✓ Simulators: 33 iOS simulators
+✗ minirun serve: not running
+    fix: launchctl kickstart -k gui/$(id -u)/dev.minirun.agent
+✗ Relay URL: not set
+    fix: minirun worker deploy
+✗ Agent token: not set
+    fix: minirun worker deploy
+✓ Workspaces: /Users/runner/minirun/workspaces
+✓ run_command: disabled
+- GitHub auth (for private repos): gh isn't logged in
+    optional: gh auth login && gh auth setup-git
+✓ Test daemon (for tests): runner is on the screen
++ minirun call sync_repo {"repo":"you/app","ref":"main"} [load  9.76 19.21 15.75 , 72% free]
++ minirun call sync_repo {"repo":"you/app","ref":"feature"} [load  9.76 19.21 15.75 , 72% free]
++ minirun call sync_repo {"repo":"you/app","ref":"main"} [load  9.14 18.92 15.67 , 72% free]
++ minirun call sync_repo {"repo":"you/app","ref":"feature"} [load  9.14 18.92 15.67 , 72% free]
+Booting the new template 11C7175D-0FBE-4EE9-99A6-DE9510C6C075 once (com.apple.CoreSimulator.SimDeviceType.iPhone-11-Pro, com.apple.CoreSimulator.SimRuntime.iOS-26-5); a first boot takes several minutes
+Monitoring boot status for minirun-smoke (minirun template) (11C7175D-0FBE-4EE9-99A6-DE9510C6C075).
+[2026-12-31 23:54:54 +0000] Status=2, isTerminal=NO, Elapsed=01:03.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:50 seconds
+
+[2026-12-31 23:54:55 +0000] Status=2, isTerminal=NO, Elapsed=01:04.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:51 seconds
+
+[2026-12-31 23:54:56 +0000] Status=2, isTerminal=NO, Elapsed=01:05.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:52 seconds
+
+[2026-12-31 23:54:57 +0000] Status=2, isTerminal=NO, Elapsed=01:06.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:53 seconds
+
+[2026-12-31 23:54:58 +0000] Status=2, isTerminal=NO, Elapsed=01:07.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:54 seconds
+
+[2026-12-31 23:55:02 +0000] Status=2, isTerminal=NO, Elapsed=01:11.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.securityd.KeychainMigrator (KeychainMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:55 seconds
+
+[2026-12-31 23:55:05 +0000] Status=2, isTerminal=NO, Elapsed=01:14.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:59 seconds
+
+[2026-12-31 23:55:07 +0000] Status=2, isTerminal=NO, Elapsed=01:16.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:01:01 seconds
+
+[2026-12-31 23:55:10 +0000] Status=2, isTerminal=NO, Elapsed=01:19.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:01:04 seconds
+
+[2026-12-31 23:55:11 +0000] Status=2, isTerminal=NO, Elapsed=01:19.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:01:06 seconds
+
+[2026-12-31 23:55:11 +0000] Status=2, isTerminal=NO, Elapsed=01:20.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:01:07 seconds
+
+[2026-12-31 23:55:12 +0000] Status=2, isTerminal=NO, Elapsed=01:21.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:01:07 seconds
+
+[2026-12-31 23:55:14 +0000] Status=2, isTerminal=NO, Elapsed=01:23.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.MobileGestalt.MobileGestaltMigrator (MobileGestaltMigrator.migrator, user-agnostic)
+		Migration Elapsed:01:08 seconds
+
+[2026-12-31 23:55:17 +0000] Status=2, isTerminal=NO, Elapsed=01:26.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.appleaccount.mergebuddyprovisioningresponse.migrator (MergeBuddyProvisioningResponse.migrator)
+		Migration Elapsed:01:10 seconds
+
+[2026-12-31 23:55:18 +0000] Status=4, isTerminal=NO, Elapsed=01:27.
+	Waiting on System App
+
+[2026-12-31 23:55:20 +0000] Status=4, isTerminal=NO, Elapsed=01:29.
+	Waiting on System App
+
+[2026-12-31 23:55:21 +0000] Status=4, isTerminal=NO, Elapsed=01:30.
+	Waiting on System App
+
+[2026-12-31 23:55:24 +0000] Status=4, isTerminal=NO, Elapsed=01:33.
+	Waiting on System App
+
+[2026-12-31 23:55:30 +0000] Status=4, isTerminal=NO, Elapsed=01:39.
+	Waiting on System App
+
+[2026-12-31 23:55:33 +0000] Status=4, isTerminal=NO, Elapsed=01:42.
+	Waiting on System App
+
+[2026-12-31 23:55:36 +0000] Status=4, isTerminal=NO, Elapsed=01:44.
+	Waiting on System App
+
+[2026-12-31 23:55:43 +0000] Status=4, isTerminal=NO, Elapsed=01:52.
+	Waiting on System App
+
+[2026-12-31 23:55:46 +0000] Status=4294967295, isTerminal=YES, Elapsed=01:55.
+	Finished
+
+Template ready after 247s
+Cloned 5C2E12C8-A09C-4EAF-8337-B0C80B648792 from the template 11C7175D-0FBE-4EE9-99A6-DE9510C6C075
++ minirun call boot_simulator {"device":"5C2E12C8-A09C-4EAF-8337-B0C80B648792"} [load  433.34 229.29 106.22 , 69% free]
++ minirun call screenshot {"device":"5C2E12C8-A09C-4EAF-8337-B0C80B648792"} [load  275.65 212.51 105.06 , 65% free]
++ minirun call build_and_run {"device":"5C2E12C8-A09C-4EAF-8337-B0C80B648792","path":"/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp","scheme":"HelloApp","wait_seconds":600} [load  275.65 212.51 105.06 , 65% free]
++ minirun call describe_ui {"device":"5C2E12C8-A09C-4EAF-8337-B0C80B648792"} [load  106.58 175.36 98.48 , 63% free]
++ minirun call tap {"device":"5C2E12C8-A09C-4EAF-8337-B0C80B648792","id":"tapButton"} [load  106.58 175.36 98.48 , 63% free]
++ minirun call describe_ui {"device":"5C2E12C8-A09C-4EAF-8337-B0C80B648792"} [load  106.58 175.36 98.48 , 63% free]
++ minirun call tap {"device":"5C2E12C8-A09C-4EAF-8337-B0C80B648792","id":"nameField"} [load  98.45 172.53 97.93 , 63% free]
++ minirun call type_text {"device":"5C2E12C8-A09C-4EAF-8337-B0C80B648792","text":"Claude"} [load  98.45 172.53 97.93 , 62% free]
++ minirun call describe_ui {"device":"5C2E12C8-A09C-4EAF-8337-B0C80B648792"} [load  92.73 170.11 97.51 , 62% free]
++ minirun call screenshot {"device":"5C2E12C8-A09C-4EAF-8337-B0C80B648792"} [load  92.73 170.11 97.51 , 62% free]
++ minirun call swipe {"device":"5C2E12C8-A09C-4EAF-8337-B0C80B648792","direction":"up"} [load  85.70 167.37 96.97 , 62% free]
++ minirun call press_button {"device":"5C2E12C8-A09C-4EAF-8337-B0C80B648792","button":"home"} [load  79.08 164.64 96.42 , 61% free]
++ minirun call app_logs {"device":"5C2E12C8-A09C-4EAF-8337-B0C80B648792","bundle_id":"dev.minirun.HelloApp","seconds":120} [load  79.08 164.64 96.42 , 61% free]
++ minirun call terminate_app {"device":"5C2E12C8-A09C-4EAF-8337-B0C80B648792","bundle_id":"dev.minirun.HelloApp"} [load  75.71 162.52 96.07 , 61% free]
++ minirun call boot_simulator {"device":"minirun-smoke","label":"smoke/second"} [load  73.97 160.72 95.83 , 62% free]
++ minirun call boot_simulator {"label":"smoke/second"} [load  80.93 148.62 95.00 , 54% free]
++ minirun call list_simulators {"include_shutdown":false} [load  76.40 145.42 94.49 , 54% free]
++ minirun call build_and_run {"path":"/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp","scheme":"HelloApp","wait_seconds":600} [load  76.40 145.42 94.49 , 54% free]
++ minirun call shutdown_simulator {"device":"586F0FB8-B8E7-47A4-B250-EB0A807AFD23"} [load  61.84 132.98 92.27 , 53% free]
+--- macOS app
++ minirun call build_and_run {"path":"/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloMacApp","scheme":"HelloMacApp","platform":"macos","isolated_home":true,"wait_seconds":600} [load  58.97 131.20 91.88 , 59% free]
++ minirun call list_mac_apps [load  32.12 113.96 87.55 , 60% free]
++ minirun call list_windows {"device":"mac-ee5639"} [load  32.12 113.96 87.55 , 60% free]
+0: "HelloMacApp" 900x450 main at (62, 145) on the screen, key (has keyboard focus)
+Tools take window points from a window's top-left corner, title bar included.
++ minirun call app_logs {"device":"mac-ee5639","seconds":60,"contains":"HelloMacApp:"} [load  32.12 113.96 87.55 , 60% free]
++ minirun call app_logs {"device":"mac-ee5639","seconds":60,"contains":"HelloMacApp:"} [load  29.87 112.13 87.06 , 60% free]
++ minirun call host_info [load  29.87 112.13 87.06 , 61% free]
+✓ Screen Recording (for macOS apps): granted
+✓ Accessibility (for macOS apps): granted
+✓ Display (for macOS apps): active
++ minirun call describe_ui {"device":"mac-ee5639"} [load  29.00 110.59 86.67 , 60% free]
++ minirun call tap {"device":"mac-ee5639","id":"incrementButton"} [load  29.00 110.59 86.67 , 60% free]
++ minirun call app_logs {"device":"mac-ee5639","seconds":60,"contains":"HelloMacApp:"} [load  29.00 110.59 86.67 , 60% free]
++ minirun call describe_ui {"device":"mac-ee5639","format":"json"} [load  29.00 110.59 86.67 , 61% free]
++ minirun call tap {"device":"mac-ee5639","x": 450.5, "y": 226.0} [load  29.00 110.59 86.67 , 61% free]
++ minirun call app_logs {"device":"mac-ee5639","seconds":60,"contains":"HelloMacApp:"} [load  27.00 108.82 86.18 , 60% free]
++ minirun call tap {"device":"mac-ee5639","x": 450.5, "y": 226.0,"input":"hid"} [load  27.00 108.82 86.18 , 61% free]
++ minirun call app_logs {"device":"mac-ee5639","seconds":60,"contains":"HelloMacApp:"} [load  27.00 108.82 86.18 , 61% free]
++ minirun call press_menu_item {"device":"mac-ee5639","path":["Counter","Reset Counter"]} [load  27.00 108.82 86.18 , 61% free]
++ minirun call app_logs {"device":"mac-ee5639","seconds":60,"contains":"HelloMacApp:"} [load  25.32 107.11 85.71 , 61% free]
++ minirun call describe_ui {"device":"mac-ee5639","include_status_items":true} [load  25.32 107.11 85.71 , 61% free]
+MenuBar "Menu bar icons"
+  MenuBarItem "Favorite"
+    Menu
+      MenuItem "Add One" id=menuAction:
+      MenuItem "Pinned" id=menuAction:
+      MenuItem disabled
+      MenuItem "Reset Counter" id=menuAction:
++ minirun call press_menu_item {"device":"mac-ee5639","menu_bar":"status","path":["Hello Extra"]} [load  25.32 107.11 85.71 , 61% free]
++ minirun call describe_ui {"device":"mac-ee5639","include_status_items":true} [load  25.32 107.11 85.71 , 61% free]
++ minirun call screenshot {"device":"mac-ee5639","menus":true} [load  25.32 107.11 85.71 , 61% free]
++ minirun call press_menu_item {"device":"mac-ee5639","menu_bar":"status","path":["Hello Extra","Pinned"]} [load  23.53 105.38 85.23 , 60% free]
++ minirun call app_logs {"device":"mac-ee5639","seconds":60,"contains":"HelloMacApp:"} [load  23.53 105.38 85.23 , 60% free]
++ minirun call press_menu_item {"device":"mac-ee5639","menu_bar":"status","path":"Hello Extra > Add One"} [load  23.53 105.38 85.23 , 61% free]
++ minirun call app_logs {"device":"mac-ee5639","seconds":60,"contains":"HelloMacApp:"} [load  23.53 105.38 85.23 , 61% free]
++ minirun call press_menu_item {"device":"mac-ee5639","menu_bar":"status"} [load  23.53 105.38 85.23 , 61% free]
++ minirun call describe_ui {"device":"mac-ee5639","include_status_items":true} [load  21.89 103.68 84.74 , 61% free]
++ minirun call press_menu_item {"device":"mac-ee5639","close_menus":true} [load  21.89 103.68 84.74 , 61% free]
++ minirun call press_menu_item {"device":"mac-ee5639","path":["Counter","Reset Counter"]} [load  21.89 103.68 84.74 , 61% free]
++ minirun call tap {"device":"mac-ee5639","id":"nameField"} [load  21.89 103.68 84.74 , 61% free]
++ minirun call type_text {"device":"mac-ee5639","text":"Claude"} [load  21.41 102.22 84.34 , 61% free]
++ minirun call app_logs {"device":"mac-ee5639","seconds":60,"contains":"HelloMacApp:"} [load  21.41 102.22 84.34 , 61% free]
++ minirun call describe_ui {"device":"mac-ee5639"} [load  21.41 102.22 84.34 , 61% free]
++ minirun call press_key {"device":"mac-ee5639","key":"r","modifiers":["command"]} [load  21.41 102.22 84.34 , 61% free]
++ minirun call scroll {"device":"mac-ee5639","direction":"down"} [load  21.41 102.22 84.34 , 61% free]
++ minirun call swipe {"device":"mac-ee5639","direction":"left"} [load  21.41 102.22 84.34 , 61% free]
++ minirun call screenshot {"device":"mac-ee5639"} [load  20.02 100.59 83.87 , 61% free]
++ minirun call terminate_app {"device":"mac-ee5639"} [load  20.02 100.59 83.87 , 60% free]
++ minirun call run_tests {"path":"/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloMacApp","scheme":"HelloMacApp","platform":"macos","wait_seconds":600} [load  19.14 99.07 83.43 , 60% free]
+Smoke test passed.
