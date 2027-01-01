@@ -100,6 +100,7 @@ The app runs on the Mac itself, not in a simulator, next to other sessions' apps
 
 - \`describe_ui {device}\` and \`screenshot {device}\` show the main window. For another one, get its index or title from \`list_windows\` and pass it as \`window\`. Coordinates are points from that window's top left, title bar included.
 - \`tap\` by \`id\`, \`label\` or \`value\` presses the element through Accessibility. Right and double clicks need a point: \`tap {device, x, y, button: "right"}\` or \`count: 2\`.
+- \`run_steps\` taps, types and checks in one call, and works here too. It doesn't scroll or pick menu items.
 - \`scroll {device, direction: "down"}\` scrolls. \`swipe\` is a mouse drag here, and \`long_press\` holds the button down.
 - \`type_text\` types any characters, so you don't need the pasteboard. \`set_pasteboard\` changes the Mac's own pasteboard, which every app and session shares.
 - \`press_key {device, key: "s", modifiers: ["command"]}\` sends a shortcut.
@@ -197,7 +198,7 @@ If that isn't enough, search the full log. Every result starts with its job id:
 
 \`lines\` counts from the end and defaults to 200.
 
-For a UI test that fails for no clear reason, look at the app: \`build_and_run\` with the same repo + ref, do the test's steps with \`tap\` and \`type_text\`, then read \`app_logs {device, bundle_id}\`.
+For a UI test that fails for no clear reason, look at the app: \`build_and_run\` with the same repo + ref, do the test's steps with \`run_steps\`, then read \`app_logs {device, bundle_id}\`.
 `,
 };
 

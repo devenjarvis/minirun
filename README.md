@@ -265,13 +265,35 @@ a logged-in GUI session; `minirun serve` already blocks idle sleep while it runs
 2. `build_and_run {repo: "you/app", ref: "my-branch"}` syncs, builds, installs and launches the
    app, then returns a screenshot. If the build fails, it returns the errors with `file:line`.
 3. `describe_ui` gives the accessibility tree, then `tap {id: "loginButton"}`, `type_text`,
-   `swipe`, and `screenshot` to look. `app_logs` reads the app's output.
+   `swipe`, and `screenshot` to look. Once it knows the screen, `run_steps` does a whole flow in
+   one call (see [Flows](#flows)). `app_logs` reads the app's output.
 4. `run_tests` runs the tests on the simulator and reports pass/fail with failure messages. For a
    package in a subfolder, `project` is its folder: `run_tests {repo: "you/app", ref: "my-branch",
    project: "Packages/Core"}`. A package that builds for macOS can skip the simulator:
    `swift_test {repo: "you/app", ref: "my-branch", package: "Packages/Core"}`.
 5. `build_and_run` and `boot_simulator` include a live view link for that simulator to share with
    you (`mac_status` gives it too).
+
+### Flows
+
+`run_steps` runs taps, typing and checks one after another on the Mac, so a flow costs Claude one
+turn instead of one per tap:
+
+```json
+{"device": "…", "steps": [
+  {"action": "type", "target": "emailField", "text": "me@example.com"},
+  {"action": "tap", "target": "Sign In"},
+  {"action": "expect", "target": "Welcome", "timeout_seconds": 10}
+]}
+```
+
+The actions are `tap`, `type`, `press_key`, `swipe`, `open_url`, `expect` and `expect_gone`. A
+`target` is an accessibility id, label or value. Each step waits for its target, then for the screen
+to stop changing (at most 2 seconds), and reports what changed. The run stops at the first step that
+goes wrong: a target that's missing, disabled or could be several elements, an `expect` that isn't
+met, or the app crashing or losing the front. The result then says what was done and why it stopped,
+with the closest matches, the UI tree and a screenshot. Typed text shows only as a character count,
+except in that UI tree. It works on Mac apps too. A call takes up to 50 steps and 5 minutes.
 
 ## Several sessions at once
 
@@ -391,7 +413,7 @@ Limitations:
 | Simulators | `list_simulators` (with what each is reserved for), `boot_simulator` (get your own), `shutdown_simulator`, `configure_simulator` (dark mode, text size including accessibility sizes, increase contrast, location, demo status bar, permissions) |
 | Seeing | `screenshot` (sized so pixels = points; `share: true` also returns a link for a PR), `describe_ui` (compact text or full JSON) |
 | Sharing | `start_recording`, `stop_recording` (a GIF that links to the MP4, ready to paste into a PR), `delete_media` |
-| Touching | `tap` (x/y or id/label/value), `swipe` (points or direction), `long_press` (also drag), `type_text`, `press_key`, `press_button`, `open_url`, `set_pasteboard` |
+| Touching | `run_steps` (a whole flow in one call, see [Flows](#flows)), `tap` (x/y or id/label/value), `swipe` (points or direction), `long_press` (also drag), `type_text`, `press_key`, `press_button`, `open_url`, `set_pasteboard` |
 | Apps | `install_app`, `launch_app`, `terminate_app`, `uninstall_app`, `app_logs`, `add_media` |
 | Code | `sync_repo`, `list_schemes`, `build`, `build_and_run`, `run_tests` (all three take `platform`: `ios`, `macos`, `mac-catalyst`), `swift_test` (package tests, no simulator), `run_command` (opt-in) |
 | macOS apps | `list_mac_apps`, `list_windows`, `scroll`, `press_menu_item` (app menus and menu bar icons), plus the tools above with a Mac app id as `device` (see [macOS apps](#macos-apps)) |
@@ -408,6 +430,26 @@ JSON. It asks the daemon over a socket at `~/.config/minirun/control.sock` that 
 `minirun doctor` checks Xcode, the simulators, the daemon and the settings, and says how to fix
 each problem (`--json` for scripts). Claude gets the same checks from `host_info`, along with the
 minirun version; `mac_status` says whether the Mac and the Worker run the same minirun.
+
+### The call log
+
+`minirun calls` shows how the tools have been used in the last 7 days (`--days N` for more): calls,
+failures and times per tool, how long jobs took, what `run_command` was used for, and calls per
+branch. It reads `~/Library/Logs/minirun/calls.jsonl`, where minirun adds a JSON line for each call
+from Claude, CI or `minirun call`, and one for each job that ends. `--json` prints those lines.
+
+- **Recorded:** when, the tool, who called (`agent`, `ci` or `cli`), the repo and branch, the
+  simulator or Mac app, how long it took, whether it failed and the first line of the error, the job,
+  and arguments from a fixed list, such as the scheme, the test filter and timeouts. `run_command`'s
+  `command` is recorded in full (up to 16,000 characters), including any secret written in it.
+- **Not recorded:** typed or pasted text, the labels, ids and values of what was tapped, keys,
+  coordinates, menu and window titles, environment variables, launch arguments, `extra_args`, and
+  the query or password in a URL. For these only the argument's name is kept, and they're cut out of
+  errors, as is anything an error quotes. Results and screenshots aren't recorded, nor is anything
+  done in the live view.
+
+Only your user can read the file, and minirun sends it nowhere. At 10 MB it's moved to
+`calls.1.jsonl`, replacing the previous one.
 
 ## Screenshots and recordings in PRs
 

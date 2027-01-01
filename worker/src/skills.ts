@@ -18,7 +18,7 @@ export const SKILLS_EXTENSION_SETTINGS: Record<string, never> = {};
  */
 export const MODERN_INSTRUCTIONS = `minirun builds, runs, tests and drives iOS simulator and macOS apps on the user's Mac.
 
-The loop: push your branch to GitHub, call build_and_run {repo: "owner/app", ref: "my-branch"}, fix the errors it returns (file:line), push, repeat. Then use the app: describe_ui to find elements, tap by id or label (or x, y in points), type_text, swipe, and screenshot to look. app_logs reads its output.
+The loop: push your branch to GitHub, call build_and_run {repo: "owner/app", ref: "my-branch"}, fix the errors it returns (file:line), push, repeat. Then use the app: describe_ui to find elements, tap by id or label (or x, y in points), type_text, swipe, and screenshot to look. Once you've seen a screen, prefer run_steps over separate taps: a whole flow in one call, with expect steps that check it worked. app_logs reads its output.
 
 Long work: a long build may continue as a background task whose result arrives by itself, so don't poll it. If the call returns a job_id instead, call get_job to wait; it returns within 50 seconds, so call it again if needed. After a timeout the work keeps running, and list_jobs finds it. cancel_job stops a job of your own.
 

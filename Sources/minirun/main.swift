@@ -17,6 +17,8 @@ Usage:
   minirun doctor [--json]               Check Xcode, simulators and the relay settings
   minirun tools                         Print the MCP tool definitions as JSON
   minirun call TOOL ['{"json":"args"}'] Run one tool locally (images are saved to /tmp)
+  minirun calls [--days N] [--json]     Show which tools were called, how long they took and what
+        failed in the last N days (default 7); --json prints the log's lines
   minirun ci build|test|swift-test|sync Run a CI job's build or tests through minirun serve
         [--scheme S] [--project P] ...  (see `minirun ci --help`)
   minirun version
@@ -128,12 +130,15 @@ func main() async {
         let arguments: JSONValue
         do { arguments = args.count >= 3 ? try JSONValue.parse(args[2]) : [:] } catch { fail("Arguments must be a JSON object.") }
         let registry = ToolRegistry(config: config)
-        var result = await registry.call(args[1], arguments: arguments)
+        var result = await CallSource.$current.withValue(.cli) { await registry.call(args[1], arguments: arguments) }
         // Poll jobs to completion so scripts get the final answer.
         while let text = result.content.first.flatMap({ (item: ToolContent) -> String? in if case .text(let t) = item { return t } else { return nil } }),
               text.contains("is still running"), let range = text.range(of: #"job_[0-9a-f]{8}"#, options: .regularExpression) {
-            result = await registry.call("get_job", arguments: ["job_id": .string(String(text[range])), "wait_seconds": .number(JobStore.maxWait)])
+            result = await CallSource.$current.withValue(.cli) {
+                await registry.call("get_job", arguments: ["job_id": .string(String(text[range])), "wait_seconds": .number(JobStore.maxWait)])
+            }
         }
+        registry.callLog.flush()
         for item in result.content {
             switch item {
             case .text(let text): print(text)
@@ -144,6 +149,16 @@ func main() async {
             }
         }
         exit(result.isError ? 1 : 0)
+
+    case "calls":
+        let days = option("--days", in: args).map { Int($0) ?? 0 } ?? 7
+        guard days > 0 else { fail("usage: minirun calls [--days N] [--json]") }
+        let calls = CallLog.read(CallLog.defaultURL, since: Date(timeIntervalSinceNow: -Double(days) * 86_400))
+        if args.contains("--json") {
+            calls.forEach { print($0.line) }
+        } else {
+            print(CallLogSummary(calls.map(\.entry)).text(days: days))
+        }
 
     case "ci":
         exit(runCI(Array(args.dropFirst())))

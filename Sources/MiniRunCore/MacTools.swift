@@ -403,13 +403,7 @@ extension ToolRegistry {
         let line: (from: Point, to: Point)
         if let direction = args.string("direction") {
             let frame = try await MacAppDriver.shared.window(pid: pid, macWindow(args)).frame
-            let cx = frame.width / 2, cy = frame.height / 2, dx = frame.width * 0.3, dy = frame.height * 0.3
-            switch direction {
-            case "up": line = ((cx, cy + dy), (cx, cy - dy))
-            case "down": line = ((cx, cy - dy), (cx, cy + dy))
-            case "left": line = ((cx + dx, cy), (cx - dx, cy))
-            default: line = ((cx - dx, cy), (cx + dx, cy))
-            }
+            line = Step.swipePath(direction, width: frame.width, height: frame.height)
         } else {
             line = ((try args.requireDouble("from_x"), try args.requireDouble("from_y")),
                     (try args.requireDouble("to_x"), try args.requireDouble("to_y")))

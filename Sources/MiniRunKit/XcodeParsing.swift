@@ -184,12 +184,31 @@ public enum XcodeParsing {
 
     /// Compacts AXe's accessibility JSON into short lines Claude can read cheaply:
     /// `Button "Sign In" id=signInButton (120,640 150x44)`.
-    public static func summarizeAccessibility(_ json: Data, maxLines: Int = 400) -> String {
+    ///
+    /// `brief` leaves out groups that say nothing about themselves, moving what's in them up a level,
+    /// and elements off the screen, which it counts. On a real screen those are most of the lines.
+    public static func summarizeAccessibility(_ json: Data, maxLines: Int = 400, brief: Bool = false) -> String {
         guard let root = try? JSONValue.parse(json) else { return String(decoding: json, as: UTF8.self) }
         var lines: [String] = []
+        var offScreen = 0
+        let screen = brief ? frame(of: root.arrayValue?.first ?? root).flatMap { $0.isEmpty ? nil : $0 } : nil
         func visit(_ node: JSONValue, depth: Int) {
             guard lines.count < maxLines else { return }
             let type = node["type"]?.stringValue ?? node["role"]?.stringValue ?? "Element"
+            if brief {
+                let isNamed = ["AXLabel", "AXValue", "AXUniqueId", "AXIdentifier"].contains { !(node[$0]?.stringValue ?? "").isEmpty }
+                let isOffScreen = screen.flatMap { screen in
+                    frame(of: node).map {
+                        $0.x >= screen.x + screen.width || $0.x + $0.width <= screen.x || $0.y >= screen.y + screen.height || $0.y + $0.height <= screen.y
+                    }
+                } ?? false
+                if isOffScreen || (type == "Group" && !isNamed) {
+                    if isOffScreen, isNamed { offScreen += 1 }
+                    // Its children can still be on the screen.
+                    for child in node["children"]?.arrayValue ?? [] { visit(child, depth: depth) }
+                    return
+                }
+            }
             var parts = [String(repeating: "  ", count: depth) + type]
             if let label = node["AXLabel"]?.stringValue, !label.isEmpty { parts.append("\"\(label)\"") }
             if let value = node["AXValue"]?.stringValue, !value.isEmpty { parts.append("value=\"\(value)\"") }
@@ -207,7 +226,14 @@ public enum XcodeParsing {
         }
         if let array = root.arrayValue { array.forEach { visit($0, depth: 0) } } else { visit(root, depth: 0) }
         if lines.count >= maxLines { lines.append("… (truncated; pass format=json for the full tree)") }
+        if offScreen > 0 { lines.append("(\(offScreen) more off screen; describe_ui lists them)") }
         return lines.joined(separator: "\n")
+    }
+
+    private static func frame(of node: JSONValue) -> MacRect? {
+        guard let frame = node["frame"], let x = frame["x"]?.doubleValue, let y = frame["y"]?.doubleValue,
+              let width = frame["width"]?.doubleValue, let height = frame["height"]?.doubleValue else { return nil }
+        return MacRect(x: x, y: y, width: width, height: height)
     }
 
     /// The root application frame size in points, from AXe's accessibility JSON.
