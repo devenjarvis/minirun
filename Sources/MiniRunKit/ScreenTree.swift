@@ -164,6 +164,16 @@ public struct ScreenTree: Equatable, Sendable {
             && frame.y < bounds.y + bounds.height && frame.y + frame.height > bounds.y
     }
 
+    /// The elements on the screen, without their places in the tree, which shift when something off
+    /// the screen comes or goes.
+    private var visible: [ScreenElement] {
+        elements.indices.filter(isVisible).map { index in
+            var element = elements[index]
+            element.parent = nil
+            return element
+        }
+    }
+
     /// Whether `ancestor` contains `index` in the tree.
     private func isInside(_ index: Int, _ ancestor: Int) -> Bool {
         var current = elements[index].parent
@@ -284,8 +294,11 @@ public struct ScreenTree: Equatable, Sendable {
 
     /// What's different from `before`, in at most a handful of short lines. Empty if nothing is.
     func changes(since before: ScreenTree) -> [String] {
-        guard self != before else { return [] }
-        var gone = before.elements.filter(\.isNamed), appeared = elements.filter(\.isNamed)
+        // Only what can be seen: the keyboard, for one, is in the tree below the screen's edge while
+        // a hardware keyboard is used, key by key.
+        let was = before.visible, now = visible
+        guard was != now else { return [] }
+        var gone = was.filter(\.isNamed), appeared = now.filter(\.isNamed)
         var changed: [String] = []
 
         /// Takes the pairs that are the same element by `key` out of both lists.

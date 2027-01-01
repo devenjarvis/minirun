@@ -240,7 +240,7 @@ final class ScreenTreeTests: XCTestCase {
 
     func testChangesAreShortOnANewScreen() {
         func screen(_ name: String, _ count: Int) -> ScreenTree {
-            ScreenTree(json: JSONValue.array((0..<count).map { element("Cell", "\(name) \($0)", at: (0, Double($0) * 10, 10, 10)) }).encoded())!
+            tree(element("Group", nil, at: (0, 0, 400, 800), children: (0..<count).map { element("Cell", "\(name) \($0)", at: (0, Double($0) * 10, 10, 10)) }))
         }
         let changes = screen("b", 40).changes(since: screen("a", 7))
         XCTAssertEqual(changes, [
@@ -326,6 +326,25 @@ final class StepRunnerTests: XCTestCase {
           TextField "Name" id=nameField (100,200 200x40)
           StaticText "Hello!" id=greeting (100,300 200x40)
         """)
+    }
+
+    /// As on a real iPhone: groups within groups, and the keyboard below the screen's edge.
+    func testLeavesOutWhatSaysNothing() async throws {
+        let driver = FakeDriver { driver in
+            var nodes = [element("Group", nil, at: (0, 0, 400, 800), children: [
+                element("Group", nil, at: (0, 0, 400, 800), children: [element("TextField", "Name", at: (100, 200, 200, 40))]),
+            ])]
+            if !driver.log.isEmpty { nodes.append(element("Group", nil, at: (0, 800, 400, 300), children: [element("Button", "q", at: (4, 810, 39, 54))])) }
+            return nodes
+        }
+        let report = try await run(driver, [.tap(target: "Name"), .expect(target: "Saved", text: nil)], timeout: 1)
+        XCTAssertTrue(report.text.contains("nothing changed on screen"), report.text)
+        XCTAssertTrue(report.text.hasSuffix("""
+        On screen now:
+        Application "Hello" (0,0 400x800)
+          TextField "Name" (100,200 200x40)
+        (1 more off screen; describe_ui lists them)
+        """), report.text)
     }
 
     func testWaitsForATargetToAppearAndStopMoving() async throws {

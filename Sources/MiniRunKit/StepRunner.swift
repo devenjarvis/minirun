@@ -448,7 +448,7 @@ public struct StepRunner {
             } catch let error where !(error is Stop) { throw error } catch {}
         }
         if tree != nil {
-            text += "\n\nOn screen now:\n" + XcodeParsing.summarizeAccessibility(json)
+            text += "\n\nOn screen now:\n" + XcodeParsing.summarizeAccessibility(json, brief: true)
                 .replacingOccurrences(of: "(truncated; pass format=json for the full tree)", with: "(truncated; describe_ui with format \"json\" has the full tree)")
         }
         return StepReport(succeeded: false, text: text)
