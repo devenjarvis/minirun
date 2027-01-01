@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.16.0
+
+CI can check that an app opens, and that an update keeps its data. Update the app; the Worker only
+changes its version number.
+
 - **CI can check that an app opens.** `minirun ci launch`, or `command: launch` in the action, builds
   an app, opens it on a simulator like a new install, and fails if what you expect doesn't come up or
   the app doesn't stay up. A failure leaves a screenshot and the crash report. `runtime` picks the

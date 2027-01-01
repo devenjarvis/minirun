@@ -1,7 +1,7 @@
 {
   "name": "minirun",
   "mainModule": "index.js",
-  "bundleHash": "5c459c5440e196442289acd05fb17758ea1fe8e6ffdc0b3790cffcaf1739f337",
+  "bundleHash": "a0a7f4f8737c2f0740592c26c514f6f3927a75049811ece80ee982fd6a7104b8",
   "compatibilityDate": "2026-10-01",
   "compatibilityFlags": [
     "nodejs_compat",
