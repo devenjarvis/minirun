@@ -1,0 +1,51 @@
+✓ Xcode: Xcode 26.6
+✓ Simulator frameworks: loaded
+✓ Simulators: 34 iOS simulators
+✗ minirun serve: not running
+    fix: launchctl kickstart -k gui/$(id -u)/dev.minirun.agent
+✗ Relay URL: not set
+    fix: minirun worker deploy
+✗ Agent token: not set
+    fix: minirun worker deploy
+✓ Workspaces: /Users/runner/minirun/workspaces
+✓ run_command: disabled
+- GitHub auth (for private repos): gh isn't logged in
+    optional: gh auth login && gh auth setup-git
+✓ Test daemon (for tests): runner is on the screen
++ minirun call sync_repo {"repo":"you/app","ref":"main"} [load  21.14 31.14 15.38 , 75% free]
++ minirun call sync_repo {"repo":"you/app","ref":"feature"} [load  21.14 31.14 15.38 , 75% free]
++ minirun call sync_repo {"repo":"you/app","ref":"main"} [load  21.14 31.14 15.38 , 75% free]
++ minirun call sync_repo {"repo":"you/app","ref":"feature"} [load  21.14 31.14 15.38 , 75% free]
+Cloned 3D22A487-43DE-487C-B2F8-9BAAA5D1A3FF from the template 11C7175D-0FBE-4EE9-99A6-DE9510C6C075
++ minirun call boot_simulator {"device":"3D22A487-43DE-487C-B2F8-9BAAA5D1A3FF"} [load  19.61 30.65 15.30 , 75% free]
++ minirun call screenshot {"device":"3D22A487-43DE-487C-B2F8-9BAAA5D1A3FF"} [load  59.73 38.70 18.90 , 67% free]
++ minirun call build_and_run {"device":"3D22A487-43DE-487C-B2F8-9BAAA5D1A3FF","path":"/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp","scheme":"HelloApp","wait_seconds":600} [load  67.57 41.06 19.97 , 65% free]
++ minirun call describe_ui {"device":"3D22A487-43DE-487C-B2F8-9BAAA5D1A3FF"} [load  38.23 37.38 20.33 , 63% free]
++ minirun call tap {"device":"3D22A487-43DE-487C-B2F8-9BAAA5D1A3FF","id":"tapButton"} [load  37.01 37.14 20.35 , 63% free]
++ minirun call describe_ui {"device":"3D22A487-43DE-487C-B2F8-9BAAA5D1A3FF"} [load  37.01 37.14 20.35 , 62% free]
++ minirun call tap {"device":"3D22A487-43DE-487C-B2F8-9BAAA5D1A3FF","id":"nameField"} [load  36.04 36.94 20.37 , 63% free]
++ minirun call type_text {"device":"3D22A487-43DE-487C-B2F8-9BAAA5D1A3FF","text":"Claude"} [load  38.84 37.50 20.67 , 62% free]
++ minirun call describe_ui {"device":"3D22A487-43DE-487C-B2F8-9BAAA5D1A3FF"} [load  37.81 37.31 20.70 , 62% free]
++ minirun call screenshot {"device":"3D22A487-43DE-487C-B2F8-9BAAA5D1A3FF"} [load  37.81 37.31 20.70 , 62% free]
++ minirun call launch_app {"device":"3D22A487-43DE-487C-B2F8-9BAAA5D1A3FF","bundle_id":"dev.minirun.HelloApp"} [load  35.51 36.84 20.63 , 62% free]
++ minirun call run_steps {"device":"3D22A487-43DE-487C-B2F8-9BAAA5D1A3FF","steps":[
+  {"action":"expect","target":"countLabel","text":"Taps: 0"},
+  {"action":"tap","target":"tapButton"},
+  {"action":"expect","target":"Taps: 1"},
+  {"action":"type","target":"nameField","text":"Claude"},
+  {"action":"expect","target":"greeting","text":"Hello, Claude!"},
+  {"action":"expect_gone","target":"Hello!"}]} [load  33.78 36.46 20.59 , 62% free]
++ minirun call run_steps {"device":"3D22A487-43DE-487C-B2F8-9BAAA5D1A3FF","steps":[
+  {"action":"tap","target":"Tap me"},
+  {"action":"tap","target":"tapButon","timeout_seconds":1},
+  {"action":"tap","target":"tapButton"}]} [load  30.26 35.62 20.48 , 62% free]
++ minirun call swipe {"device":"3D22A487-43DE-487C-B2F8-9BAAA5D1A3FF","direction":"up"} [load  27.26 34.80 20.36 , 62% free]
++ minirun call press_button {"device":"3D22A487-43DE-487C-B2F8-9BAAA5D1A3FF","button":"home"} [load  25.56 34.32 20.28 , 61% free]
++ minirun call app_logs {"device":"3D22A487-43DE-487C-B2F8-9BAAA5D1A3FF","bundle_id":"dev.minirun.HelloApp","seconds":120} [load  23.99 33.85 20.19 , 62% free]
++ minirun call terminate_app {"device":"3D22A487-43DE-487C-B2F8-9BAAA5D1A3FF","bundle_id":"dev.minirun.HelloApp"} [load  23.19 33.52 20.16 , 62% free]
++ minirun call boot_simulator {"device":"minirun-smoke","label":"smoke/second"} [load  23.19 33.52 20.16 , 62% free]
++ minirun call boot_simulator {"label":"smoke/second"} [load  69.72 43.61 24.59 , 54% free]
++ minirun call list_simulators {"include_shutdown":false} [load  68.70 44.30 25.06 , 55% free]
++ minirun call build_and_run {"path":"/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp","scheme":"HelloApp","wait_seconds":600} [load  68.70 44.30 25.06 , 54% free]
++ minirun call shutdown_simulator {"device":"E1A61F80-253E-4354-9CA0-6AD46FE8BA08"} [load  49.73 42.35 25.22 , 53% free]
+Smoke test passed.
