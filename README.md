@@ -590,6 +590,7 @@ Gatekeeper prompts.
 | `keepTestDaemon` | `true` | Keeps one tiny macOS test session open (`xcodebuild test` of a package in `~/Library/Caches/minirun/test-daemon-keeper`) so Xcode's test daemon keeps running and tests still work after you switch away from the Mac's screen. See [How it works](#how-it-works) |
 | `slimSimulators` | `true` | Boots simulators without the background services apps under test don't need, which roughly halves what each one costs. See [Several sessions at once](#several-sessions-at-once). Applies at each simulator's next boot |
 | `slimSimulatorKeep` | MapKit, CloudKit, StoreKit, HealthKit and EventKit's services | launchd labels a slim simulator keeps running anyway, e.g. add `"com.apple.linkd"` for App Intents or `"com.apple.passd"` for Wallet. `[]` switches all of them off. The full list is `SlimSimulators.services` |
+| `releaseTeams` | `[]` | The Apple teams [`minirun ci testflight`](#practice-a-testflight-upload) may sign for. Add one with `minirun setup --release-team ID` |
 | `sharedBuildCache` | `false` | Checkouts of one repository share Swift package checkouts (one folder per Package.resolved) and Xcode's compilation cache, under `<workspaceRoot>/.cache`. Experimental: see [docs/faster-ci-plan.md](docs/faster-ci-plan.md) |
 
 After editing, run `minirun reload` (or `kill -HUP` the daemon). Every setting applies at once; a
@@ -682,6 +683,54 @@ against `maxBootedSimulators`), stall detection and cancellation like Claude's j
 in `list_jobs` and the menu. The log streams into the step, compiler errors and test failures
 become annotations on the PR, the result goes in the job summary, and cancelling the workflow
 cancels the job on the Mac. `minirun ci --help` lists the same options for a plain `run:` step.
+
+### Practice a TestFlight upload
+
+`minirun ci testflight` archives an iOS app, signs it for the App Store, and checks the result. It
+**sends nothing to Apple** yet: it's there to get signing right first.
+
+It's made so the wrong Apple team can't be used, even if you can sign in to more than one:
+
+- You name the team every time. It also has to be on this Mac's own list, which starts empty:
+  `minirun setup --release-team ABCDE12345`.
+- The certificate and the profile have to be that team's, which is checked before anything is built.
+- It signs by hand-picked certificate and profile. An account signed in to Xcode is never used, and
+  Xcode isn't allowed to make or change anything in your Apple account.
+- Then it opens the signed app and stops unless its signature, certificate, profile, bundle ID and
+  build number are the ones asked for.
+
+It runs in the GitHub job and not in `minirun serve`. Claude has no tool for it, and its secrets
+never reach the job history or a tool result. That doesn't make them safe from everything: a program
+running as the same user could read them during a run, and any workflow in the repository can read
+the repository's secrets.
+
+1. In your Apple developer account, **after checking that the page names the right team**, make an
+   Apple Distribution certificate and an App Store profile for the app that uses it.
+2. Export the certificate with its private key as a `.p12`, with a password. Include Apple's WWDR
+   intermediate certificate if signing later says there's no certificate it can use.
+3. Add three Actions secrets to the app's repository: the `.p12` and the profile in base64
+   (`base64 -i FILE | pbcopy`), and the password. Keep them out of chats and out of the repository.
+4. Run it from a workflow that you start by hand:
+
+```yaml
+on: workflow_dispatch
+jobs:
+  practice:
+    runs-on: [self-hosted, macOS, minirun]
+    steps:
+      - uses: actions/checkout@v5              # it builds this checkout, not one of minirun's
+      - uses: devenjarvis/minirun/ci/testflight@<commit>   # the exact commit: it gets your secrets
+        with:
+          team: ABCDE12345
+          bundle-id: com.example.app
+          build-number: ${{ github.run_number }}.${{ github.run_attempt }}
+          certificate: ${{ secrets.TESTFLIGHT_CERTIFICATE }}
+          certificate-password: ${{ secrets.TESTFLIGHT_CERTIFICATE_PASSWORD }}
+          profile: ${{ secrets.TESTFLIGHT_PROFILE }}
+```
+
+Apps with an entitlements file, extensions, an App Clip or a watch app aren't supported yet, and it
+says so instead of signing them wrong.
 
 **Sharing the Mac with Claude.** The runner takes one job at a time, but jobs run alongside
 Claude's sessions on the same simulators, Xcode and disk. Jobs that go through the action above

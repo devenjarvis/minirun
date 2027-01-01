@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Practice a TestFlight upload.** `minirun ci testflight` archives an iOS app, signs it for the App
+  Store with a certificate and profile you give it, and checks that the signed app's team, bundle ID,
+  profile and build number are the ones you asked for. It sends nothing to Apple yet. The team is
+  named every time and has to be on the Mac's own list (`minirun setup --release-team ID`), so the
+  wrong one is refused. It isn't a tool Claude can call, and it never uses an account signed in to
+  Xcode.
+
 ## 0.14.1
 
 minirun stops filling the Mac's disk through the simulators. Update the app; the Worker only changes

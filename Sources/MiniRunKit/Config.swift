@@ -54,6 +54,9 @@ public struct MiniRunConfig: Codable, Sendable, Equatable {
     /// Services a slim simulator keeps running anyway, by launchd label, for apps that need them.
     /// Defaults to `SlimSimulators.defaultKeep` (MapKit, CloudKit, StoreKit, HealthKit, EventKit).
     public var slimSimulatorKeep: [String]
+    /// The Apple teams `minirun ci testflight` may sign for. None until the owner adds one, so a
+    /// wrong team ID in a workflow is refused here too.
+    public var releaseTeams: [String]
 
     public init(
         relayURL: String? = nil,
@@ -77,7 +80,8 @@ public struct MiniRunConfig: Codable, Sendable, Equatable {
         minFreeDiskGB: Int = 30,
         keepTestDaemon: Bool = true,
         slimSimulators: Bool = true,
-        slimSimulatorKeep: [String] = SlimSimulators.defaultKeep
+        slimSimulatorKeep: [String] = SlimSimulators.defaultKeep,
+        releaseTeams: [String] = []
     ) {
         self.relayURL = relayURL
         self.agentToken = agentToken
@@ -101,6 +105,7 @@ public struct MiniRunConfig: Codable, Sendable, Equatable {
         self.keepTestDaemon = keepTestDaemon
         self.slimSimulators = slimSimulators
         self.slimSimulatorKeep = slimSimulatorKeep
+        self.releaseTeams = releaseTeams
     }
 
     public init(from decoder: Decoder) throws {
@@ -127,6 +132,7 @@ public struct MiniRunConfig: Codable, Sendable, Equatable {
         keepTestDaemon = try c.decodeIfPresent(Bool.self, forKey: .keepTestDaemon) ?? true
         slimSimulators = try c.decodeIfPresent(Bool.self, forKey: .slimSimulators) ?? true
         slimSimulatorKeep = try c.decodeIfPresent([String].self, forKey: .slimSimulatorKeep) ?? SlimSimulators.defaultKeep
+        releaseTeams = try c.decodeIfPresent([String].self, forKey: .releaseTeams) ?? []
     }
 
     public static let defaultMediaBranch = "pr-media"
