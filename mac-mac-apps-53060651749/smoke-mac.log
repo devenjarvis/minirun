@@ -1,0 +1,66 @@
+✓ Xcode: Xcode 26.6
+✓ Simulator frameworks: loaded
+✓ Simulators: 34 iOS simulators
+✗ minirun serve: not running
+    fix: launchctl kickstart -k gui/$(id -u)/dev.minirun.agent
+✗ Relay URL: not set
+    fix: minirun worker deploy
+✗ Agent token: not set
+    fix: minirun worker deploy
+✓ Workspaces: /Users/runner/minirun/workspaces
+✓ run_command: disabled
+- GitHub auth (for private repos): gh isn't logged in
+    optional: gh auth login && gh auth setup-git
+✓ Test daemon (for tests): runner is on the screen
+--- macOS app
++ minirun call build_and_run {"path":"/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloMacApp","scheme":"HelloMacApp","platform":"macos","isolated_home":true,"wait_seconds":600} [load  20.47 35.82 18.24 , 74% free]
++ minirun call list_mac_apps [load  12.95 32.52 17.65 , 75% free]
++ minirun call list_windows {"device":"mac-ee5639"} [load  12.95 32.52 17.65 , 75% free]
+0: "HelloMacApp" 900x450 main at (62, 143) on the screen, key (has keyboard focus)
+Tools take window points from a window's top-left corner, title bar included.
++ minirun call app_logs {"device":"mac-ee5639","seconds":60,"contains":"HelloMacApp:"} [load  12.95 32.52 17.65 , 75% free]
++ minirun call app_logs {"device":"mac-ee5639","seconds":60,"contains":"HelloMacApp:"} [load  12.24 32.05 17.57 , 75% free]
++ minirun call host_info [load  12.24 32.05 17.57 , 75% free]
+✓ Screen Recording (for macOS apps): granted
+✓ Accessibility (for macOS apps): granted
+✓ Display (for macOS apps): active
++ minirun call describe_ui {"device":"mac-ee5639"} [load  12.24 32.05 17.57 , 75% free]
++ minirun call tap {"device":"mac-ee5639","id":"incrementButton"} [load  12.24 32.05 17.57 , 75% free]
++ minirun call app_logs {"device":"mac-ee5639","seconds":60,"contains":"HelloMacApp:"} [load  12.24 32.05 17.57 , 75% free]
++ minirun call describe_ui {"device":"mac-ee5639","format":"json"} [load  11.42 31.55 17.48 , 75% free]
++ minirun call tap {"device":"mac-ee5639","x": 450.5, "y": 226.0} [load  11.42 31.55 17.48 , 75% free]
++ minirun call app_logs {"device":"mac-ee5639","seconds":60,"contains":"HelloMacApp:"} [load  11.42 31.55 17.48 , 75% free]
++ minirun call tap {"device":"mac-ee5639","x": 450.5, "y": 226.0,"input":"hid"} [load  11.42 31.55 17.48 , 75% free]
++ minirun call app_logs {"device":"mac-ee5639","seconds":60,"contains":"HelloMacApp:"} [load  11.42 31.55 17.48 , 75% free]
++ minirun call press_menu_item {"device":"mac-ee5639","path":["Counter","Reset Counter"]} [load  10.66 31.06 17.39 , 75% free]
++ minirun call app_logs {"device":"mac-ee5639","seconds":60,"contains":"HelloMacApp:"} [load  10.66 31.06 17.39 , 75% free]
++ minirun call describe_ui {"device":"mac-ee5639","include_status_items":true} [load  10.66 31.06 17.39 , 75% free]
+MenuBar "Menu bar icons"
+  MenuBarItem "Favorite"
+    Menu
+      MenuItem "Add One" id=menuAction:
+      MenuItem "Pinned" id=menuAction:
+      MenuItem disabled
+      MenuItem "Reset Counter" id=menuAction:
++ minirun call press_menu_item {"device":"mac-ee5639","menu_bar":"status","path":["Hello Extra"]} [load  10.66 31.06 17.39 , 75% free]
++ minirun call describe_ui {"device":"mac-ee5639","include_status_items":true} [load  9.97 30.58 17.30 , 75% free]
++ minirun call screenshot {"device":"mac-ee5639","menus":true} [load  9.97 30.58 17.30 , 75% free]
++ minirun call press_menu_item {"device":"mac-ee5639","menu_bar":"status","path":["Hello Extra","Pinned"]} [load  9.97 30.58 17.30 , 75% free]
++ minirun call app_logs {"device":"mac-ee5639","seconds":60,"contains":"HelloMacApp:"} [load  9.97 30.58 17.30 , 75% free]
++ minirun call press_menu_item {"device":"mac-ee5639","menu_bar":"status","path":"Hello Extra > Add One"} [load  9.97 30.58 17.30 , 75% free]
++ minirun call app_logs {"device":"mac-ee5639","seconds":60,"contains":"HelloMacApp:"} [load  9.97 30.58 17.30 , 75% free]
++ minirun call press_menu_item {"device":"mac-ee5639","menu_bar":"status"} [load  9.41 30.12 17.22 , 75% free]
++ minirun call describe_ui {"device":"mac-ee5639","include_status_items":true} [load  9.41 30.12 17.22 , 75% free]
++ minirun call press_menu_item {"device":"mac-ee5639","close_menus":true} [load  9.41 30.12 17.22 , 75% free]
++ minirun call press_menu_item {"device":"mac-ee5639","path":["Counter","Reset Counter"]} [load  9.41 30.12 17.22 , 75% free]
++ minirun call tap {"device":"mac-ee5639","id":"nameField"} [load  9.41 30.12 17.22 , 75% free]
++ minirun call type_text {"device":"mac-ee5639","text":"Claude"} [load  9.22 29.74 17.16 , 75% free]
++ minirun call app_logs {"device":"mac-ee5639","seconds":60,"contains":"HelloMacApp:"} [load  9.22 29.74 17.16 , 75% free]
++ minirun call describe_ui {"device":"mac-ee5639"} [load  9.22 29.74 17.16 , 75% free]
++ minirun call press_key {"device":"mac-ee5639","key":"r","modifiers":["command"]} [load  9.22 29.74 17.16 , 75% free]
++ minirun call scroll {"device":"mac-ee5639","direction":"down"} [load  9.22 29.74 17.16 , 75% free]
++ minirun call swipe {"device":"mac-ee5639","direction":"left"} [load  9.22 29.74 17.16 , 75% free]
++ minirun call screenshot {"device":"mac-ee5639"} [load  8.64 29.27 17.07 , 75% free]
++ minirun call terminate_app {"device":"mac-ee5639"} [load  8.64 29.27 17.07 , 75% free]
++ minirun call run_tests {"path":"/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloMacApp","scheme":"HelloMacApp","platform":"macos","wait_seconds":600} [load  8.11 28.82 16.98 , 75% free]
+Smoke test passed.
