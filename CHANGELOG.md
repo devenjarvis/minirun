@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.13.0
+
 Long builds report back by themselves in clients with MCP Tasks, and Claude reads the details of
 testing and sharing work only when it needs them. Update the app and the Worker: tasks need both.
 
