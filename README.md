@@ -705,8 +705,8 @@ stay up. Tests mostly run a Debug build, so a Release build that crashes at laun
 ```
 
 Any earlier copy of the app on that simulator is deleted first, **with its data**, so every run starts
-like a new install. A failure says what was on the screen, and after a crash gives the crash report
-with what the app said as it died. The simulator is the job's own until it ends. With `runtime`, one
+like a new install. A failure says what was on the screen and what the app printed last, and gives the crash
+report if macOS wrote one. The simulator is the job's own until it ends. With `runtime`, one
 that runs that version has to be free or able to boot: with every place taken by other versions the
 job waits up to 10 minutes, then fails.
 

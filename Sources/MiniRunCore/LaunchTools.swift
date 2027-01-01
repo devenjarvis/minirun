@@ -36,6 +36,9 @@ extension ToolRegistry {
             let log = newLogURL("launch")
             return await runAsJob(args, title: "launch check \(workspace)", log: log) { [self] in try await releasingCI(workspace) {
                 let (sim, note) = try await workspaceDevice(args, workspace: workspace, waiting: { XcodeBuild.appendLog(log, $0) })
+                if let runtime = args.string("runtime"), !SimulatorPicker.runs(runtime, on: sim) {
+                    throw ToolError("\(sim.name) runs \(sim.runtimeName), not iOS \(runtime). Leave device out, or name one that does.")
+                }
                 return try await whileUsing(sim.udid) { () async throws -> ToolResult in
                     let (output, bundle) = try await installForLaunch(args, workspace: workspace, on: (sim, note), log: log, fresh: true)
                     let report = try await openAndCheck(bundle, on: sim, arguments: args.strings("launch_arguments"), check: check, log: log)
@@ -82,7 +85,9 @@ extension ToolRegistry {
         _ bundle: String, on sim: XcodeParsing.SimDevice, arguments: [String], check: LaunchCheck, log: URL
     ) async throws -> (opened: Bool, text: String) {
         let started = Date()
-        let launched = try await Simctl.launch(sim.udid, bundleID: bundle, arguments: arguments)
+        let printed = Simctl.AppOutput(udid: sim.udid)
+        defer { printed.delete() }
+        let launched = try await Simctl.launch(sim.udid, bundleID: bundle, arguments: arguments, printingTo: printed)
         guard let pid = Int(launched), pid > 0 else { throw ToolError("Launching \(bundle) gave no process id.") }
         await SimulatorDriver.shared.forgetCoordinateMapping(udid: sim.udid)
         let outcome = try await check.run(pid: pid, driver: SimulatorLaunchDriver(udid: sim.udid, pid: pid_t(pid)))
@@ -97,23 +102,30 @@ extension ToolRegistry {
             let path = log.deletingPathExtension().path + ".jpg"
             if (try? picture.data.write(to: URL(fileURLWithPath: path))) != nil { lines.append(LaunchCheck.screenshotPrefix + path) }
         }
+        let (stdout, stderr) = printed.read()
+        // Swift's "Fatal error: …" is here, and not in the crash report.
+        let said = stderr.split(separator: "\n").suffix(10)
+        if !said.isEmpty { lines += ["The last it printed to stderr:"] + said.map { "  " + Shell.tail(String($0), limit: 500) } }
         if crashed {
             if let crash = try await crashReport(pid: pid, since: started) {
                 lines += ["Crash report: \(crash.path)", crash.report.summary]
             } else {
-                lines.append("macOS wrote no crash report for it, so it may have quit by itself.")
+                lines.append("No crash report came within \(Self.crashReportSeconds)s. It may have quit by itself, or the report is late: look in ~/Library/Logs/DiagnosticReports.")
             }
         }
+        XcodeBuild.appendLog(log, "\nWhat the app printed:\n\(stdout)\n\(stderr)\n")
         if let process = await Simctl.executableName(sim.udid, bundleID: bundle),
-           let printed = try? await Simctl.logs(sim.udid, process: process, seconds: Int(Date().timeIntervalSince(started)) + 5, filter: nil) {
-            XcodeBuild.appendLog(log, "\nWhat \(process) logged:\n\(printed)\n")
+           let logged = try? await Simctl.logs(sim.udid, process: process, seconds: Int(Date().timeIntervalSince(started)) + 5, filter: nil) {
+            XcodeBuild.appendLog(log, "\nWhat \(process) logged:\n\(logged)\n")
         }
         return (false, lines.joined(separator: "\n"))
     }
 
-    /// macOS writes the report some seconds after the crash.
+    private static let crashReportSeconds = 45
+
+    /// macOS writes the report some time after the crash: 26 seconds has been seen.
     private func crashReport(pid: Int, since start: Date) async throws -> (path: String, report: CrashReport)? {
-        for _ in 0..<20 {
+        for _ in 0..<Self.crashReportSeconds {
             if let found = CrashReport.find(pid: pid, since: start) { return found }
             try await Task.sleep(nanoseconds: 1_000_000_000)
         }

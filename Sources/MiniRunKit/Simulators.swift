@@ -214,7 +214,7 @@ public enum SimulatorPicker {
     }
 
     /// Whether `device` runs the iOS version asked for: "26.0", "iOS 26.0", or "26" for any 26.
-    static func runs(_ runtime: String, on device: Device) -> Bool {
+    public static func runs(_ runtime: String, on device: Device) -> Bool {
         var wanted = runtime.trimmingCharacters(in: .whitespaces)
         if !wanted.lowercased().hasPrefix("ios") { wanted = "iOS " + wanted }
         let has = device.runtimeName

@@ -123,6 +123,7 @@ echo "$out" | expect "crashed on purpose, later"
 out=$(fails launch '"expect":["HelloApp","noSuchThing"],"expect_timeout_seconds":4')
 echo "$out" | expect "hadn't shown .*\"noSuchThing\""
 echo "$out" | expect "Screenshot: /"
+fails launch '"runtime":"9"' | expect "not iOS 9"
 
 # A second session on the same Mac: it gets its own simulator, nothing guesses between the two,
 # and builds find the simulator reserved for their workspace.
