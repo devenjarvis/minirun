@@ -309,6 +309,11 @@ public struct ScreenTree: Equatable, Sendable {
         guard was != now else { return [] }
         var gone = was.filter(\.isNamed), appeared = now.filter(\.isNamed)
         var changed: [String] = []
+        func note(_ old: ScreenElement, _ new: ScreenElement) {
+            // Only the id is different, as with the same button on the next prompt.
+            if old.label == new.label, old.value == new.value, Self.state(old) == Self.state(new) { return }
+            changed.append(Self.change(old, new))
+        }
 
         /// Takes the pairs that are the same element by `key` out of both lists.
         func pair(_ key: (ScreenElement) -> [String?]?, _ found: (ScreenElement, ScreenElement) -> Void) {
@@ -325,14 +330,14 @@ public struct ScreenTree: Equatable, Sendable {
             gone = gone.indices.filter { !used.contains($0) }.map { gone[$0] }
         }
         pair({ [$0.type, $0.id, $0.label, $0.value, Self.state($0)] }) { _, _ in }
-        pair({ $0.id == nil ? nil : [$0.type, $0.id] }) { changed.append(Self.change($0, $1)) }
-        pair({ $0.label == nil ? nil : [$0.type, $0.label] }) { changed.append(Self.change($0, $1)) }
+        pair({ $0.id == nil ? nil : [$0.type, $0.id] }) { note($0, $1) }
+        pair({ $0.label == nil ? nil : [$0.type, $0.label] }) { note($0, $1) }
         // Text with no id that now reads differently is known only by its place. On a new screen
         // that would pair up strangers, so it's only for a few leftovers.
         if gone.count <= 4, appeared.count <= 4 {
             pair({ element in
                 element.frame.map { [element.type, "\(Int($0.x)) \(Int($0.y))"] }
-            }) { changed.append(Self.change($0, $1)) }
+            }) { note($0, $1) }
         }
 
         var lines = changed.prefix(4).map { "changed: " + $0 }

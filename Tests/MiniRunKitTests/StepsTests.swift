@@ -238,6 +238,11 @@ final class ScreenTreeTests: XCTestCase {
         XCTAssertEqual(tree(element("Button", "Go", at: (0, 0, 10, 10))).changes(since: tree(element("Button", "Go"))), ["moved: the same elements are in other places"])
     }
 
+    func testANewIDAloneIsNoChange() {
+        let changes = tree(element("Button", "Deny", id: "b"), element("Cell", "New", at: (0, 300, 400, 40))).changes(since: tree(element("Button", "Deny", id: "a")))
+        XCTAssertEqual(changes, [#"appeared: Cell "New""#])
+    }
+
     func testChangesAreShortOnANewScreen() {
         func screen(_ name: String, _ count: Int) -> ScreenTree {
             tree(element("Group", nil, at: (0, 0, 400, 800), children: (0..<count).map { element("Cell", "\(name) \($0)", at: (0, Double($0) * 10, 10, 10)) }))
