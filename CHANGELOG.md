@@ -8,6 +8,12 @@
   ran through `run_command`, so you can see what minirun is missing. Commands are logged in full;
   typed and pasted text, labels on the screen, environment variables and URL queries never are,
   and neither is anything done in the live view. The file stays on the Mac, readable only by you.
+- **Whole flows in one call.** The new `run_steps` tool runs a list of taps, typing, swipes and
+  checks (`expect`, `expect_gone`) on a simulator or Mac app. It waits for each target and for the
+  screen to settle, and says what each step changed, including when nothing did. It stops at the
+  first surprise (a missing, disabled or ambiguous target, a check that fails, the app crashing)
+  and returns what was done, the closest matches, the UI tree and a screenshot, so Claude can
+  recover in one turn. All steps are checked before the first runs.
 
 ## 0.13.0
 

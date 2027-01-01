@@ -180,14 +180,7 @@ extension ToolRegistry {
             let path: (from: Point, to: Point)
             if let direction = args.string("direction") {
                 let size = await geometry.pointSize(udid: sim.udid) ?? (width: 402, height: 874)
-                let cx = size.width / 2, cy = size.height / 2
-                let dx = size.width * 0.3, dy = size.height * 0.3
-                switch direction {
-                case "up": path = ((cx, cy + dy), (cx, cy - dy))
-                case "down": path = ((cx, cy - dy), (cx, cy + dy))
-                case "left": path = ((cx + dx, cy), (cx - dx, cy))
-                default: path = ((cx - dx, cy), (cx + dx, cy))
-                }
+                path = Step.swipePath(direction, width: size.width, height: size.height)
             } else {
                 path = ((try args.requireDouble("from_x"), try args.requireDouble("from_y")),
                         (try args.requireDouble("to_x"), try args.requireDouble("to_y")))

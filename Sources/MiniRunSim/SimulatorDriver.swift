@@ -279,8 +279,10 @@ public final class SimulatorDriver {
     }
 
     /// Taps a point, or an element found by accessibility id/label/value. Returns the point tapped.
+    /// `isSwitch` is for a caller that already found the element at the point, and that it's a
+    /// switch: those need the touch held a moment.
     @discardableResult
-    public func tap(udid: String, x: Double? = nil, y: Double? = nil, query: ElementQuery? = nil, wait: TimeInterval = 0) async throws -> (x: Double, y: Double) {
+    public func tap(udid: String, x: Double? = nil, y: Double? = nil, query: ElementQuery? = nil, wait: TimeInterval = 0, isSwitch: Bool = false) async throws -> (x: Double, y: Double) {
         let target = try await simulator(udid)
         let resolution: TapResolution
         if let query {
@@ -292,7 +294,7 @@ public final class SimulatorDriver {
                 logger: logger
             )
         } else if let x, let y {
-            resolution = TapResolution(point: (x: x, y: y), isSwitchLikeControl: false)
+            resolution = TapResolution(point: (x: x, y: y), isSwitchLikeControl: isSwitch)
         } else {
             throw DriverError(message: "Give either x and y, or an element id/label/value to tap.")
         }
