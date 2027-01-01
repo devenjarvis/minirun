@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.14.1
+
+minirun stops filling the Mac's disk through the simulators. Update the app; the Worker only changes
+its version number.
+
 - **Test runs no longer fill the disk through the simulators.** An app keeps its data when it's
   reinstalled, and a simulator never purges `tmp` like an iPhone does, so a test suite that leaves
   temporary files behind added to them on every CI run: one app reached 63 GB on one simulator in
