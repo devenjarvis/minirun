@@ -5,7 +5,8 @@ import Darwin
 import Glibc
 #endif
 
-/// `minirun ci testflight`: archives an iOS app, signs it for the App Store and checks the result.
+/// `minirun ci testflight`: archives an iOS app, signs it for the App Store, checks the result and,
+/// only with `--upload`, sends it to TestFlight.
 ///
 /// It isn't an MCP tool, and `minirun serve` can't be asked to run it: it runs in the GitHub job's
 /// own process, so its secrets never reach the daemon, its job history or a tool result.
@@ -13,8 +14,8 @@ import Glibc
 /// What it's built around is that the person running it may be able to sign in to more than one
 /// Apple team, and only the one named may ever be used. So the team comes from outside every time,
 /// has to be on this Mac's own list (`releaseTeams`), and has to be the one in the certificate, the
-/// profile and the finished app. Signing is manual, so nothing asks Apple for anything, and an
-/// account signed in to Xcode is never used.
+/// profile and the finished app. Signing is manual, and an account signed in to Xcode is never used.
+/// The App Store Connect key has to see the one app asked for before it's used to send anything.
 public struct TestFlightRequest: Equatable, Sendable {
     public var team: String
     public var bundleID: String
@@ -24,13 +25,25 @@ public struct TestFlightRequest: Equatable, Sendable {
     public var configuration = "Release"
     /// The checkout to build.
     public var directory: String
+    /// The app and key to ask App Store Connect about, and to upload with.
+    public var store: Store?
+    /// Practice unless this is set.
+    public var upload = false
+
+    public struct Store: Equatable, Sendable {
+        /// The app's Apple ID, a number.
+        public var appID: String
+        public var issuerID: String
+        public var keyID: String
+    }
 
     public static let usage = """
     Usage: minirun ci testflight --team ID --bundle-id ID --build-number N [options]
 
-    Practice for a TestFlight upload: archives the app in this folder, signs it for the App Store,
-    and checks that the signature, profile, team, bundle ID and build number are the ones asked
-    for. Nothing is sent to Apple, and the signed app is deleted afterwards.
+    Archives the app in this folder, signs it for the App Store, and checks that the signature,
+    profile, team, bundle ID and build number are the ones asked for. Without --upload that's all:
+    a practice run, which sends nothing. With it, the app then goes to TestFlight, for internal
+    testers only. The signed app is deleted afterwards either way.
 
     It runs here and not in `minirun serve`, and Claude has no tool for it. The team has to be on
     this Mac's list first: minirun setup --release-team ID
@@ -40,22 +53,32 @@ public struct TestFlightRequest: Equatable, Sendable {
       --bundle-id ID           the app's bundle ID
       --build-number N         e.g. 12 or 12.1; replaces CURRENT_PROJECT_VERSION
       --scheme NAME            --project PATH       --configuration NAME (default Release)
+      --upload                 send it to TestFlight; needs the three below and the key
+      --app-id N               the app's Apple ID, a number (App Store Connect > App Information)
+      --issuer-id UUID         --key-id ID          the App Store Connect team key's two IDs
+                               Without --upload, these only look up the app and its build numbers
       --directory PATH         the checkout (default: GITHUB_WORKSPACE, else the current folder)
 
     Secrets, as environment variables:
       MINIRUN_TF_CERTIFICATE            the Apple Distribution certificate and its key, a .p12 in base64
       MINIRUN_TF_CERTIFICATE_PASSWORD   the .p12's password
       MINIRUN_TF_PROFILE                the App Store provisioning profile, in base64
+      MINIRUN_TF_KEY                    the App Store Connect key, the text of the .p8 file
     """
 
     /// Reads the options after `minirun ci testflight`.
     public static func parse(_ argv: [String], environment: [String: String], currentDirectory: String) throws -> TestFlightRequest {
         var values: [String: String] = [:]
-        let known: Set<String> = ["--team", "--bundle-id", "--build-number", "--scheme", "--project", "--configuration", "--directory"]
-        var index = 0
+        let known: Set<String> = ["--team", "--bundle-id", "--build-number", "--scheme", "--project", "--configuration", "--directory", "--app-id", "--issuer-id", "--key-id"]
+        var index = 0, upload = false
         while index < argv.count {
             let flag = argv[index]
             if flag == "-h" || flag == "--help" { throw ToolError(usage) }
+            if flag == "--upload" {
+                upload = true
+                index += 1
+                continue
+            }
             guard known.contains(flag) else { throw ToolError("Unknown option \(flag).\n\n\(usage)") }
             guard index + 1 < argv.count else { throw ToolError("\(flag) needs a value.") }
             // Twice could mean two different teams. Never pick one.
@@ -73,10 +96,16 @@ public struct TestFlightRequest: Equatable, Sendable {
         guard isTeamID(team) else { throw ToolError("--team must be an Apple team ID: 10 capital letters and digits.") }
         guard isBundleID(bundleID) else { throw ToolError("--bundle-id must be one app's bundle ID, like com.example.app.") }
         guard isBuildNumber(build) else { throw ToolError("--build-number must be one to three whole numbers with dots, like 12 or 12.1.") }
+        var store: Store?
+        if upload || ["--app-id", "--issuer-id", "--key-id"].contains(where: { optional($0) != nil }) {
+            store = Store(appID: try required("--app-id"), issuerID: try required("--issuer-id"), keyID: try required("--key-id"))
+            try AppStoreConnect.checkAppID(store!.appID)
+        }
         return TestFlightRequest(
             team: team, bundleID: bundleID, build: build, scheme: optional("--scheme"), project: optional("--project"),
             configuration: optional("--configuration") ?? "Release",
-            directory: optional("--directory") ?? environment["GITHUB_WORKSPACE"].flatMap { $0.isEmpty ? nil : $0 } ?? currentDirectory
+            directory: optional("--directory") ?? environment["GITHUB_WORKSPACE"].flatMap { $0.isEmpty ? nil : $0 } ?? currentDirectory,
+            store: store, upload: upload
         )
     }
 
@@ -148,6 +177,8 @@ public struct TestFlightSecrets: Sendable, CustomStringConvertible, CustomDebugS
     public let certificate: Data
     public let certificatePassword: String
     public let profile: Data
+    /// The .p8's text, when there is one.
+    public let key: String?
 
     public static let prefix = "MINIRUN_TF_"
     public var description: String { "TestFlightSecrets(hidden)" }
@@ -171,10 +202,16 @@ public struct TestFlightSecrets: Sendable, CustomStringConvertible, CustomDebugS
         certificate = try base64("CERTIFICATE")
         profile = try base64("PROFILE")
         certificatePassword = try text("CERTIFICATE_PASSWORD")
+        key = environment[Self.prefix + "KEY"].flatMap { $0.isEmpty ? nil : $0 }
         // It's passed inside double quotes to `security -i`.
         guard certificatePassword.unicodeScalars.allSatisfy({ $0.value >= 32 && $0.value != 127 && $0 != "\"" && $0 != "\\" }) else {
             throw ToolError("\(Self.prefix)CERTIFICATE_PASSWORD can't have a double quote, a backslash or a line break in it. Export the .p12 again with another password.")
         }
+    }
+
+    public func storeKey(_ store: TestFlightRequest.Store) throws -> AppStoreConnectKey {
+        guard let key else { throw ToolError("\(Self.prefix)KEY is missing. It's the text of the App Store Connect key's .p8 file, in the repository's Actions secrets.") }
+        return try AppStoreConnectKey(keyID: store.keyID, issuerID: store.issuerID, pem: key)
     }
 
     /// Whether an environment variable holds one of them. `Shell.run` never passes those on.

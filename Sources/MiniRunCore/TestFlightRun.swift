@@ -2,8 +2,8 @@ import Foundation
 import MiniRunKit
 import Security
 
-/// Does what `minirun ci testflight` asks: checks the secrets, archives, signs, and checks the
-/// signed app. See `TestFlightRequest` for why it's built this way.
+/// Does what `minirun ci testflight` asks: checks the secrets, archives, signs, checks the signed
+/// app and, with `--upload`, sends it. See `TestFlightRequest` for why it's built this way.
 public struct TestFlightRun: Sendable {
     let request: TestFlightRequest
     let secrets: TestFlightSecrets
@@ -15,32 +15,83 @@ public struct TestFlightRun: Sendable {
         self.output = output
     }
 
-    /// Returns what to tell the person who started it. Throws if anything isn't as asked.
+    /// Returns what to tell the person who started it. Throws if anything isn't as asked, and a
+    /// `CancellationError` only while nothing has been sent.
     public func run() async throws -> String {
         let folder = try Self.makeWorkFolder()
         defer { try? FileManager.default.removeItem(atPath: folder) }
         // One each: a program's output replaces what its log file held.
         let archiveLog = Self.newLog("archive"), exportLog = Self.newLog("export")
-        output("Practice run for \(request.bundleID) build \(request.build), team \(request.team). Nothing is sent to Apple.")
+        output("\(request.upload ? "TestFlight upload" : "Practice run") for \(request.bundleID) build \(request.build), team \(request.team).\(request.upload ? "" : " Nothing will be sent.")")
 
-        // First, and without building anything, that the secrets are for this team and this app.
-        let profile = try await decodeProfile(secrets.profile)
-        try profile.check(team: request.team, bundleID: request.bundleID)
-        try await withKeychain(folder) { _, identity in
-            try Self.subject(of: identity.certificate).check(team: request.team)
-            try identity.check(allowedBy: profile)
-        }
-        output("The certificate and the profile \"\(profile.name)\" are team \(request.team)'s, for this app.")
+        let ready: (ipa: String, app: SignedApp, earlierFailures: Set<String>)
+        let store = try request.store.map { store in (id: store.appID, key: try secrets.storeKey(store)) }
+        let connect = try store.map { try AppStoreConnect.live(key: $0.key) }
+        do {
+            // First what needs no network: the secrets are for this team and this app.
+            let profile = try await decodeProfile(secrets.profile)
+            try profile.check(team: request.team, bundleID: request.bundleID)
+            try await withKeychain(folder) { _, identity in
+                try Self.subject(of: identity.certificate).check(team: request.team)
+                try identity.check(allowedBy: profile)
+            }
+            output("The certificate and the profile \"\(profile.name)\" are team \(request.team)'s, for this app.")
+            // Then that the key is. It can only read: see `AppStoreConnect`.
+            if let connect, let store {
+                try await connect.confirmApp(bundleID: request.bundleID, appID: store.id)
+                output("The App Store Connect key sees \(request.bundleID) as app \(store.id).")
+            }
 
-        let archive = try await archive(in: folder, log: archiveLog)
-        let (ipa, app) = try await withKeychain(folder) { keychain, identity in
-            try await keychain.setSearched(true)
-            let ipa = try await export(archive, identity: identity, profile: profile, in: folder, log: exportLog)
-            return (ipa, try await inspect(ipa, identity: identity, profile: profile, in: folder))
+            let archive = try await archive(in: folder, log: archiveLog)
+            let (ipa, app) = try await withKeychain(folder) { keychain, identity in
+                try await keychain.setSearched(true)
+                let ipa = try await export(archive, identity: identity, profile: profile, in: folder, log: exportLog)
+                return (ipa, try await inspect(ipa, identity: identity, profile: profile, in: folder))
+            }
+            let size = (try? FileManager.default.attributesOfItem(atPath: ipa)[.size] as? Int) ?? 0
+            output("The signed app is \(app.bundleID) \(app.version) (\(app.build)), signed by team \(app.signatureTeam), \(size / 1_000_000) MB.")
+            var failures: Set<String> = []
+            if let connect, let store {
+                failures = try await connect.ensureBuildNumberIsFree(appID: store.id, version: app.version, build: app.build, log: output)
+                output("Build \(app.build) of \(app.version) is free.")
+            }
+            try Task.checkCancellation()
+            ready = (ipa, app, failures)
+        } catch {
+            // A cancelled program fails in all sorts of ways.
+            if Task.isCancelled { throw CancellationError() }
+            throw error
         }
-        let size = (try? FileManager.default.attributesOfItem(atPath: ipa)[.size] as? Int) ?? 0
-        output("The signed app is \(app.bundleID) \(app.version) (\(app.build)), signed by team \(app.signatureTeam), \(size / 1_000_000) MB.")
-        return "Practice run passed. Nothing was sent, and the signed app was deleted.\nLogs: \(archiveLog.path)\n      \(exportLog.path)"
+
+        let logs = "Logs: \(archiveLog.path)\n      \(exportLog.path)"
+        guard request.upload, let connect, let store else {
+            return "Practice run passed. Nothing was sent, and the signed app was deleted.\n\(logs)"
+        }
+        return try await send(ready.ipa, ready.app, with: connect, appID: store.id, key: store.key, ignoring: ready.earlierFailures) + "\n" + logs
+    }
+
+    private func send(_ ipa: String, _ app: SignedApp, with connect: AppStoreConnect, appID: String, key: AppStoreConnectKey, ignoring: Set<String>) async throws -> String {
+        let name = "Build \(app.build) of \(app.version)"
+        output("Uploading…")
+        try await TestFlightUpload.send(
+            ipa: ipa, app: TestFlightUpload.App(appID: appID, bundleID: app.bundleID, version: app.version, build: app.build),
+            key: key, log: output
+        )
+        output("Uploaded. Waiting for Apple to process it…")
+        let outcome: AppStoreConnect.Outcome
+        do {
+            outcome = try await connect.waitForProcessing(appID: appID, version: app.version, build: app.build, ignoring: ignoring, log: output)
+        } catch is CancellationError {
+            throw ToolError("\(name) was uploaded. minirun was stopped while waiting for Apple to process it, which goes on without it. Don't upload it again.")
+        }
+        switch outcome {
+        case .complete(let warnings):
+            return "\(name) is in TestFlight, for internal testers." + warnings.map { "\nApple warns: \($0)" }.joined()
+        case .failed(let errors):
+            throw ToolError("\(name) was uploaded, but Apple refused it:\n" + errors.joined(separator: "\n"))
+        case .stillProcessing:
+            return "\(name) was uploaded, and Apple is still processing it. Look at the app's TestFlight tab later; don't upload it again."
+        }
     }
 
     func withKeychain<T: Sendable>(_ folder: String, _ body: @Sendable (SigningKeychain, SigningIdentity) async throws -> T) async throws -> T {

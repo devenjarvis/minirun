@@ -22,7 +22,7 @@ Usage:
         failed in the last N days (default 7); --json prints the log's lines
   minirun ci build|test|swift-test|sync Run a CI job's build or tests through minirun serve
         [--scheme S] [--project P] ...  (see `minirun ci --help`)
-  minirun ci testflight                 Archive and sign an app for TestFlight, and check the result
+  minirun ci testflight                 Archive, sign and check an app, and with --upload send it to TestFlight
         --team ID --bundle-id ID ...    (see `minirun ci testflight --help`)
   minirun version
 """
@@ -237,7 +237,7 @@ func runTestFlight(_ argv: [String], config: MiniRunConfig) async -> Int32 {
             print(text)
             return 0
         } catch {
-            let text = Task.isCancelled ? "Cancelled. Nothing was sent." : error.localizedDescription
+            let text = error is CancellationError ? "Cancelled. Nothing was sent." : error.localizedDescription
             if argv.contains("-h") || argv.contains("--help") { print(text); return 0 }
             print(text)
             if environment["GITHUB_ACTIONS"] == "true" { print("::error title=minirun testflight::\(CIAnnotations.escapeData(String(text.prefix(900))))") }

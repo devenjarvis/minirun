@@ -590,7 +590,7 @@ Gatekeeper prompts.
 | `keepTestDaemon` | `true` | Keeps one tiny macOS test session open (`xcodebuild test` of a package in `~/Library/Caches/minirun/test-daemon-keeper`) so Xcode's test daemon keeps running and tests still work after you switch away from the Mac's screen. See [How it works](#how-it-works) |
 | `slimSimulators` | `true` | Boots simulators without the background services apps under test don't need, which roughly halves what each one costs. See [Several sessions at once](#several-sessions-at-once). Applies at each simulator's next boot |
 | `slimSimulatorKeep` | MapKit, CloudKit, StoreKit, HealthKit and EventKit's services | launchd labels a slim simulator keeps running anyway, e.g. add `"com.apple.linkd"` for App Intents or `"com.apple.passd"` for Wallet. `[]` switches all of them off. The full list is `SlimSimulators.services` |
-| `releaseTeams` | `[]` | The Apple teams [`minirun ci testflight`](#practice-a-testflight-upload) may sign for. Add one with `minirun setup --release-team ID` |
+| `releaseTeams` | `[]` | The Apple teams [`minirun ci testflight`](#upload-to-testflight) may sign for. Add one with `minirun setup --release-team ID` |
 | `sharedBuildCache` | `false` | Checkouts of one repository share Swift package checkouts (one folder per Package.resolved) and Xcode's compilation cache, under `<workspaceRoot>/.cache`. Experimental: see [docs/faster-ci-plan.md](docs/faster-ci-plan.md) |
 
 After editing, run `minirun reload` (or `kill -HUP` the daemon). Every setting applies at once; a
@@ -684,10 +684,11 @@ in `list_jobs` and the menu. The log streams into the step, compiler errors and 
 become annotations on the PR, the result goes in the job summary, and cancelling the workflow
 cancels the job on the Mac. `minirun ci --help` lists the same options for a plain `run:` step.
 
-### Practice a TestFlight upload
+### Upload to TestFlight
 
-`minirun ci testflight` archives an iOS app, signs it for the App Store, and checks the result. It
-**sends nothing to Apple** yet: it's there to get signing right first.
+`minirun ci testflight` archives an iOS app, signs it for the App Store and checks the result.
+That's a practice run, and it sends nothing. With `--upload`, or `upload: true` in the action, the
+app it just checked goes to TestFlight, for internal testers only.
 
 It's made so the wrong Apple team can't be used, even if you can sign in to more than one:
 
@@ -696,41 +697,61 @@ It's made so the wrong Apple team can't be used, even if you can sign in to more
 - The certificate and the profile have to be that team's, which is checked before anything is built.
 - It signs by hand-picked certificate and profile. An account signed in to Xcode is never used, and
   Xcode isn't allowed to make or change anything in your Apple account.
-- Then it opens the signed app and stops unless its signature, certificate, profile, bundle ID and
-  build number are the ones asked for.
+- The App Store Connect key has to see that bundle ID as the app you named, by its Apple ID. Until
+  then the key is only used with tokens that can read and not change anything. One thing it can't
+  rule out: with a key **and** issuer ID that are both another team's, that one look reaches them.
+- It opens the signed app and stops unless its signature, certificate, profile, bundle ID and build
+  number are the ones asked for. That same file is what's sent, once. It never tries again by itself.
 
 It runs in the GitHub job and not in `minirun serve`. Claude has no tool for it, and its secrets
 never reach the job history or a tool result. That doesn't make them safe from everything: a program
 running as the same user could read them during a run, and any workflow in the repository can read
-the repository's secrets.
+the repository's secrets. So give the key the least it needs, and revoke it if you ever doubt it.
 
-1. In your Apple developer account, **after checking that the page names the right team**, make an
-   Apple Distribution certificate and an App Store profile for the app that uses it.
-2. Export the certificate with its private key as a `.p12`, with a password. Include Apple's WWDR
-   intermediate certificate if signing later says there's no certificate it can use.
-3. Add three Actions secrets to the app's repository: the `.p12` and the profile in base64
-   (`base64 -i FILE | pbcopy`), and the password. Keep them out of chats and out of the repository.
-4. Run it from a workflow that you start by hand:
+**What you need.** Before each of these, **check that the page names the right team**.
+
+1. In your Apple developer account, an Apple Distribution certificate, and an App Store profile for
+   the app that uses it.
+2. The certificate exported with its private key as a `.p12`, with a password. Include Apple's WWDR
+   intermediate certificate if minirun says there's no certificate it can sign with.
+3. In App Store Connect, under Users and Access → Integrations, a **team** key with the
+   **Developer** role. That's enough to upload, and it can't manage people or certificates.
+4. In the app's repository, four Actions secrets: the `.p12` and the profile in base64
+   (`base64 -i FILE | pbcopy`), the `.p12`'s password, and the key's `.p8` as it is. Keep them out of
+   chats and out of the repository. The issuer ID, key ID and the app's Apple ID aren't secret.
+5. In TestFlight, an internal group with automatic distribution, so builds reach testers by
+   themselves.
 
 ```yaml
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      upload: { description: Send it to TestFlight, type: boolean, default: false }
+concurrency: testflight
 jobs:
-  practice:
+  testflight:
+    if: github.ref == 'refs/heads/main'
     runs-on: [self-hosted, macOS, minirun]
     steps:
       - uses: actions/checkout@v5              # it builds this checkout, not one of minirun's
       - uses: devenjarvis/minirun/ci/testflight@<commit>   # the exact commit: it gets your secrets
         with:
+          upload: ${{ inputs.upload }}
           team: ABCDE12345
           bundle-id: com.example.app
+          app-id: "1234567890"
           build-number: ${{ github.run_number }}.${{ github.run_attempt }}
+          issuer-id: 00000000-0000-0000-0000-000000000000
+          key-id: ABCDEFGHIJ
+          key: ${{ secrets.TESTFLIGHT_KEY }}
           certificate: ${{ secrets.TESTFLIGHT_CERTIFICATE }}
           certificate-password: ${{ secrets.TESTFLIGHT_CERTIFICATE_PASSWORD }}
           profile: ${{ secrets.TESTFLIGHT_PROFILE }}
 ```
 
-Apps with an entitlements file, extensions, an App Clip or a watch app aren't supported yet, and it
-says so instead of signing them wrong.
+Do a practice run first. Without `app-id`, `issuer-id` and `key-id` it doesn't contact App Store
+Connect at all. Apps with an entitlements file, extensions, an App Clip or a watch app aren't
+supported yet, and it says so instead of signing them wrong.
 
 **Sharing the Mac with Claude.** The runner takes one job at a time, but jobs run alongside
 Claude's sessions on the same simulators, Xcode and disk. Jobs that go through the action above

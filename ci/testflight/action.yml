@@ -1,7 +1,7 @@
-name: minirun TestFlight practice
+name: minirun TestFlight
 description: >
   Archive the checked-out iOS app on a self-hosted minirun Mac, sign it for the App Store and check
-  the result. Nothing is sent to Apple. Apart from ci/action.yml, so that one never sees a secret.
+  the result. Sends it to TestFlight only when upload is "true". Apart from ci/action.yml, so that one never sees a secret.
 inputs:
   team:
     description: The Apple team ID to sign with. Always needed, never guessed
@@ -30,6 +30,22 @@ inputs:
   profile:
     description: The App Store provisioning profile, in base64
     required: true
+  upload:
+    description: '"true" sends the app to TestFlight. Anything else is a practice run, which sends nothing'
+    required: false
+    default: "false"
+  app-id:
+    description: The app's Apple ID, a number. Needed to upload; in a practice run it turns on the App Store Connect lookups
+    required: false
+  issuer-id:
+    description: The App Store Connect team key's issuer ID
+    required: false
+  key-id:
+    description: The App Store Connect team key's ID
+    required: false
+  key:
+    description: The App Store Connect team key, the text of the .p8 file
+    required: false
   minirun:
     description: Path to the minirun command (found on PATH or in /Applications/minirun.app if empty)
     required: false
@@ -44,10 +60,15 @@ runs:
         MR_SCHEME: ${{ inputs.scheme }}
         MR_PROJECT: ${{ inputs.project }}
         MR_CONFIGURATION: ${{ inputs.configuration }}
+        MR_UPLOAD: ${{ inputs.upload }}
+        MR_APP_ID: ${{ inputs.app-id }}
+        MR_ISSUER_ID: ${{ inputs.issuer-id }}
+        MR_KEY_ID: ${{ inputs.key-id }}
         MR_BIN: ${{ inputs.minirun }}
         MINIRUN_TF_CERTIFICATE: ${{ inputs.certificate }}
         MINIRUN_TF_CERTIFICATE_PASSWORD: ${{ inputs.certificate-password }}
         MINIRUN_TF_PROFILE: ${{ inputs.profile }}
+        MINIRUN_TF_KEY: ${{ inputs.key }}
       # Inputs go through the environment, never into the script text, so they can't run as shell.
       run: |
         set -euo pipefail
@@ -62,5 +83,9 @@ runs:
         add --scheme "$MR_SCHEME"
         add --project "$MR_PROJECT"
         add --configuration "$MR_CONFIGURATION"
+        add --app-id "$MR_APP_ID"
+        add --issuer-id "$MR_ISSUER_ID"
+        add --key-id "$MR_KEY_ID"
+        if [[ "$MR_UPLOAD" == true ]]; then argv+=(--upload); fi
         # exec, so GitHub's cancel signal reaches minirun, which then deletes its keychain.
         exec "$bin" ci testflight "${argv[@]}"

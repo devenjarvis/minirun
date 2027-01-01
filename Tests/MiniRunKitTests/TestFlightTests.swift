@@ -76,6 +76,26 @@ final class TestFlightRequestTests: XCTestCase {
         XCTAssertEqual(try JSONDecoder().decode(MiniRunConfig.self, from: saved).releaseTeams, [team])
     }
 
+    func testUploadingHasToBeAskedForAndNeedsTheKeysIDs() throws {
+        let issuer = "00000000-0000-0000-0000-000000000000"
+        let store = ["--app-id", "1234567890", "--issuer-id", issuer, "--key-id", "ABCDEFGHIJ"]
+        let practice = try parse(good)
+        XCTAssertFalse(practice.upload)
+        XCTAssertNil(practice.store)
+        let lookups = try parse(good + store, ["MR_UPLOAD": "true"])
+        XCTAssertFalse(lookups.upload, "the key's IDs alone don't upload")
+        XCTAssertEqual(lookups.store, TestFlightRequest.Store(appID: "1234567890", issuerID: issuer, keyID: "ABCDEFGHIJ"))
+        XCTAssertTrue(try parse(good + ["--upload"] + store).upload)
+        XCTAssertThrowsError(try parse(good + ["--upload"]))
+        for missing in stride(from: 0, to: store.count, by: 2) {
+            var some = store
+            some.removeSubrange(missing..<(missing + 2))
+            XCTAssertThrowsError(try parse(good + some), "\(some)")
+            XCTAssertThrowsError(try parse(good + ["--upload"] + some), "\(some)")
+        }
+        XCTAssertThrowsError(try parse(good + ["--upload", "--app-id", bundle] + store.dropFirst(2)))
+    }
+
     func testTheDaemonCannotRunIt() {
         XCTAssertFalse(CIRun.commands.contains { $0.command == "testflight" })
         XCTAssertThrowsError(try CIRun.parse(["testflight"], environment: ["GITHUB_REPOSITORY": "you/app"]))
@@ -111,6 +131,8 @@ final class TestFlightSecretsTests: XCTestCase {
     func testReadsThemAndNeverPrintsThem() throws {
         let secrets = try TestFlightSecrets(environment: environment)
         XCTAssertEqual(secrets.certificate, certificate)
+        XCTAssertNil(secrets.key)
+        XCTAssertThrowsError(try secrets.storeKey(TestFlightRequest.Store(appID: "1", issuerID: UUID().uuidString, keyID: "ABCDEFGHIJ")))
         var dumped = ""
         dump(secrets, to: &dumped)
         for text in ["\(secrets)", String(reflecting: secrets), dumped] { XCTAssertFalse(text.contains("hunter"), text) }
