@@ -8,10 +8,21 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  # GitHub drops caches nobody used for 7 days, and a pull request can only read its own and main's.
+  # This restores main's simulator template and frameworks (or remakes them, e.g. after the runner
+  # image got a new Xcode), so pull requests don't spend 8 minutes on them.
+  schedule:
+    - cron: "17 9 * * 1,4"
+
+# A new push to a pull request cancels the run for its previous commit. Runs on main all finish.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   kit:
     name: MiniRunKit tests (Linux)
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     container: swift:6.1-noble
     steps:
@@ -22,6 +33,7 @@ jobs:
 
   worker:
     name: Worker
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -43,9 +55,18 @@ jobs:
           git diff --exit-code -- dist || { echo "::error::worker/dist is stale. Run npm run bundle in worker/ and commit it."; exit 1; }
 
   mac:
-    name: macOS build + simulator smoke test
+    # Three runners at once. Each builds minirun itself (about a minute), which is quicker than
+    # waiting for one of them to build and upload it.
+    #   build      unit tests and the menu bar app
+    #   simulator  the smoke test's simulator half; also makes the caches
+    #   mac-apps   the smoke test's macOS app half, then the relay end-to-end test
+    name: macOS (${{ matrix.part }})
     runs-on: macos-26
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(github.event_name == 'schedule' && '["simulator"]' || '["build", "simulator", "mac-apps"]') }}
     steps:
       - uses: actions/checkout@v5
       - name: Xcode version
@@ -77,18 +98,22 @@ jobs:
       - name: Build minirun
         run: scripts/ci-step.sh swift-build swift build
       - name: Unit tests
+        if: matrix.part == 'build'
         run: scripts/ci-step.sh swift-test swift test
       - name: Build the menu bar app
+        if: matrix.part == 'build'
         # With the daemon, frameworks and Worker inside, as install.sh and releases build it. The
         # script runs the bundled helper once, which fails if it can't find its frameworks.
         run: scripts/ci-step.sh menu-app scripts/install-app.sh --build-only --with-daemon "$(swift build --show-bin-path)"
-      # The smoke test clones its simulators from a template that has already booted once, which
+      # The tests clone their simulators from a template that has already booted once, which
       # skips the 6-7 minute first boot. Cached, so most runs don't make one at all.
       - name: Simulator template key
         id: template
+        if: matrix.part != 'build'
         run: echo "key=sim-template-v2-${{ steps.xcode.outputs.version }}-$(scripts/sim-template.sh key)" >> "$GITHUB_OUTPUT"
       - name: Restore simulator template
         id: template-cache
+        if: matrix.part != 'build'
         uses: actions/cache/restore@v4
         with:
           path: ~/sim-template
@@ -96,30 +121,43 @@ jobs:
       - name: Install simulator template
         if: steps.template-cache.outputs.cache-hit == 'true'
         run: scripts/sim-template.sh restore ~/sim-template
-      - name: Grant minirun Screen Recording and Accessibility
-        # So the smoke test's macOS app steps run instead of skipping. GitHub's images allow
-        # writing TCC.db (SIP is off); a self-hosted Mac keeps whatever grants it has.
-        if: runner.environment == 'github-hosted'
-        run: scripts/ci-grant-tcc.sh "$PWD/.build/debug/minirun"
-      - name: Simulator smoke test
-        # Leaves its first simulator booted so the relay test below doesn't wait for another boot.
-        env:
-          MINIRUN_SMOKE_KEEP: "1"
-          MINIRUN_SMOKE_REQUIRE_MAC_GRANTS: ${{ runner.environment == 'github-hosted' && '1' || '' }}
-        run: scripts/ci-step.sh smoke ./scripts/smoke-test.sh
-      - name: Stage simulator template
-        id: template-stage
-        if: always() && steps.template-cache.outputs.cache-hit != 'true'
+      - name: Make simulator template
+        id: template-make
+        if: matrix.part == 'simulator' && steps.template-cache.outputs.cache-hit != 'true'
         run: |
+          scripts/sim-template.sh ensure
           scripts/sim-template.sh save ~/sim-template
           [[ -d ~/sim-template ]] && echo "staged=true" >> "$GITHUB_OUTPUT" || true
       - name: Save simulator template
-        if: always() && steps.template-stage.outputs.staged == 'true'
+        if: steps.template-make.outputs.staged == 'true'
         uses: actions/cache/save@v4
         with:
           path: ~/sim-template
           key: ${{ steps.template.outputs.key }}
+      - name: Simulator smoke test
+        if: matrix.part == 'simulator' && github.event_name != 'schedule'
+        run: scripts/ci-step.sh smoke-simulator ./scripts/smoke-test.sh simulator
+      - name: Grant minirun Screen Recording and Accessibility
+        # So the smoke test's macOS app steps run instead of skipping. GitHub's images allow
+        # writing TCC.db (SIP is off); a self-hosted Mac keeps whatever grants it has.
+        if: matrix.part == 'mac-apps' && runner.environment == 'github-hosted'
+        run: scripts/ci-grant-tcc.sh "$PWD/.build/debug/minirun"
+      - name: macOS app smoke test
+        if: matrix.part == 'mac-apps'
+        env:
+          MINIRUN_SMOKE_REQUIRE_MAC_GRANTS: ${{ runner.environment == 'github-hosted' && '1' || '' }}
+        run: scripts/ci-step.sh smoke-mac ./scripts/smoke-test.sh mac
+      - name: Boot a simulator for the relay test
+        if: matrix.part == 'mac-apps'
+        env:
+          # Without a cached template this makes one for this run only, so don't let it settle.
+          MINIRUN_TEMPLATE_SETTLE: "0"
+        run: |
+          template=$(scripts/sim-template.sh ensure)
+          udid=$(xcrun simctl clone "$template" minirun-smoke)
+          MINIRUN_CONFIG="$(mktemp -d)/config.json" .build/debug/minirun call boot_simulator "{\"device\":\"$udid\"}"
       - name: Relay end-to-end test (wrangler dev + minirun serve)
+        if: matrix.part == 'mac-apps'
         env:
           # The Mac app part (live view and live mouse) needs the grants made above.
           MINIRUN_E2E_MAC_FIXTURE: ${{ runner.environment == 'github-hosted' && format('{0}/Tests/Fixtures/HelloMacApp', github.workspace) || '' }}
@@ -127,8 +165,8 @@ jobs:
           (cd worker && npm ci)
           scripts/ci-step.sh e2e-relay ./scripts/e2e-relay.sh
       - name: Publish screenshots
-        if: success() && github.ref == 'refs/heads/main'
-        run: scripts/publish-ci-logs.sh "mac-${{ github.run_id }}"
+        if: success() && github.ref == 'refs/heads/main' && matrix.part != 'build' && github.event_name != 'schedule'
+        run: scripts/publish-ci-logs.sh "mac-${{ matrix.part }}-${{ github.run_id }}"
       - name: Publish logs on failure
         if: failure()
         run: |
@@ -137,9 +175,9 @@ jobs:
           # Crash reports, so a crash in `minirun call` shows where it was.
           scripts/collect-crash-reports.sh
           cp /tmp/minirun-*.txt /tmp/minirun-*.jpg ci-logs/tmp/ 2>/dev/null || true
-          scripts/publish-ci-logs.sh "mac-${{ github.run_id }}"
+          scripts/publish-ci-logs.sh "mac-${{ matrix.part }}-${{ github.run_id }}"
       - name: Clean up simulators and the Mac fixture app
-        if: always()
+        if: always() && matrix.part != 'build'
         run: |
           # The smoke test quits it (terminate_app), unless it stopped partway. Only on GitHub's
           # runners: on a self-hosted Mac another session may be running its own HelloMacApp.

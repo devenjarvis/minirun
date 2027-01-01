@@ -1,7 +1,10 @@
 #!/bin/bash
 # End-to-end check on a real Mac: boots a simulator, builds the fixture app, launches it, and drives
-# it through the same tools Claude uses. Run after `swift build`.
+# it through the same tools Claude uses, then does the same with a macOS app. Run after `swift build`.
+#   scripts/smoke-test.sh [all | simulator | mac]   `mac` needs no simulator. CI runs the halves in parallel.
 set -euo pipefail
+PART="${1:-all}"
+case "$PART" in all | simulator | mac) ;; *) echo "usage: $0 [all | simulator | mac]" >&2; exit 2 ;; esac
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BIN="${MINIRUN_BIN:-$ROOT/.build/debug/minirun}"
 export MINIRUN_CONFIG="${MINIRUN_CONFIG:-$(mktemp -d)/config.json}"
@@ -15,6 +18,20 @@ expect() {
 "$BIN" doctor
 "$BIN" tools > /dev/null
 
+# Deletes the smoke simulators: this one and the second session's copy. Keeps the template.
+cleanup() {
+  # The macOS fixture app, wherever the Mac section stopped.
+  if [[ -n "${MAC_ID:-}" ]]; then "$BIN" call terminate_app "{\"device\":\"$MAC_ID\"}" >/dev/null 2>&1 || true; fi
+  # A last resort on GitHub's throwaway runners only: on a shared Mac another session may be
+  # running its own HelloMacApp, so there terminate_app (by the recorded pid) is all we do.
+  if [[ "${RUNNER_ENVIRONMENT:-}" == "github-hosted" ]]; then pkill -x HelloMacApp 2>/dev/null || true; fi
+  [[ "$PART" != mac ]] || return 0
+  local sims; sims=$(xcrun simctl list devices --json | python3 -c 'import json,sys; print(" ".join(d["udid"] for ds in json.load(sys.stdin)["devices"].values() for d in ds if d["name"].startswith("minirun-smoke (minirun ") and not d["name"].endswith(" template)")))')
+  for sim in ${UDID:-} $sims; do xcrun simctl shutdown "$sim" >/dev/null 2>&1 || true; xcrun simctl delete "$sim" >/dev/null 2>&1 || true; done
+}
+trap cleanup EXIT
+
+if [[ "$PART" != mac ]]; then
 # Checkouts: two refs of one repo are worktrees of one mirror, each with its own commit, and a
 # deleted checkout comes back. A local origin and workspace root, so nothing touches the network.
 # pwd -P: /var is a link to /private/var on macOS, and git records the real path.
@@ -42,19 +59,6 @@ rm -rf "$SYNC"
 # already booted once (made here the first time; CI caches it), which skips the slow first boot.
 TEMPLATE=$("$ROOT/scripts/sim-template.sh" ensure)
 UDID=$(xcrun simctl clone "$TEMPLATE" "minirun-smoke")
-# Deletes the smoke simulators: this one (unless MINIRUN_SMOKE_KEEP is set, so a later CI step can
-# reuse it instead of paying for another boot) and the second session's copy. Keeps the template.
-cleanup() {
-  # The macOS fixture app, wherever the Mac section stopped.
-  if [[ -n "${MAC_ID:-}" ]]; then "$BIN" call terminate_app "{\"device\":\"$MAC_ID\"}" >/dev/null 2>&1 || true; fi
-  # A last resort on GitHub's throwaway runners only: on a shared Mac another session may be
-  # running its own HelloMacApp, so there terminate_app (by the recorded pid) is all we do.
-  if [[ "${RUNNER_ENVIRONMENT:-}" == "github-hosted" ]]; then pkill -x HelloMacApp 2>/dev/null || true; fi
-  local sims; sims=$(xcrun simctl list devices --json | python3 -c 'import json,sys; print(" ".join(d["udid"] for ds in json.load(sys.stdin)["devices"].values() for d in ds if d["name"].startswith("minirun-smoke (minirun ") and not d["name"].endswith(" template)")))')
-  [[ -n "${MINIRUN_SMOKE_KEEP:-}" ]] || sims="$UDID $sims"
-  for sim in $sims; do xcrun simctl shutdown "$sim" >/dev/null 2>&1 || true; xcrun simctl delete "$sim" >/dev/null 2>&1 || true; done
-}
-trap cleanup EXIT
 echo "Cloned $UDID from the template $TEMPLATE"
 
 run boot_simulator "{\"device\":\"$UDID\"}" | expect "Booted"
@@ -95,7 +99,9 @@ echo "$out" | expect "simulators are booted"
 run list_simulators '{"include_shutdown":false}' | expect "smoke/second"
 run build_and_run "{\"path\":\"$ROOT/Tests/Fixtures/HelloApp\",\"scheme\":\"HelloApp\",\"wait_seconds\":600}" | expect "UDID $UDID"
 run shutdown_simulator "{\"device\":\"$UDID2\"}" | expect "Shut down"
+fi
 
+if [[ "$PART" != simulator ]]; then
 # macOS apps: build HelloMacApp, run it on this Mac, read its output, drive it and quit it. Reading
 # its UI and sending input need Accessibility, and screenshots need Screen Recording, granted to
 # the process running minirun; host_info says whether they are, and steps without them are skipped.
@@ -205,4 +211,5 @@ run terminate_app "{\"device\":\"$MAC_ID\"}" | expect "Quit HelloMacApp"
 if out=$("$BIN" call tap "{\"device\":\"$MAC_ID\",\"x\":10,\"y\":10}"); then echo "FAILED: tap on a quit Mac app should fail" >&2; exit 1; fi
 echo "$out" | expect "isn't running"
 run run_tests "{\"path\":\"$MAC_FIXTURE\",\"scheme\":\"HelloMacApp\",\"platform\":\"macos\",\"wait_seconds\":600}" | expect "passed on this Mac"
+fi
 echo "Smoke test passed."
