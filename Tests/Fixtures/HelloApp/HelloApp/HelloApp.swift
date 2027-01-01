@@ -19,12 +19,19 @@ struct HelloApp: App {
 struct ContentView: View {
     @State private var count = 0
     @State private var name = ""
+    /// How many times it has opened with this data, to show that an update keeps it.
+    @State private var opens: Int = {
+        let opens = UserDefaults.standard.integer(forKey: "opens") + 1
+        UserDefaults.standard.set(opens, forKey: "opens")
+        return opens
+    }()
 
     var body: some View {
         VStack(spacing: 24) {
             Text("Taps: \(count)")
                 .font(.largeTitle)
                 .accessibilityIdentifier("countLabel")
+            Text("Opens: \(opens)")
             Button("Tap me") { count += 1 }
                 .buttonStyle(.borderedProminent)
                 .accessibilityIdentifier("tapButton")

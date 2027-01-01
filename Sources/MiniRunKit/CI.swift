@@ -46,12 +46,29 @@ public enum CIRun {
       --settle SECONDS         how long the app has to stay up after that (default 5)
       --launch-arg ARG         (repeatable) an argument for the app
       --runtime VERSION        the iOS version to use, e.g. 26.0, or 26 for any 26
+      --update-from COMMIT     open this older commit's build first, then install the new one over it,
+                               keeping the app's data, and open that
+      --expect-old TEXT        (repeatable) what the older build has to show (default: the --expect ones)
+      --hook COMMAND           run by /bin/sh before and after each opening, while the app isn't
+                               running. The launch check fails if it does. Its environment has
+                               MINIRUN_STAGE (old-installed, old-opened, new-installed, new-opened),
+                               MINIRUN_DATA (the app's data container), MINIRUN_APP, MINIRUN_UDID
+                               and MINIRUN_BUNDLE_ID
       --args JSON              more tool arguments, as a JSON object; the options above win
     """
 
     public struct Invocation: Equatable, Sendable {
         public var tool: String
         public var arguments: [String: JSONValue]
+        /// Run here, in the workflow's own process, and never by `minirun serve`: anyone who can
+        /// reach its socket could otherwise have it run a command, with run_command turned off.
+        public var hook: String?
+
+        public init(tool: String, arguments: [String: JSONValue], hook: String? = nil) {
+            self.tool = tool
+            self.arguments = arguments
+            self.hook = hook
+        }
     }
 
     /// Reads `minirun ci <command> [options]` (`argv` starts at the command) and fills in what
@@ -74,6 +91,7 @@ public enum CIRun {
             return .number(Double(number))
         }
         var base: [String: JSONValue] = [:]
+        var hook: String?
         let tests = tool == "swift_test" ? (only: "filter", skip: "skip") : (only: "only_testing", skip: "skip_testing")
         while index < argv.count {
             let flag = argv[index]
@@ -95,6 +113,14 @@ public enum CIRun {
             case "--launch-arg" where tool == "check_launch": lists["launch_arguments", default: []].append(try value(flag))
             case "--expect-timeout" where tool == "check_launch": args["expect_timeout_seconds"] = try integer(flag)
             case "--settle" where tool == "check_launch": args["settle_seconds"] = try integer(flag)
+            case "--update-from" where tool == "check_launch":
+                let commit = try value(flag)
+                guard isCommit(commit) else { throw ToolError("--update-from must be a commit SHA (hex), not \(commit).") }
+                args["update_from"] = .string(commit)
+            case "--expect-old" where tool == "check_launch": lists["expect_old", default: []].append(try value(flag))
+            case "--hook" where tool == "check_launch":
+                hook = nonEmpty(try value(flag))
+                args["hook"] = .bool(hook != nil)
             case "--runtime" where tool == "check_launch": args["runtime"] = .string(try value(flag))
             case "--stall": args["stall_seconds"] = try integer(flag)
             case "--args":
@@ -120,7 +146,7 @@ public enum CIRun {
         if let commit = merged["commit"]?.stringValue, !isCommit(commit) {
             throw ToolError("--commit must be a commit SHA (hex), not \(commit).")
         }
-        return Invocation(tool: tool, arguments: merged)
+        return Invocation(tool: tool, arguments: merged, hook: hook)
     }
 
     /// "ci/<branch>": its own checkout and simulator, apart from Claude's sessions on the same
@@ -240,6 +266,8 @@ public struct CIAnnotations {
 /// result. The daemon is behind `send`, so tests can stand in for it.
 public struct CIFollower {
     public typealias Send = (ControlProtocol.Request) throws -> ControlProtocol.Response
+    /// Runs the workflow's script. Returns why it failed, or nil.
+    public typealias Hook = (ControlProtocol.JobHook) -> String?
 
     let send: Send
     let output: (String) -> Void
@@ -279,13 +307,16 @@ public struct CIFollower {
 
     /// Follows the job until it finishes and returns the exit status. `cancelled` is checked
     /// between polls; once it's true the job is cancelled and followed to its end.
-    public func follow(_ started: ControlProtocol.JobReport, cancelled: () -> Bool = { false }, sleep: (TimeInterval) -> Void = { Thread.sleep(forTimeInterval: $0) }) -> Int32 {
+    public func follow(_ started: ControlProtocol.JobReport, hook: Hook? = nil, cancelled: () -> Bool = { false }, sleep: (TimeInterval) -> Void = { Thread.sleep(forTimeInterval: $0) }) -> Int32 {
         var annotations = CIAnnotations(checkout: started.checkout)
         var tail = LogTail(path: started.logPath)
         output("minirun: \(started.title) (\(started.id))" + (started.checkout.map { " in \($0)" } ?? ""))
         var job = started
         var askedToCancel = false
         var misses = 0
+        // The last hook that ran and how it went, so it's never run again just because minirun
+        // serve didn't hear about it.
+        var ran: (stage: ControlProtocol.JobHook.Stage, failure: String?)?
         while job.status == "running" {
             if cancelled(), !askedToCancel {
                 askedToCancel = true
@@ -301,6 +332,14 @@ public struct CIFollower {
                     return Self.unavailable
                 }
                 job = next
+                if let waiting = next.hook, next.status == "running", !cancelled() {
+                    if ran?.stage != waiting.stage {
+                        for line in tail.read() { print(line, &annotations) }
+                        output("minirun: running the hook (\(waiting.stage.rawValue))")
+                        ran = (waiting.stage, hook.map { $0(waiting) } ?? "minirun ci has no hook to run.")
+                    }
+                    _ = try send(ControlProtocol.Request(command: "continue_job", id: job.id, failure: ran?.failure))
+                }
                 misses = 0
             } catch {
                 // minirun serve restarting: its jobs are written down, so ask again a few times.

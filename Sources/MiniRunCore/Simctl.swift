@@ -172,6 +172,14 @@ enum Simctl {
         return lines.suffix(300).joined(separator: "\n")
     }
 
+    /// Where an installed app's .app ("app") or its data ("data") is on the Mac.
+    static func container(_ udid: String, bundleID: String, _ kind: String) async throws -> String {
+        let path = try await run(["get_app_container", udid, bundleID, kind], timeout: 30, what: "Finding \(bundleID)'s files").stdout
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        guard path.hasPrefix("/") else { throw ToolError("simctl didn't say where \(bundleID)'s files are.") }
+        return path
+    }
+
     /// The executable name of an installed app (used to filter logs).
     static func executableName(_ udid: String, bundleID: String) async -> String? {
         guard let result = try? await Shell.run("/usr/bin/xcrun", ["simctl", "get_app_container", udid, bundleID, "app"], timeout: 30),

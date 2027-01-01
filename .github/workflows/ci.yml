@@ -147,7 +147,7 @@ jobs:
         env:
           MINIRUN_SMOKE_REQUIRE_MAC_GRANTS: ${{ runner.environment == 'github-hosted' && '1' || '' }}
         run: scripts/ci-step.sh smoke-mac ./scripts/smoke-test.sh mac
-      - name: Boot a simulator for the relay test
+      - name: Boot a simulator for the launch check and relay tests
         if: matrix.part == 'mac-apps'
         env:
           # Without a cached template this makes one for this run only, so don't let it settle.
@@ -156,6 +156,10 @@ jobs:
           template=$(scripts/sim-template.sh ensure)
           udid=$(xcrun simctl clone "$template" minirun-smoke)
           MINIRUN_CONFIG="$(mktemp -d)/config.json" .build/debug/minirun call boot_simulator "{\"device\":\"$udid\"}"
+          echo "SIM_UDID=$udid" >> "$GITHUB_ENV"
+      - name: Launch check end-to-end test (minirun ci launch + minirun serve)
+        if: matrix.part == 'mac-apps'
+        run: scripts/ci-step.sh e2e-launch ./scripts/e2e-launch.sh "$SIM_UDID"
       - name: Relay end-to-end test (wrangler dev + minirun serve)
         if: matrix.part == 'mac-apps'
         env:

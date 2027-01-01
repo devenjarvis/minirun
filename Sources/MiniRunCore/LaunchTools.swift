@@ -19,6 +19,9 @@ extension ToolRegistry {
                 "expect": Schema.stringArray("Ids, labels or values of elements that have to come up."),
                 "expect_timeout_seconds": Schema.number("How long they may take (default 30).", minimum: 1, maximum: LaunchCheck.maxTimeout),
                 "settle_seconds": Schema.number("How long the app has to stay up after that (default 5).", minimum: 1, maximum: LaunchCheck.maxSettle),
+                "update_from": Schema.string("An older commit (SHA): open its build first, then install the new one over it and open that."),
+                "expect_old": Schema.stringArray("What the older build has to show (default: the same)."),
+                "hook": Schema.boolean("Wait for minirun ci to run its hook before and after each opening."),
                 "timeout_seconds": Schema.integer("Stop the build after this long (default 3600).", minimum: 60, maximum: 7200),
                 "stall_seconds": Schema.integer("Stop the build if it prints nothing for this long (default 900).", minimum: 60, maximum: 3600),
             ]) { a, _ in a }
@@ -32,6 +35,11 @@ extension ToolRegistry {
                 timeout: min(LaunchCheck.maxTimeout, args.double("expect_timeout_seconds") ?? LaunchCheck.defaultTimeout),
                 settle: min(LaunchCheck.maxSettle, args.double("settle_seconds") ?? LaunchCheck.defaultSettle)
             )
+            let updateFrom = args.string("update_from")
+            if let updateFrom {
+                guard CIRun.isCommit(updateFrom) else { throw ToolError("update_from must be a commit SHA (hex), not \(updateFrom).") }
+                guard args.string("repo") != nil, args.string("ref") != nil else { throw ToolError("update_from needs repo and ref, to check out both commits.") }
+            }
             try await refuseOthersSimulator(args.string("device"), workspace: workspace)
             let log = newLogURL("launch")
             return await runAsJob(args, title: "launch check \(workspace)", log: log) { [self] in try await releasingCI(workspace) {
@@ -40,11 +48,32 @@ extension ToolRegistry {
                     throw ToolError("\(sim.name) runs \(sim.runtimeName), not iOS \(runtime). Leave device out, or name one that does.")
                 }
                 return try await whileUsing(sim.udid) { () async throws -> ToolResult in
-                    let (output, bundle) = try await installForLaunch(args, workspace: workspace, on: (sim, note), log: log, fresh: true)
-                    let report = try await openAndCheck(bundle, on: sim, arguments: args.strings("launch_arguments"), check: check, log: log)
                     let place = "\(sim.name) (\(sim.runtimeName), \(sim.udid))"
-                    let lines = ["\(bundle) on \(place): \(report.opened ? "opened" : "FAILED")", report.text, describe(output, log: log), note]
-                    return ToolResult([.text(lines.compactMap { $0 }.joined(separator: "\n"))], isError: !report.opened)
+                    let arguments = args.strings("launch_arguments"), hook = args.bool("hook") == true
+                    var lines: [String] = []
+                    if let updateFrom {
+                        var older = args.raw
+                        older["commit"] = .string(updateFrom)
+                        var check = check
+                        if args.raw["expect_old"] != nil { check.expect = args.strings("expect_old") }
+                        let (_, bundle) = try await installForLaunch(ToolArguments(.object(older)), workspace: workspace, on: (sim, note), log: log, fresh: true)
+                        if hook { try await runHook(.oldInstalled, bundle, on: sim, log: log) }
+                        let report = try await openAndCheck(bundle, on: sim, arguments: arguments, check: check, log: log)
+                        lines.append("The older build (\(updateFrom.prefix(10))): \(report.opened ? "opened" : "FAILED")\n\(report.text)")
+                        guard report.opened else { return .error("\(bundle) on \(place)\n" + lines.joined(separator: "\n")) }
+                        try await Simctl.terminate(sim.udid, bundleID: bundle)
+                        if hook { try await runHook(.oldOpened, bundle, on: sim, log: log) }
+                    }
+                    let (output, bundle) = try await installForLaunch(args, workspace: workspace, on: (sim, note), log: log, fresh: updateFrom == nil)
+                    if hook { try await runHook(.newInstalled, bundle, on: sim, log: log) }
+                    let report = try await openAndCheck(bundle, on: sim, arguments: arguments, check: check, log: log)
+                    lines.append((updateFrom == nil ? "" : "The new build, installed over it: ") + (report.opened ? "opened" : "FAILED") + "\n" + report.text)
+                    if report.opened, hook {
+                        try await Simctl.terminate(sim.udid, bundleID: bundle)
+                        try await runHook(.newOpened, bundle, on: sim, log: log)
+                    }
+                    lines = ["\(bundle) on \(place)"] + lines + [describe(output, log: log)] + [note].compactMap { $0 }
+                    return ToolResult([.text(lines.joined(separator: "\n"))], isError: !report.opened)
                 }
             } }
         }
@@ -55,6 +84,16 @@ extension ToolRegistry {
     private func refuseOthersSimulator(_ device: String?, workspace: String) async throws {
         guard let device, let owner = await claims.claim(device.uppercased())?.label, owner != workspace else { return }
         throw ToolError("Simulator \(device) is reserved for \(owner). Leave device out and minirun picks one for \(workspace).")
+    }
+
+    /// Waits while `minirun ci` runs the workflow's script. Throws if the script failed.
+    private func runHook(_ stage: ControlProtocol.JobHook.Stage, _ bundle: String, on sim: XcodeParsing.SimDevice, log: URL) async throws {
+        let hook = ControlProtocol.JobHook(
+            stage: stage, udid: sim.udid, bundleID: bundle,
+            // Asked each time: installing over an app may move both.
+            app: try await Simctl.container(sim.udid, bundleID: bundle, "app"), data: try await Simctl.container(sim.udid, bundleID: bundle, "data")
+        )
+        if let failure = try await hooks.wait(log.path, for: hook) { throw ToolError("The hook failed (\(stage.rawValue)): \(failure)") }
     }
 
     /// Builds the commit the call names and installs it. With `fresh`, the app and its data go first.
@@ -140,4 +179,38 @@ private struct SimulatorLaunchDriver: LaunchDriver {
     /// A simulator's apps are ordinary processes of the Mac.
     func isRunning() async -> Bool { kill(pid, 0) == 0 }
     func readScreen() async throws -> Data { try await SimulatorDriver.shared.describeUI(udid: udid) }
+}
+
+/// Jobs that wait for `minirun ci` to run a script on its side, by their log's path: a job doesn't
+/// know its own id.
+actor JobHooks {
+    private var pending: [String: ControlProtocol.JobHook] = [:]
+    private var answers: [String: String?] = [:]
+
+    /// A script gets this long. After that `minirun ci` is probably gone, and the simulator is needed.
+    static let limit: TimeInterval = 600
+
+    func waiting(_ log: String) -> ControlProtocol.JobHook? { pending[log] }
+
+    /// Returns why the script failed, or nil.
+    func wait(_ log: String, for hook: ControlProtocol.JobHook, limit: TimeInterval = limit, poll: TimeInterval = 0.2) async throws -> String? {
+        pending[log] = hook
+        defer {
+            pending[log] = nil
+            answers[log] = nil
+        }
+        let deadline = Date(timeIntervalSinceNow: limit)
+        while answers[log] == nil {
+            guard Date() < deadline else { return "nothing came back from it in \(Int(limit / 60)) minutes." }
+            try await Task.sleep(nanoseconds: UInt64(poll * 1_000_000_000))
+        }
+        return answers[log] ?? nil
+    }
+
+    func resume(_ log: String, failure: String?) -> Bool {
+        // Not waiting any more from here, so a second look at the job doesn't run the script again.
+        guard pending.removeValue(forKey: log) != nil else { return false }
+        answers[log] = .some(failure)
+        return true
+    }
 }

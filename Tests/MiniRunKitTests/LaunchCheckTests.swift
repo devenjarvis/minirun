@@ -154,6 +154,44 @@ final class LaunchCITests: XCTestCase {
         }
     }
 
+    func testTheHookStaysOnThisSide() throws {
+        let run = try CIRun.parse(["launch", "--update-from", "1234567", "--expect", "New", "--expect-old", "Old", "--hook", "./check.sh --all"], environment: environment)
+        XCTAssertEqual(run.hook, "./check.sh --all")
+        XCTAssertEqual(run.arguments["hook"], true, "minirun serve only hears that there is one")
+        XCTAssertEqual(run.arguments["update_from"], "1234567")
+        XCTAssertEqual(run.arguments["expect_old"], ["Old"])
+        XCTAssertNil(try CIRun.parse(["launch"], environment: environment).hook)
+        XCTAssertThrowsError(try CIRun.parse(["launch", "--update-from", "main"], environment: environment))
+        XCTAssertThrowsError(try CIRun.parse(["test", "--hook", "x"], environment: environment))
+    }
+
+    private static func hook(_ stage: ControlProtocol.JobHook.Stage) -> ControlProtocol.JobHook {
+        ControlProtocol.JobHook(stage: stage, udid: "U", bundleID: "b", app: "/a", data: "/d")
+    }
+
+    func testRunsTheHookOnceAStageEvenIfTheAnswerGetsLost() throws {
+        func report(_ stage: ControlProtocol.JobHook.Stage?, _ status: String = "running") -> ControlProtocol.JobReport {
+            .init(id: "job_00000001", title: "t", status: status, text: status == "running" ? nil : "done", hook: stage.map(Self.hook))
+        }
+        var reports = [report(nil), report(.oldInstalled), report(.oldInstalled), report(nil), report(.newOpened), report(nil, "succeeded")]
+        var answers: [String] = [], ran: [String] = [], lost = true
+        let follower = CIFollower(send: { request in
+            if request.command == "continue_job" {
+                if lost { lost = false; throw ToolError("no answer") }
+                answers.append(request.failure ?? "fine")
+                return .init(ok: true)
+            }
+            return .init(ok: true, job: reports.removeFirst())
+        }, output: { _ in }, pollInterval: 0)
+        let status = follower.follow(report(nil), hook: { hook in
+            ran.append(hook.environment["MINIRUN_STAGE"]! + hook.environment["MINIRUN_DATA"]!)
+            return hook.stage == .newOpened ? "exit status 1." : nil
+        }, sleep: { _ in })
+        XCTAssertEqual(status, 0)
+        XCTAssertEqual(ran, ["old-installed/d", "new-opened/d"])
+        XCTAssertEqual(answers, ["fine", "exit status 1."])
+    }
+
     func testPicksASimulatorWithTheRuntime() {
         func device(_ udid: String, _ runtime: String, booted: Bool) -> XcodeParsing.SimDevice {
             XcodeParsing.SimDevice(udid: udid, name: "iPhone 17 Pro", state: booted ? "Booted" : "Shutdown",

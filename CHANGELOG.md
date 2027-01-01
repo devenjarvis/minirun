@@ -6,6 +6,9 @@
   an app, opens it on a simulator like a new install, and fails if what you expect doesn't come up or
   the app doesn't stay up. A failure leaves a screenshot and the crash report. `runtime` picks the
   iOS version. `build` and `test` take a `device` too.
+- **And that an update keeps its data.** With `update-from`, `launch` opens an older commit's build
+  first, then installs the new one over it. A `hook` script can put files in the app before, and check
+  them after.
 
 ## 0.15.0
 

@@ -51,6 +51,8 @@ public final class ToolRegistry: @unchecked Sendable {
     /// so the storage limit counts every upload.
     let media = MediaLedger(url: MediaLedger.defaultURL)
     let recordings = ScreenRecordings()
+    /// Launch checks waiting for the workflow's script, by their log.
+    let hooks = JobHooks()
     /// What was called, for `minirun calls`. A one-off `minirun call` writes to it too.
     public let callLog: CallLog
     private(set) var tools: [String: Tool] = [:]

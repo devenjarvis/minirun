@@ -66,7 +66,15 @@ struct ServeControl: ControlCommands {
 
     func job(id: String) async throws -> ControlProtocol.JobReport {
         guard let job = await registry.jobs.job(id) else { throw ToolError("No job with id \(id).") }
-        return ControlProtocol.JobReport(job)
+        var report = ControlProtocol.JobReport(job)
+        if let log = job.logPath { report.hook = await registry.hooks.waiting(log) }
+        return report
+    }
+
+    func continueJob(id: String, failure: String?) async throws {
+        guard let log = await registry.jobs.job(id)?.logPath, await registry.hooks.resume(log, failure: failure) else {
+            throw ToolError("Job \(id) isn't waiting for a hook.")
+        }
     }
 
     func cancelJob(id: String) async throws -> String {

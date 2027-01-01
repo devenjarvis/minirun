@@ -220,7 +220,7 @@ func runCI(_ argv: [String]) -> Int32 {
         sources.append(source)
     }
     defer { sources.forEach { $0.cancel() } }
-    return follower.follow(started, cancelled: { cancelled.isSet })
+    return follower.follow(started, hook: invocation.hook.map { command in { runHook(command, $0, cancelled: cancelled) } }, cancelled: { cancelled.isSet })
 }
 
 /// The newest of something handed over from another task.
@@ -265,6 +265,27 @@ func runTestFlight(_ argv: [String], config: MiniRunConfig) async -> Int32 {
     }
     defer { sources.forEach { $0.cancel() } }
     return await work.value
+}
+
+/// Runs the workflow's script for `minirun ci launch`, with what it prints going straight to the
+/// step's log. Returns why it failed, or nil.
+func runHook(_ command: String, _ hook: ControlProtocol.JobHook, cancelled: Flag) -> String? {
+    let process = Process()
+    process.executableURL = URL(fileURLWithPath: "/bin/sh")
+    process.arguments = ["-c", command]
+    process.environment = ProcessInfo.processInfo.environment.merging(hook.environment) { _, new in new }
+    process.standardInput = FileHandle.nullDevice
+    do { try process.run() } catch { return "it couldn't be started: \(error.localizedDescription)" }
+    // Shorter than the job waits, so it's this that says so.
+    let deadline = Date(timeIntervalSinceNow: 540)
+    while process.isRunning {
+        if cancelled.isSet || Date() > deadline {
+            process.terminate()
+            return cancelled.isSet ? "the run was cancelled." : "it took longer than 9 minutes."
+        }
+        Thread.sleep(forTimeInterval: 0.1)
+    }
+    return process.terminationStatus == 0 ? nil : "exit status \(process.terminationStatus)."
 }
 
 /// Set from a signal handler's queue, read by the follower.

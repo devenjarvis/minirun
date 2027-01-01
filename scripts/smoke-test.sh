@@ -125,6 +125,22 @@ echo "$out" | expect "hadn't shown .*\"noSuchThing\""
 echo "$out" | expect "Screenshot: /"
 fails launch '"runtime":"9"' | expect "not iOS 9"
 
+# Updating over an older build keeps the app's data: the fixture counts how often it has opened.
+UP=$(cd "$(mktemp -d)" && pwd -P)
+mkdir -p "$UP/origin/you"
+cp -R "$ROOT/Tests/Fixtures/HelloApp" "$UP/origin/you/app"
+(cd "$UP/origin/you/app" && rm -rf .minirun HelloApp.xcodeproj && git init -q -b main . && git config uploadpack.allowFilter true &&
+  git config uploadpack.allowAnySHA1InWant true && git add . && git -c user.name=t -c user.email=t@t commit -qm old &&
+  sed -i '' 's/Tap me/Press me/' HelloApp/HelloApp.swift && git -c user.name=t -c user.email=t@t commit -qam new)
+printf '{"workspaceRoot":"%s/root","gitURLTemplate":"file://%s/origin/{repo}"}' "$UP" "$UP" > "$UP/config.json"
+old=$(git -C "$UP/origin/you/app" rev-parse HEAD~1) new=$(git -C "$UP/origin/you/app" rev-parse HEAD)
+update() { MINIRUN_CONFIG="$UP/config.json" run check_launch "{\"device\":\"$UDID\",\"repo\":\"you/app\",\"ref\":\"ci/main\",\"commit\":\"$new\",\"update_from\":\"$old\",\"settle_seconds\":1,\"wait_seconds\":50,$1}"; }
+out=$(update '"expect_old":["Tap me","Opens: 1"],"expect":["Press me","Opens: 2"]')
+echo "$out" | expect "The older build (${old:0:10}): opened"
+echo "$out" | expect "The new build, installed over it: opened"
+fails update '"expect_old":["Press me"],"expect":["Press me"],"expect_timeout_seconds":3' | expect "The older build (${old:0:10}): FAILED"
+rm -rf "$UP"
+
 # A second session on the same Mac: it gets its own simulator, nothing guesses between the two,
 # and builds find the simulator reserved for their workspace.
 run boot_simulator '{"device":"minirun-smoke","label":"smoke/second"}' | tee /tmp/minirun-boot2.txt | expect "Created minirun-smoke (minirun 2) from the template"

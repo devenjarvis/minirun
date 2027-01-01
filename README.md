@@ -710,6 +710,35 @@ report if macOS wrote one. The simulator is the job's own until it ends. With `r
 that runs that version has to be free or able to boot: with every place taken by other versions the
 job waits up to 10 minutes, then fails.
 
+**Updating over an older build.** With `update-from`, the older commit's build is installed and opened
+first, then the new one is installed over it, as an update does, and has to open with the data the old
+one left. A `hook` can put files in the app before, and check them after:
+
+```yaml
+      - uses: actions/checkout@v5              # for the hook's script; minirun checks out both commits itself
+      - uses: devenjarvis/minirun/ci@main
+        with:
+          command: launch
+          configuration: Release
+          update-from: 0123456789abcdef0123456789abcdef01234567   # e.g. the last release
+          expect: tapButton
+          hook: ./ci/check-update.sh
+```
+
+```bash
+#!/bin/sh -e
+case "$MINIRUN_STAGE" in                       # the app isn't running at any of these
+  old-installed) cp sample.json "$MINIRUN_DATA/Documents/" ;;      # before the old build first opens
+  old-opened) ;;
+  new-installed) ;;                            # the update is in, and hasn't opened yet
+  new-opened) cmp sample.json "$MINIRUN_DATA/Documents/sample.json" ;;
+esac
+```
+
+`MINIRUN_APP`, `MINIRUN_UDID` and `MINIRUN_BUNDLE_ID` are there too. Without `update-from` only the two
+`new-` stages come. The script runs in the GitHub job, not in `minirun serve`, and the step fails if it
+does. It has 9 minutes each time.
+
 ### Upload to TestFlight
 
 `minirun ci testflight` archives an iOS app, signs it for the App Store and checks the result.
