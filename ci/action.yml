@@ -4,7 +4,7 @@ description: >
   shares its checkouts, build folders, simulator reservations and limits.
 inputs:
   command:
-    description: build, test, swift-test or sync
+    description: build, test, swift-test, sync or launch
     required: true
   scheme:
     description: Scheme to build or test (picked automatically if empty)
@@ -30,6 +30,24 @@ inputs:
   skip-testing:
     description: Tests to skip, one per line (for swift-test, --skip patterns)
     required: false
+  device:
+    description: A simulator's UDID or name, instead of one minirun picks
+    required: false
+  expect:
+    description: For launch, ids, labels or values of elements that have to come up, one per line
+    required: false
+  expect-timeout:
+    description: For launch, how many seconds they may take (default 30)
+    required: false
+  settle:
+    description: For launch, how many seconds the app has to stay up after that (default 5)
+    required: false
+  launch-args:
+    description: For launch, arguments for the app, one per line
+    required: false
+  runtime:
+    description: For launch, the iOS version to use, e.g. 26.0, or 26 for any 26
+    required: false
   timeout:
     description: Stop after this many seconds in all
     required: false
@@ -42,10 +60,15 @@ inputs:
   minirun:
     description: Path to the minirun command (found on PATH or in /Applications/minirun.app if empty)
     required: false
+outputs:
+  screenshot:
+    description: For launch, the path on the Mac of a picture of the screen when it failed
+    value: ${{ steps.minirun.outputs.screenshot }}
 runs:
   using: composite
   steps:
-    - shell: bash
+    - id: minirun
+      shell: bash
       env:
         MR_COMMAND: ${{ inputs.command }}
         MR_SCHEME: ${{ inputs.scheme }}
@@ -56,6 +79,12 @@ runs:
         MR_EXTRA_ARGS: ${{ inputs.extra-args }}
         MR_ONLY_TESTING: ${{ inputs.only-testing }}
         MR_SKIP_TESTING: ${{ inputs.skip-testing }}
+        MR_DEVICE: ${{ inputs.device }}
+        MR_EXPECT: ${{ inputs.expect }}
+        MR_EXPECT_TIMEOUT: ${{ inputs.expect-timeout }}
+        MR_SETTLE: ${{ inputs.settle }}
+        MR_LAUNCH_ARGS: ${{ inputs.launch-args }}
+        MR_RUNTIME: ${{ inputs.runtime }}
         MR_TIMEOUT: ${{ inputs.timeout }}
         MR_STALL: ${{ inputs.stall }}
         MR_ARGS: ${{ inputs.args }}
@@ -77,10 +106,16 @@ runs:
         add --package "$MR_PACKAGE"
         add --configuration "$MR_CONFIGURATION"
         add --platform "$MR_PLATFORM"
+        add --device "$MR_DEVICE"
+        add --expect-timeout "$MR_EXPECT_TIMEOUT"
+        add --settle "$MR_SETTLE"
+        add --runtime "$MR_RUNTIME"
         add --timeout "$MR_TIMEOUT"
         add --stall "$MR_STALL"
         add --args "$MR_ARGS"
         add_lines --extra-arg "$MR_EXTRA_ARGS"
+        add_lines --expect "$MR_EXPECT"
+        add_lines --launch-arg "$MR_LAUNCH_ARGS"
         add_lines --only-testing "$MR_ONLY_TESTING"
         add_lines --skip-testing "$MR_SKIP_TESTING"
         # exec, so GitHub's cancel signal reaches minirun, which cancels the job on the Mac.

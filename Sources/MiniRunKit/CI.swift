@@ -15,11 +15,11 @@ import Glibc
 public enum CIRun {
     /// `minirun ci <command>` → the tool it runs.
     public static let commands: [(command: String, tool: String)] = [
-        ("build", "build"), ("test", "run_tests"), ("swift-test", "swift_test"), ("sync", "sync_repo"),
+        ("build", "build"), ("test", "run_tests"), ("swift-test", "swift_test"), ("sync", "sync_repo"), ("launch", "check_launch"),
     ]
 
     public static let usage = """
-    Usage: minirun ci build|test|swift-test|sync [options]
+    Usage: minirun ci build|test|swift-test|sync|launch [options]
 
     Runs the tool in the running `minirun serve` and follows it: its log streams here, compiler
     errors and test failures become GitHub annotations, and the exit status is the job's.
@@ -37,6 +37,15 @@ public enum CIRun {
       --only-testing ID        (repeatable) for test; for swift-test, a --filter
       --skip-testing ID        (repeatable) for test; for swift-test, a --skip
       --timeout SECONDS        --stall SECONDS
+      --device UDID|NAME       (launch, test, build) a simulator to use instead of one minirun picks
+
+    launch: builds the app, installs it on a simulator without its data from before, launches it,
+    and fails if it doesn't open or doesn't stay up. A failure leaves a screenshot and the crash report.
+      --expect TEXT            (repeatable) an element's id, label or value that has to come up
+      --expect-timeout SECONDS how long it may take (default 30)
+      --settle SECONDS         how long the app has to stay up after that (default 5)
+      --launch-arg ARG         (repeatable) an argument for the app
+      --runtime VERSION        the iOS version to use, e.g. 26.0, or 26 for any 26
       --args JSON              more tool arguments, as a JSON object; the options above win
     """
 
@@ -81,6 +90,12 @@ public enum CIRun {
             case "--only-testing": lists[tests.only, default: []].append(try value(flag))
             case "--skip-testing": lists[tests.skip, default: []].append(try value(flag))
             case "--timeout": args["timeout_seconds"] = try integer(flag)
+            case "--device": args["device"] = .string(try value(flag))
+            case "--expect" where tool == "check_launch": lists["expect", default: []].append(try value(flag))
+            case "--launch-arg" where tool == "check_launch": lists["launch_arguments", default: []].append(try value(flag))
+            case "--expect-timeout" where tool == "check_launch": args["expect_timeout_seconds"] = try integer(flag)
+            case "--settle" where tool == "check_launch": args["settle_seconds"] = try integer(flag)
+            case "--runtime" where tool == "check_launch": args["runtime"] = .string(try value(flag))
             case "--stall": args["stall_seconds"] = try integer(flag)
             case "--args":
                 let text = try value(flag)
@@ -230,8 +245,11 @@ public struct CIFollower {
     let output: (String) -> Void
     let pollInterval: TimeInterval
     let stepSummary: String?
+    /// `GITHUB_OUTPUT`: where later steps read what this one found out.
+    let outputs: String?
 
-    public init(send: @escaping Send, output: @escaping (String) -> Void, pollInterval: TimeInterval = 1, stepSummary: String? = nil) {
+    public init(send: @escaping Send, output: @escaping (String) -> Void, pollInterval: TimeInterval = 1, stepSummary: String? = nil, outputs: String? = nil) {
+        self.outputs = outputs
         self.send = send
         self.output = output
         self.pollInterval = pollInterval
@@ -303,6 +321,11 @@ public struct CIFollower {
         }
         if job.status != "succeeded", !text.isEmpty {
             output("::error title=minirun \(job.status)::\(CIAnnotations.escapeData(String(text.prefix(900))))")
+        }
+        if let outputs, job.status != "succeeded", let screenshot = LaunchCheck.screenshot(inResult: text) {
+            var found = StepOutputs()
+            found.set("screenshot", screenshot)
+            found.write(to: outputs)
         }
         if let stepSummary {
             let summary = "### minirun: \(job.title) \(job.status)\n\n```\n\(text)\n```\n"

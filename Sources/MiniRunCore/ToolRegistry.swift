@@ -76,6 +76,7 @@ public final class ToolRegistry: @unchecked Sendable {
         registerCodeTools()
         registerMacTools()
         registerMediaTools()
+        registerLaunchCheck()
     }
 
     public var definitions: [ToolDefinition] { order.compactMap { tools[$0]?.definition } }
@@ -112,8 +113,14 @@ public final class ToolRegistry: @unchecked Sendable {
     }
 
     func register(_ definition: ToolDefinition, _ handler: @escaping Handler) {
-        tools[definition.name] = Tool(definition: definition, handler: handler)
+        registerUnlisted(definition, handler)
         order.append(definition.name)
+    }
+
+    /// A tool for `minirun ci` that Claude isn't told about: it has others for the same work, and
+    /// every definition costs each session some of its context.
+    func registerUnlisted(_ definition: ToolDefinition, _ handler: @escaping Handler) {
+        tools[definition.name] = Tool(definition: definition, handler: handler)
     }
 
     /// The simulator a tool call acts on: `device` if given, else the only booted one.
@@ -156,7 +163,7 @@ public final class ToolRegistry: @unchecked Sendable {
                 let choice = SimulatorPicker.target(
                     query: args.string("device"), workspace: workspace, devices: all,
                     claims: current, preferredName: config.defaultDevice, maxBooted: config.maxBootedSimulators,
-                    busy: await busySimulators()
+                    busy: await busySimulators(), runtime: args.string("runtime")
                 )
                 if case .full(let message) = choice { return .full(message) }
                 var allocated = try await realize(choice, boot: true)

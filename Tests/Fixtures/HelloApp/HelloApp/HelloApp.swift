@@ -3,6 +3,14 @@ import SwiftUI
 // A tiny app minirun's CI builds, launches and taps to prove the whole loop works.
 @main
 struct HelloApp: App {
+    // For `minirun ci launch`, which has to notice both.
+    init() {
+        if CommandLine.arguments.contains("--crash") { fatalError("crashed on purpose") }
+        if CommandLine.arguments.contains("--crash-later") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 4) { fatalError("crashed on purpose, later") }
+        }
+    }
+
     var body: some Scene {
         WindowGroup { ContentView() }
     }

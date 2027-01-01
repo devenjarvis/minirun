@@ -76,6 +76,7 @@ public enum SimulatorPicker {
     ///     may boot does it take one reserved for other work, and only one that isn't `busy` and
     ///     hasn't been used for `reclaimAfter` (`reclaimCIAfter` for CI). If none can be had, `.full`.
     ///   - busy: Simulators with a job, live view, recording or boot in progress.
+    ///   - runtime: For builds without `device`, the iOS version it has to run ("26.0", or "26" for any 26).
     public static func target(
         query: String?,
         workspace: String?,
@@ -84,6 +85,7 @@ public enum SimulatorPicker {
         preferredName: String?,
         maxBooted: Int = 4,
         busy: Set<String> = [],
+        runtime: String? = nil,
         now: Date = Date()
     ) -> Choice {
         let available = devices.filter(\.isAvailable)
@@ -108,17 +110,19 @@ public enum SimulatorPicker {
         }
 
         if let workspace {
+            let fits = { (device: Device) in runtime.map { runs($0, on: device) } ?? true }
+            if let runtime, !available.contains(where: fits) { return .failure(noRuntime(runtime, devices: available)) }
             let mine = booted
-                .filter { claims[$0.udid]?.label == workspace }
+                .filter { claims[$0.udid]?.label == workspace && fits($0) }
                 .sorted { (claims[$0.udid]?.updatedAt ?? .distantPast) > (claims[$1.udid]?.updatedAt ?? .distantPast) }
             if let device = mine.first { return .use(device) }
             // A build reserves what it takes, so any unreserved one will do: the most recently used.
             let free = booted
-                .filter { claims[$0.udid]?.label == nil && !busy.contains($0.udid) }
+                .filter { claims[$0.udid]?.label == nil && !busy.contains($0.udid) && fits($0) }
                 .sorted { (claims[$0.udid]?.updatedAt ?? .distantPast) > (claims[$1.udid]?.updatedAt ?? .distantPast) }
             if let device = free.first { return .use(device) }
             if booted.count >= maxBooted {
-                if let device = reclaimable(booted, workspace: workspace, claims: claims, busy: busy, now: now),
+                if let device = reclaimable(booted.filter(fits), workspace: workspace, claims: claims, busy: busy, now: now),
                    let claim = claims[device.udid], let owner = claim.label {
                     return .use(device, note: "Every simulator was reserved, so \(workspace) took \(device.name), reserved for \(owner) but unused since \(ago(claim.updatedAt, now: now)).")
                 }
@@ -127,7 +131,7 @@ public enum SimulatorPicker {
                     busyHint
                 )
             }
-            let choice = fresh(query: nil, label: nil, devices: devices, claims: claims, preferredName: preferredName, maxBooted: maxBooted, now: now)
+            let choice = fresh(query: nil, label: nil, devices: devices.filter(fits), claims: claims, preferredName: preferredName, maxBooted: maxBooted, now: now)
             guard !booted.isEmpty else { return choice }
             let note = "The running simulators are reserved for other work, so \(workspace) gets its own."
             switch choice {
@@ -207,6 +211,19 @@ public enum SimulatorPicker {
                 if ciA != ciB { return ciA }
                 return claims[a.udid]!.updatedAt < claims[b.udid]!.updatedAt
             }
+    }
+
+    /// Whether `device` runs the iOS version asked for: "26.0", "iOS 26.0", or "26" for any 26.
+    static func runs(_ runtime: String, on device: Device) -> Bool {
+        var wanted = runtime.trimmingCharacters(in: .whitespaces)
+        if !wanted.lowercased().hasPrefix("ios") { wanted = "iOS " + wanted }
+        let has = device.runtimeName
+        return has.caseInsensitiveCompare(wanted) == .orderedSame || has.lowercased().hasPrefix(wanted.lowercased() + ".")
+    }
+
+    static func noRuntime(_ runtime: String, devices: [Device]) -> String {
+        let installed = Set(devices.map(\.runtimeName)).sorted { $0.compare($1, options: .numeric) == .orderedAscending }
+        return "No simulator runs iOS \(runtime). This Mac has \(installed.isEmpty ? "none" : installed.joined(separator: ", "))."
     }
 
     /// What to do when every simulator is taken.

@@ -136,7 +136,7 @@ final class TestFlightRequestTests: XCTestCase {
     }
 
     func testOutputsAreOneLineEach() throws {
-        var outputs = TestFlightOutputs()
+        var outputs = StepOutputs()
         outputs.set("state", "unknown")
         outputs.set("version", "1\nstate=complete")
         outputs.set("build-id", nil)

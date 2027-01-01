@@ -671,7 +671,7 @@ jobs:
     steps:
       - uses: devenjarvis/minirun/ci@main      # or pin a release tag
         with:
-          command: test                        # build | test | swift-test | sync
+          command: test                        # build | test | swift-test | sync | launch
           scheme: App
           # project: App.xcworkspace, platform: macos, only-testing: |, extra-args: |, timeout, stall …
 ```
@@ -683,6 +683,32 @@ against `maxBootedSimulators`), stall detection and cancellation like Claude's j
 in `list_jobs` and the menu. The log streams into the step, compiler errors and test failures
 become annotations on the PR, the result goes in the job summary, and cancelling the workflow
 cancels the job on the Mac. `minirun ci --help` lists the same options for a plain `run:` step.
+
+### Check that the app opens
+
+`command: launch` builds the app, opens it on a simulator, and fails if it doesn't come up or doesn't
+stay up. Tests mostly run a Debug build, so a Release build that crashes at launch can pass them:
+
+```yaml
+      - id: opens
+        uses: devenjarvis/minirun/ci@main
+        with:
+          command: launch
+          configuration: Release
+          expect: |                            # ids, labels or values that have to be on screen
+            tapButton
+          settle: 5                            # and the app still has to run this many seconds later
+          # launch-args: |, expect-timeout: 30, runtime: 26.0, device …
+      - if: failure() && steps.opens.outputs.screenshot
+        uses: actions/upload-artifact@v4
+        with: { name: screenshot, path: "${{ steps.opens.outputs.screenshot }}" }
+```
+
+Any earlier copy of the app on that simulator is deleted first, **with its data**, so every run starts
+like a new install. A failure says what was on the screen, and after a crash gives the crash report
+with what the app said as it died. The simulator is the job's own until it ends. With `runtime`, one
+that runs that version has to be free or able to boot: with every place taken by other versions the
+job waits up to 10 minutes, then fails.
 
 ### Upload to TestFlight
 

@@ -109,6 +109,21 @@ run press_button "{\"device\":\"$UDID\",\"button\":\"home\"}" | expect "Pressed"
 run app_logs "{\"device\":\"$UDID\",\"bundle_id\":\"dev.minirun.HelloApp\",\"seconds\":120}" > /dev/null
 run terminate_app "{\"device\":\"$UDID\",\"bundle_id\":\"dev.minirun.HelloApp\"}" | expect "Terminated"
 
+# What `minirun ci launch` runs: an app that opens, one that crashes at once, one that crashes
+# after its first screen, and one that never shows what it should.
+launch() { run check_launch "{\"device\":\"$UDID\",\"path\":\"$ROOT/Tests/Fixtures/HelloApp\",\"scheme\":\"HelloApp\",\"wait_seconds\":50,$1}"; }
+fails() { local output; if output=$("$@"); then echo "FAILED: should have failed: $*" >&2; echo "$output" >&2; exit 1; fi; echo "$output"; }
+launch '"expect":["tapButton","Taps: 0"],"settle_seconds":2' | expect "Opened in .* showing \"tapButton\", \"Taps: 0\""
+out=$(fails launch '"launch_arguments":["--crash"],"expect":["tapButton"]')
+echo "$out" | expect "quit or crashed"
+echo "$out" | expect "crashed on purpose"
+out=$(fails launch '"launch_arguments":["--crash-later"],"expect":["tapButton"],"settle_seconds":10')
+echo "$out" | expect "The app opened, then quit or crashed"
+echo "$out" | expect "crashed on purpose, later"
+out=$(fails launch '"expect":["HelloApp","noSuchThing"],"expect_timeout_seconds":4')
+echo "$out" | expect "hadn't shown .*\"noSuchThing\""
+echo "$out" | expect "Screenshot: /"
+
 # A second session on the same Mac: it gets its own simulator, nothing guesses between the two,
 # and builds find the simulator reserved for their workspace.
 run boot_simulator '{"device":"minirun-smoke","label":"smoke/second"}' | tee /tmp/minirun-boot2.txt | expect "Created minirun-smoke (minirun 2) from the template"

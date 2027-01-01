@@ -10,11 +10,11 @@ public struct TestFlightRun: Sendable {
     let output: @Sendable (String) -> Void
     /// Called each time there's more to tell the workflow, so a run that fails later still says
     /// what it sent.
-    let report: @Sendable (TestFlightOutputs) -> Void
+    let report: @Sendable (StepOutputs) -> Void
 
     public init(
         request: TestFlightRequest, secrets: TestFlightSecrets, output: @escaping @Sendable (String) -> Void,
-        report: @escaping @Sendable (TestFlightOutputs) -> Void = { _ in }
+        report: @escaping @Sendable (StepOutputs) -> Void = { _ in }
     ) {
         self.report = report
         self.request = request
@@ -35,7 +35,7 @@ public struct TestFlightRun: Sendable {
 
         let commit = try await checkCommit()
         let ready: (ipa: String, app: SignedApp, earlierFailures: Set<String>)
-        var outputs = TestFlightOutputs()
+        var outputs = StepOutputs()
         let store = try request.store.map { store in (id: store.appID, key: try secrets.storeKey(store)) }
         let connect = try store.map { try AppStoreConnect.live(key: $0.key) }
         do {
@@ -95,7 +95,7 @@ public struct TestFlightRun: Sendable {
         return try await send(ready.ipa, in: folder, ready.app, with: connect, appID: store.id, key: store.key, ignoring: ready.earlierFailures, outputs: outputs) + "\n" + logs
     }
 
-    private func send(_ ipa: String, in folder: String, _ app: SignedApp, with connect: AppStoreConnect, appID: String, key: AppStoreConnectKey, ignoring: Set<String>, outputs: TestFlightOutputs) async throws -> String {
+    private func send(_ ipa: String, in folder: String, _ app: SignedApp, with connect: AppStoreConnect, appID: String, key: AppStoreConnectKey, ignoring: Set<String>, outputs: StepOutputs) async throws -> String {
         let name = "Build \(app.build) of \(app.version)"
         var outputs = outputs
         func say(_ state: String, buildID: String? = nil) {

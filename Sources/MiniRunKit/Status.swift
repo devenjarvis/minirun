@@ -298,7 +298,7 @@ public enum ControlProtocol {
     public static let startToolVersion = 7
 
     /// The tools start_tool runs: work a CI job does, which runs as a job in the daemon.
-    public static let startableTools: Set<String> = ["sync_repo", "build", "run_tests", "swift_test"]
+    public static let startableTools: Set<String> = ["sync_repo", "build", "run_tests", "swift_test", "check_launch"]
 
     /// A job, as start_tool and job report it.
     public struct JobReport: Codable, Equatable, Sendable {
