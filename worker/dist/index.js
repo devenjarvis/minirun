@@ -750,13 +750,13 @@ function resourceMatches(requested, granted) {
   return normalizeEmptyPath(foldedRequested) === normalizeEmptyPath(foldedGranted);
 }
 __name(resourceMatches, "resourceMatches");
-function foldResourceSchemeAndHost(resource) {
-  const schemeSeparator = resource.indexOf("://");
+function foldResourceSchemeAndHost(resource2) {
+  const schemeSeparator = resource2.indexOf("://");
   if (schemeSeparator <= 0) return void 0;
   const authorityStart = schemeSeparator + 3;
-  const authorityEndOffset = resource.slice(authorityStart).search(/[/?#]/);
-  const authorityEnd = authorityEndOffset === -1 ? resource.length : authorityStart + authorityEndOffset;
-  const authority = resource.slice(authorityStart, authorityEnd);
+  const authorityEndOffset = resource2.slice(authorityStart).search(/[/?#]/);
+  const authorityEnd = authorityEndOffset === -1 ? resource2.length : authorityStart + authorityEndOffset;
+  const authority = resource2.slice(authorityStart, authorityEnd);
   const hostStart = authority.lastIndexOf("@") + 1;
   let hostEnd;
   if (authority[hostStart] === "[") {
@@ -768,15 +768,15 @@ function foldResourceSchemeAndHost(resource) {
     hostEnd = portSeparator === -1 ? authority.length : portSeparator;
   }
   const asciiLower = /* @__PURE__ */ __name((value) => value.replace(/[A-Z]/g, (character) => character.toLowerCase()), "asciiLower");
-  return asciiLower(resource.slice(0, schemeSeparator)) + "://" + authority.slice(0, hostStart) + asciiLower(authority.slice(hostStart, hostEnd)) + authority.slice(hostEnd) + resource.slice(authorityEnd);
+  return asciiLower(resource2.slice(0, schemeSeparator)) + "://" + authority.slice(0, hostStart) + asciiLower(authority.slice(hostStart, hostEnd)) + authority.slice(hostEnd) + resource2.slice(authorityEnd);
 }
 __name(foldResourceSchemeAndHost, "foldResourceSchemeAndHost");
-function normalizeEmptyPath(resource) {
-  const authorityStart = resource.indexOf("://") + 3;
-  const pathOffset = resource.slice(authorityStart).search(/[/?#]/);
-  if (pathOffset === -1) return `${resource}/`;
+function normalizeEmptyPath(resource2) {
+  const authorityStart = resource2.indexOf("://") + 3;
+  const pathOffset = resource2.slice(authorityStart).search(/[/?#]/);
+  if (pathOffset === -1) return `${resource2}/`;
   const pathStart = authorityStart + pathOffset;
-  return resource[pathStart] === "/" ? resource : `${resource.slice(0, pathStart)}/${resource.slice(pathStart)}`;
+  return resource2[pathStart] === "/" ? resource2 : `${resource2.slice(0, pathStart)}/${resource2.slice(pathStart)}`;
 }
 __name(normalizeEmptyPath, "normalizeEmptyPath");
 function requestCarriesResourceQuery(requestUrl, resourceUrl) {
@@ -792,11 +792,11 @@ function findCoveringResource(requested, configured) {
     return;
   }
   if (url.search === "") return void 0;
-  const covering = configured.map((resource) => ({
-    resource,
-    url: new URL(resource)
-  })).filter((candidate) => candidate.url.origin === url.origin && (candidate.url.pathname || "/") === (url.pathname || "/") && requestCarriesResourceQuery(url, candidate.url)).map(({ resource, url: url$1 }) => ({
-    resource,
+  const covering = configured.map((resource2) => ({
+    resource: resource2,
+    url: new URL(resource2)
+  })).filter((candidate) => candidate.url.origin === url.origin && (candidate.url.pathname || "/") === (url.pathname || "/") && requestCarriesResourceQuery(url, candidate.url)).map(({ resource: resource2, url: url$1 }) => ({
+    resource: resource2,
     specificity: [...url$1.searchParams].length
   })).sort((a, b) => b.specificity - a.specificity);
   if (covering.length === 0) return void 0;
@@ -960,9 +960,9 @@ function validateRegisteredRedirectUris(redirectUris, server) {
   throw firstRefusal instanceof Error ? firstRefusal : /* @__PURE__ */ new Error("Invalid redirect URI");
 }
 __name(validateRegisteredRedirectUris, "validateRegisteredRedirectUris");
-function requireValidRedirectUris(redirectUris, validate) {
+function requireValidRedirectUris(redirectUris, validate2) {
   if (!redirectUris || redirectUris.length === 0) throw new Error("redirect_uris is required and must not be empty");
-  for (const redirectUri of redirectUris) validate(redirectUri);
+  for (const redirectUri of redirectUris) validate2(redirectUri);
   return redirectUris;
 }
 __name(requireValidRedirectUris, "requireValidRedirectUris");
@@ -1361,8 +1361,8 @@ function validateIdJagClaims(input) {
     reason: "unsupported_claim",
     claim
   });
-  const resource = rawClaims.resource === void 0 ? ok(configuredResource) : readRequiredString(rawClaims, "resource");
-  if (!resource.ok) return resource;
+  const resource2 = rawClaims.resource === void 0 ? ok(configuredResource) : readRequiredString(rawClaims, "resource");
+  if (!resource2.ok) return resource2;
   const claimClientId = readRequiredString(rawClaims, "client_id");
   if (!claimClientId.ok) return claimClientId;
   const jti = readRequiredString(rawClaims, "jti");
@@ -1381,14 +1381,14 @@ function validateIdJagClaims(input) {
     expected: clientId,
     got: claimClientId.value
   });
-  if (!validateResourceUri(resource.value)) return err({
+  if (!validateResourceUri(resource2.value)) return err({
     reason: "resource_invalid",
-    resource: resource.value
+    resource: resource2.value
   });
-  if (!resourceMatches(resource.value, configuredResource)) return err({
+  if (!resourceMatches(resource2.value, configuredResource)) return err({
     reason: "resource_mismatch",
     expected: configuredResource,
-    got: resource.value
+    got: resource2.value
   });
   if (exp.value + clockSkewSeconds <= now) return err({
     reason: "expired",
@@ -1436,14 +1436,14 @@ function validateIdJagClaims(input) {
       iss: iss.value,
       sub: sub.value,
       aud: aud.value,
-      resource: resource.value,
+      resource: resource2.value,
       client_id: claimClientId.value,
       jti: jti.value,
       exp: exp.value,
       iat: iat.value,
       scope
     },
-    resource: resource.value,
+    resource: resource2.value,
     assertionScopes
   });
 }
@@ -1623,7 +1623,7 @@ async function isConsentRemembered(cookies, request, authRequest, remember) {
   const approvals = await readApprovals(cookies, request, remember.secret);
   const key = await approvalKey(authRequest, remember.subject);
   const now = Math.floor(Date.now() / 1e3);
-  const approval = approvals.find((entry) => entry.k === key && entry.e > now);
+  const approval = approvals.find((entry2) => entry2.k === key && entry2.e > now);
   if (!approval) return false;
   const approvedScopes = new Set(approval.s);
   return authRequest.scope.every((scope) => approvedScopes.has(scope));
@@ -1716,7 +1716,7 @@ async function rememberApproval(cookies, request, approved, remember) {
   const maxAge = remember.maxAgeSeconds ?? DEFAULT_REMEMBER_SECONDS;
   const now = Math.floor(Date.now() / 1e3);
   const key = await approvalKey(approved, remember.subject);
-  const approvals = (await readApprovals(cookies, request, remember.secret)).filter((entry) => entry.e > now && entry.k !== key);
+  const approvals = (await readApprovals(cookies, request, remember.secret)).filter((entry2) => entry2.e > now && entry2.k !== key);
   approvals.push({
     k: key,
     s: approved.scope,
@@ -1727,7 +1727,7 @@ async function rememberApproval(cookies, request, approved, remember) {
     approvals.shift();
     value = await signApprovals(approvals, remember.secret);
   }
-  const cookieMaxAge = Math.max(...approvals.map((entry) => entry.e)) - now;
+  const cookieMaxAge = Math.max(...approvals.map((entry2) => entry2.e)) - now;
   return `${cookies.approvals}=${value}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=${cookieMaxAge}`;
 }
 __name(rememberApproval, "rememberApproval");
@@ -1760,8 +1760,8 @@ async function signApprovals(approvals, secret) {
 __name(signApprovals, "signApprovals");
 function isApproval(value) {
   if (!value || typeof value !== "object") return false;
-  const entry = value;
-  return typeof entry.k === "string" && typeof entry.e === "number" && Array.isArray(entry.s) && entry.s.every((scope) => typeof scope === "string");
+  const entry2 = value;
+  return typeof entry2.k === "string" && typeof entry2.e === "number" && Array.isArray(entry2.s) && entry2.s.every((scope) => typeof scope === "string");
 }
 __name(isApproval, "isApproval");
 async function approvalKey(request, subject) {
@@ -1927,9 +1927,9 @@ var OAuthProviderImpl = class {
       };
       const declared = authorizationServer$1.resources;
       if (!Array.isArray(declared) || declared.length === 0 || declared.some((value) => typeof value !== "string")) throw new TypeError("resources must list at least one canonical protected resource identifier");
-      const duplicate = declared.find((resource, index) => declared.slice(0, index).some((earlier) => isExactResource(earlier, resource)));
+      const duplicate = declared.find((resource2, index) => declared.slice(0, index).some((earlier) => isExactResource(earlier, resource2)));
       if (duplicate !== void 0) throw new TypeError(`resources must be unique; duplicate ${duplicate}`);
-      configuredResourceServers = declared.map((resource) => ({ resourceMetadata: { resource } }));
+      configuredResourceServers = declared.map((resource2) => ({ resourceMetadata: { resource: resource2 } }));
     } else {
       this.explicitIssuer = void 0;
       normalizedOptions = options;
@@ -2069,26 +2069,26 @@ var OAuthProviderImpl = class {
   * it. Anything else can never validate a token, because every token is bound to the
   * canonical resource, so it would be a permanently 401 zone.
   */
-  assertRouteCoveredByResource(route, resource) {
-    const resourceUrl = new URL(resource);
+  assertRouteCoveredByResource(route, resource2) {
+    const resourceUrl = new URL(resource2);
     let routePath;
     if (this.isPath(route)) routePath = route.split("?")[0];
     else {
       const routeUrl = new URL(route);
-      if (routeUrl.origin !== resourceUrl.origin) throw new TypeError(`API route ${route} is not covered by resourceMetadata.resource ${resource}. An absolute protected route must be on the resource's origin.`);
+      if (routeUrl.origin !== resourceUrl.origin) throw new TypeError(`API route ${route} is not covered by resourceMetadata.resource ${resource2}. An absolute protected route must be on the resource's origin.`);
       for (const [name, value] of resourceUrl.searchParams) {
         const routeValues = routeUrl.searchParams.getAll(name);
-        if (routeValues.length > 0 && !routeValues.includes(value)) throw new TypeError(`API route ${route} is not covered by resourceMetadata.resource ${resource}. An absolute protected route must carry the resource's query parameters.`);
+        if (routeValues.length > 0 && !routeValues.includes(value)) throw new TypeError(`API route ${route} is not covered by resourceMetadata.resource ${resource2}. An absolute protected route must carry the resource's query parameters.`);
       }
       routePath = routeUrl.pathname;
     }
     if (isPathDescendant(routePath, resourceUrl.pathname)) return;
-    throw new TypeError(`API route ${route} is not covered by resourceMetadata.resource ${resource}. Protected routes must be the canonical resource path or a descendant of it; use ${resourceUrl.origin} as the resource to cover every path on that origin.`);
+    throw new TypeError(`API route ${route} is not covered by resourceMetadata.resource ${resource2}. Protected routes must be the canonical resource path or a descendant of it; use ${resourceUrl.origin} as the resource to cover every path on that origin.`);
   }
   /** Resolve a configured policy value to the registry's canonical spelling. */
-  resolveConfiguredResourceDefault(resource, name) {
-    if (resource === void 0) return void 0;
-    const configured = this.findConfiguredResource(resource);
+  resolveConfiguredResourceDefault(resource2, name) {
+    if (resource2 === void 0) return void 0;
+    const configured = this.findConfiguredResource(resource2);
     if (!configured) throw new TypeError(`${name} must name one of the configured protected resources`);
     return configured;
   }
@@ -2271,8 +2271,8 @@ var OAuthProviderImpl = class {
       }
     };
   }
-  async validateAccessToken(token, resource, env) {
-    const configuredResource = this.findConfiguredResource(resource);
+  async validateAccessToken(token, resource2, env) {
+    const configuredResource = this.findConfiguredResource(resource2);
     if (!configuredResource) throw new TypeError("resource must name one registered protected resource");
     const summary = await this.unwrapToken(token, env);
     if (!summary || !isExactResource(this.resolveStoredTokenAudience(summary.audience), configuredResource)) return null;
@@ -2416,7 +2416,7 @@ var OAuthProviderImpl = class {
     for (const key of formData.keys()) {
       if (processedKeys.has(key)) continue;
       processedKeys.add(key);
-      const allValues = CLIENT_AUTHENTICATION_PARAMETERS.has(key) ? formData.getAll(key).filter((entry) => entry !== "") : formData.getAll(key);
+      const allValues = CLIENT_AUTHENTICATION_PARAMETERS.has(key) ? formData.getAll(key).filter((entry2) => entry2 !== "") : formData.getAll(key);
       if (allValues.length === 0) continue;
       if (key !== "resource" && allValues.length > 1) return this.createErrorResponse("invalid_request", {
         description: `Request parameter "${key}" must not be repeated`,
@@ -4020,8 +4020,8 @@ var OAuthProviderImpl = class {
   findStoredConfiguredResource(value) {
     if (!Array.isArray(value)) return this.findConfiguredResource(value);
     const matches = /* @__PURE__ */ new Set();
-    for (const entry of value) {
-      const configured = this.findConfiguredResource(entry);
+    for (const entry2 of value) {
+      const configured = this.findConfiguredResource(entry2);
       if (configured) matches.add(configured);
     }
     return matches.size === 1 ? [...matches][0] : void 0;
@@ -4065,9 +4065,9 @@ var OAuthProviderImpl = class {
     return configured;
   }
   /** Whether an existing grant belongs to the replacement bucket for a resource. */
-  shouldReplaceGrantForResource(grantResource, resource) {
-    if (grantResource === void 0) return this.getLegacyGrantResource() === resource;
-    return isExactResource(grantResource, resource);
+  shouldReplaceGrantForResource(grantResource, resource2) {
+    if (grantResource === void 0) return this.getLegacyGrantResource() === resource2;
+    return isExactResource(grantResource, resource2);
   }
   /** Select the audience for a new non-interactive grant such as EMA. */
   resolveNewTokenResource(requestedResource) {
@@ -4177,8 +4177,8 @@ var OAuthProviderImpl = class {
         legacy: false
       };
     }
-    const resource = this.getLegacyGrantResource();
-    if (!resource) throw new OAuthError("invalid_grant", {
+    const resource2 = this.getLegacyGrantResource();
+    if (!resource2) throw new OAuthError("invalid_grant", {
       description: "This legacy authorization grant has no resource binding and must be reauthorized",
       internal: {
         category: "resource-indicator",
@@ -4186,7 +4186,7 @@ var OAuthProviderImpl = class {
       }
     });
     return {
-      resource,
+      resource: resource2,
       legacy: true
     };
   }
@@ -4262,14 +4262,14 @@ var OAuthProviderImpl = class {
     return header;
   }
   /** Build the RFC 9728 well-known URL for the configured canonical resource. */
-  getConfiguredResourceMetadataUrl(resource) {
-    const authorityStart = resource.indexOf("://") + 3;
-    const suffixOffset = resource.slice(authorityStart).search(/[/?]/);
-    const suffixStart = suffixOffset === -1 ? resource.length : authorityStart + suffixOffset;
-    let suffix = resource.slice(suffixStart);
+  getConfiguredResourceMetadataUrl(resource2) {
+    const authorityStart = resource2.indexOf("://") + 3;
+    const suffixOffset = resource2.slice(authorityStart).search(/[/?]/);
+    const suffixStart = suffixOffset === -1 ? resource2.length : authorityStart + suffixOffset;
+    let suffix = resource2.slice(suffixStart);
     if (suffix === "/") suffix = "";
     if (suffix.startsWith("/?")) suffix = suffix.slice(1);
-    return resource.slice(0, suffixStart) + PROTECTED_RESOURCE_WELL_KNOWN_PREFIX + suffix;
+    return resource2.slice(0, suffixStart) + PROTECTED_RESOURCE_WELL_KNOWN_PREFIX + suffix;
   }
   /**
   * RFC 9728 §3.3 requires metadata fetched from a challenge to identify the
@@ -4460,8 +4460,8 @@ function parseGrantKey(name) {
 __name(parseGrantKey, "parseGrantKey");
 function isGrantKeyMetadata(value) {
   if (typeof value !== "object" || value === null) return false;
-  const { clientId, resource, redirectUri } = value;
-  return typeof clientId === "string" && (resource === void 0 || typeof resource === "string" || Array.isArray(resource)) && (redirectUri === void 0 || typeof redirectUri === "string");
+  const { clientId, resource: resource2, redirectUri } = value;
+  return typeof clientId === "string" && (resource2 === void 0 || typeof resource2 === "string" || Array.isArray(resource2)) && (redirectUri === void 0 || typeof redirectUri === "string");
 }
 __name(isGrantKeyMetadata, "isGrantKeyMetadata");
 var TOKEN_LENGTH = 32;
@@ -4469,20 +4469,20 @@ var ISSUED_GRANT_ID_PATTERN = /^[A-Za-z0-9_-]{16}$/;
 var ISSUED_TOKEN_SECRET_PATTERN = /* @__PURE__ */ new RegExp(`^[A-Za-z0-9_-]{${TOKEN_LENGTH}}$`);
 function audienceMatches(resourceServerUrl, audienceValue) {
   try {
-    const resource = new URL(resourceServerUrl);
+    const resource2 = new URL(resourceServerUrl);
     const audience = new URL(audienceValue);
-    if (resource.origin !== audience.origin) return false;
-    if (!requestCarriesResourceQuery(resource, audience)) return false;
+    if (resource2.origin !== audience.origin) return false;
+    if (!requestCarriesResourceQuery(resource2, audience)) return false;
     if (audience.pathname === "/" || audience.pathname === "") return true;
     const descendantPrefix = audience.pathname.endsWith("/") ? audience.pathname : audience.pathname + "/";
-    return resource.pathname === audience.pathname || resource.pathname.startsWith(descendantPrefix);
+    return resource2.pathname === audience.pathname || resource2.pathname.startsWith(descendantPrefix);
   } catch {
     return false;
   }
 }
 __name(audienceMatches, "audienceMatches");
 function isExactResource(value, configuredResource) {
-  if (Array.isArray(value)) return value.some((entry) => typeof entry === "string" && resourceMatches(entry, configuredResource));
+  if (Array.isArray(value)) return value.some((entry2) => typeof entry2 === "string" && resourceMatches(entry2, configuredResource));
   return typeof value === "string" && resourceMatches(value, configuredResource);
 }
 __name(isExactResource, "isExactResource");
@@ -4716,9 +4716,9 @@ var OAuthHelpersImpl = class {
     const withRedirect = /* @__PURE__ */ __name((error) => {
       throw withAuthorizationRedirect(error, redirectUri, state || void 0, issuer);
     }, "withRedirect");
-    let resource;
+    let resource2;
     try {
-      resource = this.provider.resolveAuthorizationRequestResource(resourceParam);
+      resource2 = this.provider.resolveAuthorizationRequestResource(resourceParam);
     } catch (error) {
       if (error instanceof AuthorizationError) withRedirect(error);
       throw error;
@@ -4742,7 +4742,7 @@ var OAuthHelpersImpl = class {
       state,
       codeChallenge,
       codeChallengeMethod,
-      resource,
+      resource: resource2,
       issuer
     };
   }
@@ -5374,12 +5374,12 @@ async function generateTurn(id, token, fetcher, now) {
     const body = await response.json();
     const list = Array.isArray(body.iceServers) ? body.iceServers : body.iceServers ? [body.iceServers] : [];
     const servers = [];
-    for (const entry of list) {
-      if (typeof entry?.username !== "string" || typeof entry.credential !== "string") continue;
-      const urls = (Array.isArray(entry.urls) ? entry.urls : [entry.urls]).filter(
+    for (const entry2 of list) {
+      if (typeof entry2?.username !== "string" || typeof entry2.credential !== "string") continue;
+      const urls = (Array.isArray(entry2.urls) ? entry2.urls : [entry2.urls]).filter(
         (url) => typeof url === "string" && /^turns?:/.test(url) && !/:53(\?|$)/.test(url)
       );
-      if (urls.length) servers.push({ urls, username: entry.username, credential: entry.credential });
+      if (urls.length) servers.push({ urls, username: entry2.username, credential: entry2.credential });
     }
     if (!servers.length) throw new Error("no TURN servers in the response");
     return { servers, until: now + TURN_TTL_SECONDS * 1e3 - TURN_REFRESH_MS };
@@ -5389,6 +5389,93 @@ async function generateTurn(id, token, fetcher, now) {
   }
 }
 __name(generateTurn, "generateTurn");
+
+// src/tasks.ts
+var TASKS_EXTENSION = "io.modelcontextprotocol/tasks";
+var TASK_VERSION = 7;
+var TASK_WAIT_SECONDS = 5;
+var POLL_INTERVAL_MS = 5e3;
+var TASK_TTL_MS = 24 * 60 * 60 * 1e3;
+var MAX_TASKS = 100;
+var NEVER_TASKS = /* @__PURE__ */ new Set(["get_job", "tap"]);
+function startsJob(tool) {
+  if (!tool || NEVER_TASKS.has(tool.name)) return false;
+  const properties = tool.inputSchema.properties;
+  return typeof properties === "object" && properties !== null && "wait_seconds" in properties;
+}
+__name(startsJob, "startsJob");
+function withTaskWait(args) {
+  const asked = typeof args.wait_seconds === "number" ? args.wait_seconds : TASK_WAIT_SECONDS;
+  return { ...args, wait_seconds: Math.min(TASK_WAIT_SECONDS, Math.max(0, asked)) };
+}
+__name(withTaskWait, "withTaskWait");
+function isTaskId(id) {
+  return typeof id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(id);
+}
+__name(isTaskId, "isTaskId");
+function parseJob(value) {
+  if (typeof value !== "object" || value === null) return void 0;
+  const job = value;
+  if (!isTaskId(job.id) || typeof job.startedAt !== "string") return void 0;
+  if (job.status !== "running" && job.status !== "succeeded" && job.status !== "failed" && job.status !== "cancelled") return void 0;
+  return {
+    id: job.id,
+    title: typeof job.title === "string" ? job.title : job.id,
+    status: job.status,
+    startedAt: job.startedAt,
+    ...typeof job.finishedAt === "string" ? { finishedAt: job.finishedAt } : {}
+  };
+}
+__name(parseJob, "parseJob");
+function staleTasks(records, now) {
+  const newestFirst = [...records].sort((a, b) => b.createdAt - a.createdAt);
+  return newestFirst.filter((record, index) => index >= MAX_TASKS || now - record.createdAt > 2 * TASK_TTL_MS).map((record) => record.id);
+}
+__name(staleTasks, "staleTasks");
+function createTaskResult(job, now = Date.now()) {
+  return { resultType: "task", ...workingTask(job, now) };
+}
+__name(createTaskResult, "createTaskResult");
+function taskResult(state, now = Date.now()) {
+  if (state.state === "unreachable") return unreachableTask(state.record, state.reason, now);
+  const { job, result } = state;
+  if (job.status === "running") return workingTask(job, now);
+  const statusMessage = `${oneLine(job.title)}: ${job.status} after ${elapsed(job.startedAt, Date.parse(job.finishedAt ?? "") || now)}`;
+  const lastUpdatedAt = job.finishedAt ?? job.startedAt;
+  if (job.status === "cancelled") return task(job.id, "cancelled", job.startedAt, lastUpdatedAt, statusMessage);
+  return { ...task(job.id, "completed", job.startedAt, lastUpdatedAt, statusMessage), result };
+}
+__name(taskResult, "taskResult");
+function workingTask(job, now) {
+  return task(job.id, "working", job.startedAt, job.startedAt, `${oneLine(job.title)}: running for ${elapsed(job.startedAt, now)}`);
+}
+__name(workingTask, "workingTask");
+function unreachableTask(record, reason, now) {
+  const { id, startedAt } = record;
+  const title = oneLine(record.title);
+  if (record.ended === "cancelled") return task(id, "cancelled", startedAt, startedAt, `${title}: cancelled`);
+  if (now - record.createdAt > TASK_TTL_MS) {
+    const message = `${title}: ${reason}, and the task is more than ${TASK_TTL_MS / 36e5} hours old. Once the Mac is back, get_job with job_id ${id} may still have the result.`;
+    return { ...task(id, "failed", startedAt, startedAt, message), error: { code: -32603, message } };
+  }
+  const outlook = record.ended ? "It has finished; its result comes once the Mac answers" : record.cancelRequested ? "It will be cancelled once the Mac answers" : "It's probably still running";
+  return task(id, "working", startedAt, startedAt, `${title}: ${reason}. ${outlook}.`);
+}
+__name(unreachableTask, "unreachableTask");
+function task(taskId, status, createdAt, lastUpdatedAt, statusMessage) {
+  return { taskId, status, statusMessage, createdAt, lastUpdatedAt, ttlMs: TASK_TTL_MS, pollIntervalMs: POLL_INTERVAL_MS };
+}
+__name(task, "task");
+function oneLine(title) {
+  const line = title.replace(/\s+/g, " ").trim();
+  return line.length > 100 ? `${line.slice(0, 99)}\u2026` : line;
+}
+__name(oneLine, "oneLine");
+function elapsed(startedAt, end) {
+  const seconds = Math.max(0, Math.floor((end - Date.parse(startedAt)) / 1e3)) || 0;
+  return seconds < 90 ? `${seconds}s` : `${Math.floor(seconds / 60)}m ${seconds % 60}s`;
+}
+__name(elapsed, "elapsed");
 
 // src/relay.ts
 var VIEWER_TOOLS = /* @__PURE__ */ new Set([
@@ -5412,6 +5499,8 @@ var VIDEO_WINDOW = 10;
 var KEYFRAME_INTERVAL_MS = 500;
 var CALL_TIMEOUT_MS = 11 * 60 * 1e3;
 var RECONNECT_GRACE_MS = 60 * 1e3;
+var TASK_POLL_TIMEOUT_MS = 45 * 1e3;
+var TASK_CANCEL_TIMEOUT_MS = 10 * 1e3;
 var DEFAULT_STREAM = { fps: 12, quality: 60, scale: 0.5, codec: "jpeg" };
 var decoder = new TextDecoder();
 function streamKey(value) {
@@ -5490,23 +5579,113 @@ var MacRelay = class extends DurableObject {
     return (await this.ctx.storage.get("hello"))?.tools ?? [];
   }
   async call(tool, args) {
+    return (await this.ask(tool, args, CALL_TIMEOUT_MS)).result;
+  }
+  /**
+   * `call` for a client that takes tasks. A tool that starts a job waits only a moment for it; if
+   * it's still running then, the job comes back to be handed out as a task. An older Mac can't
+   * describe its jobs, so its calls keep their normal wait and never become tasks.
+   */
+  async callForTask(tool, args) {
+    const hello = await this.ctx.storage.get("hello");
+    if ((hello?.version ?? 0) < TASK_VERSION || !startsJob(hello?.tools.find((definition) => definition.name === tool))) {
+      return { result: await this.call(tool, args) };
+    }
+    const { result, job } = await this.ask(tool, withTaskWait(args), CALL_TIMEOUT_MS);
+    if (job?.status !== "running") return { result };
+    await this.rememberTask(job);
+    return { job };
+  }
+  /** What a task is doing, from the Mac if it answers and from the relay's own notes if not. */
+  async task(id, timeout = TASK_POLL_TIMEOUT_MS) {
+    const record = await this.ctx.storage.get(taskKey(id));
+    const unreachable = /* @__PURE__ */ __name((reason) => record ? { state: "unreachable", record, reason } : { state: "unknown" }, "unreachable");
+    if (!this.agent()) return unreachable("the Mac is offline");
+    if (((await this.ctx.storage.get("hello"))?.version ?? 0) < TASK_VERSION) {
+      return unreachable("the Mac went back to an older minirun, which can't report on tasks");
+    }
+    let answer;
+    try {
+      answer = await this.ask("get_job", { job_id: id, wait_seconds: 0 }, timeout);
+    } catch {
+      return unreachable("the Mac is reconnecting");
+    }
+    const { job, result, certain } = answer;
+    if (job) {
+      if (record && !record.ended && job.status !== "running") {
+        await this.ctx.storage.put(taskKey(id), { ...record, ended: job.status === "cancelled" ? "cancelled" : "completed" });
+      }
+      if (record?.cancelRequested && job.status === "running") this.ctx.waitUntil(this.deliverCancellations());
+      return { state: "known", job, result };
+    }
+    if (!certain) return unreachable("the Mac isn't answering");
+    if (record) await this.ctx.storage.delete(taskKey(id));
+    return { state: "unknown" };
+  }
+  /**
+   * Stops a task's job, and returns false if there's no such task. A Mac that can't be reached is
+   * told when it's back, since its job would otherwise run on after the client heard it was cancelled.
+   */
+  async cancelTask(id) {
+    const current = await this.task(id, TASK_CANCEL_TIMEOUT_MS);
+    if (current.state === "unknown") return false;
+    if (current.state === "known") {
+      if (current.job.status !== "running") return true;
+      if (await this.cancelJob(id)) return true;
+    }
+    const record = await this.ctx.storage.get(taskKey(id));
+    if (record && !record.ended) await this.ctx.storage.put(taskKey(id), { ...record, cancelRequested: true });
+    if (this.agent()) this.ctx.waitUntil(this.deliverCancellations());
+    return true;
+  }
+  /** Whether the Mac got the request to cancel this job. */
+  async cancelJob(id) {
+    try {
+      return (await this.ask("cancel_job", { job_id: id }, TASK_CANCEL_TIMEOUT_MS)).certain;
+    } catch {
+      return false;
+    }
+  }
+  /** Passes on the cancellations that came in while the Mac was away. */
+  async deliverCancellations() {
+    const records = await this.ctx.storage.list({ prefix: taskKey("") });
+    for (const record of records.values()) {
+      if (!record.cancelRequested || !await this.cancelJob(record.id)) continue;
+      const latest = await this.ctx.storage.get(taskKey(record.id));
+      if (latest) await this.ctx.storage.put(taskKey(record.id), { ...latest, cancelRequested: false });
+    }
+  }
+  /** Notes a task that's about to be handed out, and forgets the ones past use. */
+  async rememberTask(job) {
+    const now = Date.now();
+    const record = { id: job.id, title: job.title, startedAt: job.startedAt, createdAt: now };
+    await this.ctx.storage.put(taskKey(job.id), record);
+    const records = await this.ctx.storage.list({ prefix: taskKey("") });
+    const stale = staleTasks([...records.values()], now);
+    if (stale.length > 0) await this.ctx.storage.delete(stale.slice(0, 128).map(taskKey));
+  }
+  /** Runs a tool on the Mac and waits for its answer. */
+  async ask(tool, args, timeout) {
     const agent = this.agent();
     if (!agent) {
       return {
-        isError: true,
-        content: [{ type: "text", text: "The Mac is offline. Check that it's awake and that `minirun serve` is running (launchctl list | grep minirun)." }]
+        certain: false,
+        result: {
+          isError: true,
+          content: [{ type: "text", text: "The Mac is offline. Check that it's awake and that `minirun serve` is running (launchctl list | grep minirun)." }]
+        }
       };
     }
     const id = crypto.randomUUID();
-    const result = new Promise((resolve) => {
+    const answer = new Promise((resolve) => {
       const timer = setTimeout(() => {
         this.pending.delete(id);
-        resolve({ isError: true, content: [{ type: "text", text: `${tool} didn't answer within ${CALL_TIMEOUT_MS / 6e4} minutes.` }] });
-      }, CALL_TIMEOUT_MS);
+        resolve({ certain: false, result: { isError: true, content: [{ type: "text", text: `${tool} didn't answer within ${timeout / 6e4} minutes.` }] } });
+      }, timeout);
       this.pending.set(id, { tool, resolve, timer });
     });
     agent.send(JSON.stringify({ type: "call", id, tool, arguments: args ?? {} }));
-    return result;
+    return answer;
   }
   // MARK: WebSockets
   acceptSocket(request, role) {
@@ -5531,7 +5710,7 @@ var MacRelay = class extends DurableObject {
     return new Response(null, { status: 101, webSocket: client });
   }
   agent() {
-    return this.ctx.getWebSockets("agent")[0] ?? null;
+    return this.ctx.getWebSockets("agent").find((ws) => ws.readyState === WebSocket.OPEN) ?? null;
   }
   viewers() {
     return this.ctx.getWebSockets("viewer");
@@ -5626,6 +5805,7 @@ var MacRelay = class extends DurableObject {
         this.broadcast(JSON.stringify({ type: "status", online: true, host: hello.host, touch: hello.version >= TOUCH_VERSION, webrtc: hello.webrtc === true }));
         this.syncStreams();
         this.recoverPending(hello.instance !== void 0 && hello.instance === previous?.instance);
+        this.ctx.waitUntil(this.deliverCancellations());
         break;
       }
       case "result": {
@@ -5634,7 +5814,7 @@ var MacRelay = class extends DurableObject {
         if (pending) {
           clearTimeout(pending.timer);
           this.pending.delete(id);
-          pending.resolve(message.result);
+          pending.resolve({ result: message.result, job: parseJob(message.job), certain: !pending.recovered });
         }
         break;
       }
@@ -5892,7 +6072,7 @@ var MacRelay = class extends DurableObject {
     } catch {
     }
     if (role === "agent") {
-      if (this.ctx.getWebSockets("agent").every((other) => other === ws)) {
+      if (this.ctx.getWebSockets("agent").every((other) => other === ws || other.readyState !== WebSocket.OPEN)) {
         if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
         this.reconnectTimer = setTimeout(() => {
           this.reconnectTimer = null;
@@ -5922,6 +6102,7 @@ var MacRelay = class extends DurableObject {
     this.reconnectTimer = null;
     if (this.pending.size === 0) return;
     if (sameInstance) {
+      for (const pending of this.pending.values()) pending.recovered = true;
       this.agent()?.send(JSON.stringify({ type: "pending", ids: [...this.pending.keys()] }));
     } else {
       this.failPending((tool) => `minirun on the Mac restarted while running ${tool}, so it may not have finished. Check (e.g. list_jobs, list_simulators) before trying again.`);
@@ -5930,11 +6111,15 @@ var MacRelay = class extends DurableObject {
   failPending(message) {
     for (const [id, pending] of this.pending) {
       clearTimeout(pending.timer);
-      pending.resolve({ isError: true, content: [{ type: "text", text: message(pending.tool) }] });
+      pending.resolve({ certain: false, result: { isError: true, content: [{ type: "text", text: message(pending.tool) }] } });
       this.pending.delete(id);
     }
   }
 };
+function taskKey(id) {
+  return `task:${id}`;
+}
+__name(taskKey, "taskKey");
 function newFlow() {
   return { sent: 0, acked: 0, needsKeyframe: true };
 }
@@ -5961,6 +6146,284 @@ function clamp(value, min, max) {
 }
 __name(clamp, "clamp");
 
+// src/skill-content.ts
+var SHOW_WORK_IN_PR = {
+  name: "show-work-in-pr",
+  description: "Show an app change in a pull request with minirun: clean status bar, screenshots, screen recordings as GIFs, before/after tables, where the files are stored, and taking back an upload. Use when a PR changes something people can see, when asked for a screenshot, recording, GIF or demo to share, or before calling screenshot with share or start_recording.",
+  body: `# Showing work in a PR
+
+## 1. Get the screen ready
+
+- Use the simulator or Mac app that \`build_and_run\` gave you for this repo + ref. Its reservation decides where the upload goes, so one that isn't reserved for an owner/name repo can only upload to the Worker.
+- Simulator: \`configure_simulator {device, status_bar: "demo"}\` shows 9:41 and a full battery. \`status_bar: "clear"\` puts it back.
+- Never share a screen with credentials or personal data. Use made-up accounts and content. Worker links open for anyone who has them, and a file on pr-media stays in the repo's history even after you delete it.
+
+## 2. Share a screenshot
+
+    screenshot {device, share: true, caption: "Settings, dark mode", folder: "TICKET-32", name: "after"}
+
+\`caption\` becomes the alt text. \`folder\` and \`name\` only matter for a repo with a pr-media branch:
+
+- \`folder\` is one folder name with no slashes. It defaults to the branch name.
+- \`name\` is lowercase letters, digits and single dashes, with no extension. It defaults to one made from the caption.
+- Sharing the same folder and name again replaces the file, but the old markdown is pinned to the old commit. Paste the new markdown.
+
+For a Mac app, pass \`window\` to pick a window. Only that window is shared; \`menus: true\` can't be combined with \`share\`.
+
+## 3. Or share a recording
+
+    start_recording {device}
+    (tap, swipe and type through the flow)
+    stop_recording {device, caption: "Onboarding", folder: "TICKET-32", name: "onboarding"}
+
+- Get to the starting screen before you start. Recordings stop by themselves after 60 seconds unless the Mac's settings say otherwise, and a short one gives a sharper GIF.
+- \`stop_recording\` uploads unless you pass \`share: false\`. It returns a few still frames either way: look at them before you use the markdown.
+- If you aren't sure the recording is safe to share, stop with \`share: false\` and check the frames. That discards the video, so record again to share it.
+- Making the GIF can take a while and may continue as a background task or a job.
+- A Mac app recording shows one window, without its menus, popovers or other windows. It ends if the window closes or the app quits; \`stop_recording\` still collects it.
+
+## 4. Before and after
+
+Name one share "before" and the other "after", in the same \`folder\`. On a pr-media branch, the second result includes a before/after table ready to paste.
+
+Take the "before" before you change the code. If it's too late for that, build the base branch: \`build_and_run {repo, ref: "main"}\`. That uses its own simulator, so pass that UDID for the "before", and pass the same \`folder\` both times because the default differs per branch.
+
+## 5. Put it in the description
+
+The result says where the file went.
+
+**pr-media branch** (a github.com link): paste the markdown into the PR description. It shows for anyone who can see the repo and doesn't expire.
+
+**The user's Worker**: don't paste it as a PR image. The GitHub tools turn it into a plain link, and it expires (after 7 days by default). It's fine in chat. For the PR, follow the repo's own instructions for media, or offer the user a pr-media branch. Create it only if they agree, in a clone of the repo:
+
+    git switch --orphan pr-media && git commit --allow-empty -m "PR media" && git push -u origin pr-media
+
+Then switch back to your branch and share again. minirun can take a minute to notice the new branch. The Mac's \`gh\` account needs push access to the repo.
+
+If the result says sharing is turned off, or \`gh\` can't push, tell the user; you can't fix either from here.
+
+## 6. Take back a mistake
+
+\`delete_media {id, device}\` with the id from the share result and the device you shared from. A Worker link stops working, though GitHub may show a cached copy for a while. A pr-media file leaves the branch, but links to the earlier commit still work, so tell the user if something private got out.
+`
+};
+var TEST_MAC_APPS = {
+  name: "test-mac-apps",
+  description: "Build, run and drive a native macOS or Mac Catalyst app with minirun: Mac app ids, windows, clicks, keyboard shortcuts, menus, menu bar icons, and fixing missing permissions or launch failures. Use when the app under test runs on the Mac instead of an iOS simulator, or when a device id starts with mac-.",
+  body: `# Testing macOS apps
+
+The app runs on the Mac itself, not in a simulator, next to other sessions' apps.
+
+## 1. Build and launch
+
+    build_and_run {repo: "you/app", ref: "my-branch", platform: "macos"}
+
+- Without \`platform\`, only a scheme that builds for macOS alone is treated as a Mac app. Pass it for a multiplatform app. Mac Catalyst is \`platform: "mac-catalyst"\`.
+- The result gives a Mac app id like mac-3f9a2c. Pass it as \`device\` on every later call.
+- Building again quits the copy launched for the same repo + ref and keeps the id. Other branches' copies keep running.
+- Copies of one app share preferences and files. Pass \`isolated_home: true\` to give a non-sandboxed app its own; a sandboxed app still shares.
+- To relaunch without building: \`launch_app {device, arguments, environment}\`. Repeat \`isolated_home\` if you used it.
+- \`configure_simulator\`, \`press_button\` and \`install_app\` don't work here. Change how the app starts with \`launch_arguments\` and \`environment\` on \`build_and_run\`.
+
+## 2. Look and click
+
+- \`describe_ui {device}\` and \`screenshot {device}\` show the main window. For another one, get its index or title from \`list_windows\` and pass it as \`window\`. Coordinates are points from that window's top left, title bar included.
+- \`tap\` by \`id\`, \`label\` or \`value\` presses the element through Accessibility. Right and double clicks need a point: \`tap {device, x, y, button: "right"}\` or \`count: 2\`.
+- \`scroll {device, direction: "down"}\` scrolls. \`swipe\` is a mouse drag here, and \`long_press\` holds the button down.
+- \`type_text\` types any characters, so you don't need the pasteboard. \`set_pasteboard\` changes the Mac's own pasteboard, which every app and session shares.
+- \`press_key {device, key: "s", modifiers: ["command"]}\` sends a shortcut.
+
+Clicks and keys go to the app without moving the cursor or bringing it to the front. If one does nothing, try it again with \`input: "hid"\`. That uses the Mac's real cursor and keyboard and brings the app forward, so don't make it your default.
+
+## 3. Menus
+
+\`describe_ui {device, include_menus: true}\` lists the menu bar, with checkmarks and shortcuts. Pick an item by its path:
+
+    press_menu_item {device, path: ["File", "New Window"]}
+
+## 4. Menu bar icons
+
+For an app that lives in the menu bar (NSStatusItem, MenuBarExtra), \`build_and_run\` is done once the icon appears, even with no window.
+
+1. \`describe_ui {device, include_status_items: true}\` lists the icons and their menus. SwiftUI names an icon after its image, not its title: "Favorite" for \`star\`.
+2. Pick an item: \`press_menu_item {device, menu_bar: "status", path: ["Hello", "Settings\u2026"]}\`, where "Hello" is the icon. If the app has one icon, any name finds it.
+3. To see the menu or popover, press only the icon with \`path: ["Hello"]\`, then \`screenshot {device, menus: true}\`. A popover also counts as a window, so \`tap\` and \`describe_ui\` work on it.
+4. Close a menu you left open: \`press_menu_item {device, close_menus: true}\`.
+
+## 5. Read what happened
+
+\`app_logs {device}\` gives stdout and stderr since launch, then unified logging. It still works after the app quits or crashes.
+
+\`run_tests {repo, ref, platform: "macos"}\` runs the scheme's tests on the Mac. Only one such run goes at a time, because UI tests take over the real mouse and keyboard, so yours may wait for another session's.
+
+## When it doesn't work
+
+- **Missing permission**: driving Mac apps needs Screen Recording and Accessibility for minirun, and only the user can grant them. Ask them to open the minirun menu bar app, choose Set Up minirun\u2026 \u2192 macOS apps \u2192 Request Access, turn both on in System Settings, then choose Restart minirun serve. If it worked before an update, they may need to remove minirun from both lists and add it again. \`host_info\` shows what's missing.
+- **No window, no active display**: the Mac needs a logged-in user and a display or an HDMI dummy plug, and has to be awake. Ask the user.
+- **The app quits at launch**: read the result and \`app_logs\`. If the build fell back to ad hoc signing, macOS kills apps whose entitlements need a provisioning profile (iCloud, push, team app groups). Leave those out of Debug builds, or ask the user to set up signing on the Mac.
+- **The app stopped while you were away**: apps nobody uses for 30 minutes (by default) are quit. Launch it again.
+
+Quit yours with \`terminate_app {device}\` when you're done. \`list_mac_apps\` shows who each app is for; leave the others alone.
+`
+};
+var RUN_TESTS = {
+  name: "run-tests",
+  description: "Run Swift package tests, iOS tests or macOS tests on the Mac with minirun: choosing swift_test or run_tests, pointing at a package or scheme, running only some tests, and reading failures and logs. Use before the first test run in a repo, and when a run hangs, stalls, times out, finds the wrong scheme or fails without a clear reason.",
+  body: `# Running tests
+
+## 1. Pick the tool
+
+- \`swift_test\` runs \`swift test\` on the Mac. Use it for a Swift package that builds for macOS: it's quicker and needs no simulator.
+- \`run_tests\` runs an Xcode scheme's unit and UI tests. Use it for app targets and for packages that need iOS. It uses the simulator reserved for your repo + ref. Pass \`platform: "macos"\` to test a Mac app.
+
+## 2. Say what to test
+
+Push first: the Mac tests what's on GitHub, and each call with \`ref\` fetches the latest push.
+
+    swift_test {repo: "you/app", ref: "my-branch", package: "Packages/Core"}
+    run_tests {repo: "you/app", ref: "my-branch", scheme: "App"}
+    run_tests {repo: "you/app", ref: "my-branch", project: "Packages/Core"}
+
+- A package in a subfolder is \`package\` for \`swift_test\` but \`project\` for \`run_tests\`. Both are relative to the checkout. \`project\` also takes an .xcworkspace or .xcodeproj.
+- Leave out \`path\` when you pass \`repo\`. It's only for a folder on the Mac that isn't a checkout.
+- \`scheme\` is picked for you. If it picks the wrong one, \`list_schemes {repo, ref}\` shows the choices once the repo is checked out (any build, test or \`sync_repo\` does that).
+
+## 3. Run only what you need
+
+    swift_test {repo, ref, filter: ["CoreTests.ParserTests"]}
+    run_tests {repo, ref, only_testing: ["AppTests/LoginTests/testValidLogin"]}
+
+The opposites are \`skip\` and \`skip_testing\`. Check the test count in the result: a filter that matches nothing can look like a pass.
+
+When you fix a bug, push the new test alone first and watch it fail, then push the fix. Run everything once before you finish.
+
+## 4. While it runs
+
+A long run may continue as a background task whose result arrives by itself. If you get a \`job_id\` instead, call \`get_job {job_id}\` until it's done.
+
+Quiet doesn't mean stuck, so don't start a second run. Runs in the same checkout wait for each other, and so do all macOS \`run_tests\` runs on the Mac. If you no longer need yours, \`cancel_job {job_id}\` stops it and frees the simulator.
+
+\`run_tests\` runs tests one at a time. Leave parallel testing off: its simulator clones are a common cause of hangs.
+
+## 5. If it hangs or won't start
+
+- **Printed nothing, treated as hung**: this happens after \`stall_seconds\` (default 300) and is usually the Mac, not your code. Run it once more. If it hangs again, call \`host_info\` and tell the user what its checks say. Raise \`stall_seconds\` only when you know the work is that quiet.
+- **Timed out**: the whole run went past \`timeout_seconds\` (default 1800 for \`run_tests\`, 1200 for \`swift_test\`). Run fewer tests, or raise it up to 7200.
+- **One test fails after about 5 minutes**: \`run_tests\` stops a single test after 300 seconds, so that test is probably waiting on something.
+- **The test daemon (testmanagerd) isn't running**: the user has to log in on the Mac's screen, or through Screen Sharing, for a minute. Retrying won't help. Builds and \`swift_test\` still work, so use those meanwhile.
+
+## 6. Read the result
+
+\`run_tests\` gives passed, failed and skipped counts, then up to 30 failures with their messages. \`swift_test\` gives totals and each failure with file:line. Compile errors come back with file:line from both.
+
+If that isn't enough, search the full log. Every result starts with its job id:
+
+    job_log {job_id, contains: "error:"}
+    job_log {job_id, lines: 500}
+
+\`lines\` counts from the end and defaults to 200.
+
+For a UI test that fails for no clear reason, look at the app: \`build_and_run\` with the same repo + ref, do the test's steps with \`tap\` and \`type_text\`, then read \`app_logs {device, bundle_id}\`.
+`
+};
+var SKILLS = [SHOW_WORK_IN_PR, TEST_MAC_APPS, RUN_TESTS];
+
+// src/skills.ts
+var SKILLS_EXTENSION = "io.modelcontextprotocol/skills";
+var SKILLS_EXTENSION_SETTINGS = {};
+var MODERN_INSTRUCTIONS = `minirun builds, runs, tests and drives iOS simulator and macOS apps on the user's Mac.
+
+The loop: push your branch to GitHub, call build_and_run {repo: "owner/app", ref: "my-branch"}, fix the errors it returns (file:line), push, repeat. Then use the app: describe_ui to find elements, tap by id or label (or x, y in points), type_text, swipe, and screenshot to look. app_logs reads its output.
+
+Long work: a long build may continue as a background task whose result arrives by itself, so don't poll it. If the call returns a job_id instead, call get_job to wait; it returns within 50 seconds, so call it again if needed. After a timeout the work keeps running, and list_jobs finds it. cancel_job stops a job of your own.
+
+Other Claude sessions may be using this Mac. To stay on your own simulator and checkout:
+- Pass the same repo + ref every time. Each pair has its own checkout, build folder and simulator.
+- build_and_run returns your simulator's UDID. Pass it as device on every later call. boot_simulator {label: "owner/app@my-branch"} gets one without building. A simulator or app nobody uses for a while (30 minutes by default) is shut down; call build_and_run again.
+- Never use, shut down or cancel what belongs to another session. list_simulators and list_mac_apps show who each one is for.
+
+The user can watch and control the app in a browser: share the live view link from build_and_run or boot_simulator, or from mac_status {device}.
+
+For text size, contrast, or light and dark mode, use configure_simulator (text_size, increase_contrast, appearance), not the Settings app.
+
+Never share a screenshot or recording that shows credentials or personal data. Shared links can be public, and files committed to a repo stay in its history.
+
+Load a skill for the details, before you start on:
+- show-work-in-pr: screenshots, recordings and before/after images for a PR. In short: screenshot {device, share: true} returns markdown. Paste it into the PR only if it's a github.com link; other links expire.
+- test-mac-apps: macOS apps. In short: build_and_run with platform: "macos", then pass the mac- id it returns as device.
+- run-tests: running tests, and runs that hang or fail. In short: swift_test for a package that builds for macOS, run_tests for the rest.
+If you can't load skills, read the same text as a resource: ${SKILLS.map((skill) => skillURI(skill.name)).join(", ")}.`;
+var INVALID_PARAMS = -32602;
+var COMPLETE = { resultType: "complete", ttlMs: 3e5, cacheScope: "public" };
+async function handleSkills(method, params = {}) {
+  switch (method) {
+    case "skills/list":
+      return listed(params, async () => ({ skills: await Promise.all(SKILLS.map(entry)) }));
+    case "resources/list":
+      return listed(params, async () => ({ resources: SKILLS.map(resource) }));
+    case "skills/get": {
+      const skill = find(params.uri);
+      return skill ? { result: { ...COMPLETE, skill: await entry(skill) } } : notFound("skill", params.uri);
+    }
+    case "resources/read": {
+      const skill = find(params.uri);
+      if (!skill) return notFound("resource", params.uri);
+      return { result: { ...COMPLETE, contents: [{ uri: skillURI(skill.name), mimeType: "text/markdown", text: skillFile(skill) }] } };
+    }
+    default:
+      return null;
+  }
+}
+__name(handleSkills, "handleSkills");
+function skillURI(name) {
+  return `skill://${name}/SKILL.md`;
+}
+__name(skillURI, "skillURI");
+function skillFile({ name, description, body }) {
+  return `---
+name: ${name}
+description: ${JSON.stringify(description)}
+---
+
+${body}`;
+}
+__name(skillFile, "skillFile");
+async function entry(skill) {
+  const uri = skillURI(skill.name);
+  const bytes = new TextEncoder().encode(skillFile(skill));
+  const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  const hex = Array.from(hash, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return {
+    uri,
+    frontmatter: { name: skill.name, description: skill.description },
+    resources: [{ uri, digest: `sha256:${hex}`, size: bytes.byteLength }]
+  };
+}
+__name(entry, "entry");
+function resource(skill) {
+  return {
+    uri: skillURI(skill.name),
+    name: skill.name,
+    description: skill.description,
+    mimeType: "text/markdown",
+    size: new TextEncoder().encode(skillFile(skill)).byteLength
+  };
+}
+__name(resource, "resource");
+async function listed(params, page2) {
+  if (params.cursor != null) return { error: { code: INVALID_PARAMS, message: "Invalid cursor" } };
+  return { result: { ...COMPLETE, ...await page2() } };
+}
+__name(listed, "listed");
+function find(uri) {
+  return SKILLS.find((skill) => skillURI(skill.name) === uri);
+}
+__name(find, "find");
+function notFound(what, uri) {
+  return { error: { code: INVALID_PARAMS, message: typeof uri === "string" ? `Unknown ${what}: ${uri}` : "Missing uri" } };
+}
+__name(notFound, "notFound");
+
 // src/version.ts
 var VERSION = "0.12.0";
 function compareVersions(a, b) {
@@ -5975,7 +6438,8 @@ function compareVersions(a, b) {
 __name(compareVersions, "compareVersions");
 
 // src/mcp.ts
-var SUPPORTED_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
+var LEGACY_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
+var MODERN_VERSIONS = ["2026-07-28"];
 var SERVER_INFO = { name: "minirun", title: "minirun \u2014 iOS simulators and Mac apps on your Mac", version: VERSION };
 var INSTRUCTIONS = `minirun drives iOS simulators, macOS apps and Xcode on the user's Mac.
 Typical loop: push your branch to GitHub, call build_and_run with repo + ref, read any errors (they come back with file:line), fix, push, repeat.
@@ -5994,7 +6458,7 @@ To show your work in a PR, put a screenshot or recording in the PR description:
 - When the repo has a pr-media branch, the file is committed there and the markdown is a github.com embed: paste it. Pass folder (e.g. a ticket id) and name (e.g. "before", "after"); sharing both a before and an after in one folder also gives a before/after table.
 - Otherwise it goes to the user's Worker. The GitHub tools turn those links into plain links and they expire, so don't paste them as PR images: follow the repo's own instructions for media, or ask the user to create a pr-media branch.
 - Never share screens showing credentials or personal data. Worker links are public to anyone who has them; files on pr-media stay in the repo's history.
-- delete_media {id} takes back a wrong upload.
+- delete_media {id, device} takes back a wrong upload.
 - For a Mac app, screenshot {device: "mac-\u2026", share: true} shares its window, and start_recording/stop_recording record one of its windows.
 
 Other Claude sessions may be using the same Mac at the same time, on other apps or other branches of yours. To stay on your own simulator and checkout:
@@ -6005,6 +6469,11 @@ Other Claude sessions may be using the same Mac at the same time, on other apps 
 
 macOS apps work the same way: pass platform: "macos" to build_and_run (or build, run_tests). The app runs on the Mac itself and the result gives a Mac app id like mac-3f9a2c; pass it as device on later calls (screenshot, describe_ui, tap, type_text, press_key with modifiers, scroll, press_menu_item, app_logs, \u2026). list_mac_apps shows the Mac apps minirun launched and who each is for; only quit your own.
 The user can watch and control your simulator or Mac app live in their browser: share the live view link from build_and_run or boot_simulator, or call mac_status with your device.`;
+var EXTENSIONS = {
+  [TASKS_EXTENSION]: {},
+  [SKILLS_EXTENSION]: SKILLS_EXTENSION_SETTINGS
+};
+var CAPABILITIES = { tools: {}, resources: {}, extensions: EXTENSIONS };
 var MAC_STATUS_TOOL = {
   name: "mac_status",
   description: "Check whether the Mac is online and which minirun version it and this relay run, and get the link where the user can watch and control a simulator or Mac app live in a browser. Pass your simulator's UDID or your Mac app id as device so the link opens on it. For Xcode, simulator and setup problems on the Mac, call host_info.",
@@ -6026,6 +6495,7 @@ async function handleMcp(request, env) {
     return json(rpcError(null, -32700, "Parse error"), 400);
   }
   const origin = new URL(request.url).origin;
+  if (isModern(request, body)) return handleModern(request, body, env, origin);
   const batch = Array.isArray(body);
   const messages = batch ? body : [body];
   const responses = [];
@@ -6049,7 +6519,7 @@ async function handleMessage(message, env, origin) {
       case "initialize": {
         const requested = String(message.params?.protocolVersion ?? "");
         return rpcResult(id, {
-          protocolVersion: SUPPORTED_VERSIONS.includes(requested) ? requested : SUPPORTED_VERSIONS[0],
+          protocolVersion: LEGACY_VERSIONS.includes(requested) ? requested : LEGACY_VERSIONS[0],
           capabilities: { tools: { listChanged: false } },
           serverInfo: SERVER_INFO,
           instructions: INSTRUCTIONS
@@ -6058,8 +6528,7 @@ async function handleMessage(message, env, origin) {
       case "ping":
         return rpcResult(id, {});
       case "tools/list": {
-        const tools = await relayStub(env).tools();
-        return rpcResult(id, { tools: [MAC_STATUS_TOOL, ...tools] });
+        return rpcResult(id, { tools: await listTools(env) });
       }
       case "tools/call": {
         const name = String(message.params?.name ?? "");
@@ -6081,6 +6550,211 @@ async function handleMessage(message, env, origin) {
   }
 }
 __name(handleMessage, "handleMessage");
+async function listTools(env) {
+  return [MAC_STATUS_TOOL, ...await relayStub(env).tools()];
+}
+__name(listTools, "listTools");
+var HEADER_MISMATCH = -32020;
+var MISSING_CLIENT_CAPABILITY = -32021;
+var UNSUPPORTED_VERSION = -32022;
+var INVALID_PARAMS2 = -32602;
+var META = {
+  version: "io.modelcontextprotocol/protocolVersion",
+  clientCapabilities: "io.modelcontextprotocol/clientCapabilities",
+  serverInfo: "io.modelcontextprotocol/serverInfo"
+};
+var RpcError = class extends Error {
+  constructor(code, message, options = {}) {
+    super(message);
+    this.code = code;
+    this.options = options;
+  }
+  code;
+  options;
+  static {
+    __name(this, "RpcError");
+  }
+};
+var METHODS = {
+  "server/discover": {
+    cache: { ttlMs: 5 * 60 * 1e3, cacheScope: "private" },
+    handle: /* @__PURE__ */ __name(async () => ({
+      supportedVersions: [...MODERN_VERSIONS, ...LEGACY_VERSIONS],
+      capabilities: CAPABILITIES,
+      instructions: MODERN_INSTRUCTIONS
+    }), "handle")
+  },
+  "tools/list": {
+    // The list is whatever the Mac said in its last hello, so it changes when minirun is updated.
+    cache: { ttlMs: 30 * 1e3, cacheScope: "private" },
+    handle: /* @__PURE__ */ __name(async ({ env }) => ({ tools: await listTools(env) }), "handle")
+  },
+  "tools/call": {
+    nameParam: "name",
+    handle: /* @__PURE__ */ __name(async ({ params, env, origin, supports }) => {
+      const name = params.name;
+      const args = params.arguments ?? {};
+      if (!isObject(args)) throw new RpcError(INVALID_PARAMS2, "arguments must be an object");
+      if (name === MAC_STATUS_TOOL.name) return { ...await macStatus(env, origin, args.device) };
+      if (!supports(TASKS_EXTENSION)) return { ...await relayStub(env).call(name, args) };
+      const outcome = await relayStub(env).callForTask(name, args);
+      return "job" in outcome ? createTaskResult(outcome.job) : { ...outcome.result };
+    }, "handle")
+  },
+  // The task methods name the Mac's tools themselves (in the relay) and pass only a job id, so
+  // they can't be used to reach any other tool.
+  "tasks/get": taskMethod(async (taskId, { env }) => {
+    const state = await relayStub(env).task(taskId);
+    if (state.state === "unknown") throw unknownTask(taskId);
+    return taskResult(state);
+  }),
+  "tasks/cancel": taskMethod(async (taskId, { env }) => {
+    if (!await relayStub(env).cancelTask(taskId)) throw unknownTask(taskId);
+    return {};
+  }),
+  "tasks/update": taskMethod(async (taskId, { params, env }) => {
+    if (!isObject(params.inputResponses)) throw new RpcError(INVALID_PARAMS2, "Missing inputResponses");
+    if ((await relayStub(env).task(taskId)).state === "unknown") throw unknownTask(taskId);
+    return {};
+  }),
+  // Answered whether or not the client declares the extension: Claude doesn't always name it.
+  "skills/list": skillsMethod("skills/list"),
+  "skills/get": skillsMethod("skills/get"),
+  "resources/list": skillsMethod("resources/list"),
+  "resources/read": skillsMethod("resources/read", "uri")
+};
+function skillsMethod(name, nameParam) {
+  return {
+    nameParam,
+    handle: /* @__PURE__ */ __name(async ({ params }) => {
+      const reply = await handleSkills(name, params);
+      if (!reply) throw new RpcError(-32601, `Method not found: ${name}`, { status: 404 });
+      if ("error" in reply) throw new RpcError(reply.error.code, reply.error.message);
+      return reply.result;
+    }, "handle")
+  };
+}
+__name(skillsMethod, "skillsMethod");
+function taskMethod(handle) {
+  return {
+    nameParam: "taskId",
+    nameHeaderOptional: true,
+    extension: TASKS_EXTENSION,
+    handle: /* @__PURE__ */ __name(async (request) => {
+      const { taskId } = request.params;
+      if (!isTaskId(taskId)) throw unknownTask(taskId);
+      return handle(taskId, request);
+    }, "handle")
+  };
+}
+__name(taskMethod, "taskMethod");
+function unknownTask(taskId) {
+  return new RpcError(INVALID_PARAMS2, `Task not found: ${String(taskId).slice(0, 100)}`);
+}
+__name(unknownTask, "unknownTask");
+function isModern(request, body) {
+  const header = request.headers.get("MCP-Protocol-Version");
+  const version2 = requestMeta(body)[META.version];
+  if (version2 === void 0 && isObject(body) && body.method === "initialize") return false;
+  return [header || void 0, version2].some((named) => named !== void 0 && !LEGACY_VERSIONS.includes(named));
+}
+__name(isModern, "isModern");
+async function handleModern(request, body, env, origin) {
+  if (!isObject(body) || body.jsonrpc !== "2.0" || typeof body.method !== "string") {
+    return modernError(void 0, new RpcError(-32600, "Invalid request: expected a single JSON-RPC request", { status: 400 }));
+  }
+  if (body.id === void 0) return new Response(null, { status: 202 });
+  const { id } = body;
+  if (typeof id !== "string" && !Number.isInteger(id)) {
+    return modernError(void 0, new RpcError(-32600, "Invalid request: id must be a string or an integer", { status: 400 }));
+  }
+  try {
+    const { method, params, capabilities } = validate(request, body.method, body.params);
+    const extensions = isObject(capabilities.extensions) ? capabilities.extensions : {};
+    const supports = /* @__PURE__ */ __name((extension) => isObject(extensions[extension]), "supports");
+    if (method.extension && !supports(method.extension)) {
+      throw new RpcError(MISSING_CLIENT_CAPABILITY, `This method needs the client to support ${method.extension}`, {
+        status: 400,
+        data: { requiredCapabilities: { extensions: { [method.extension]: {} } } }
+      });
+    }
+    const result = await method.handle({ params, env, origin, supports });
+    return json({
+      jsonrpc: "2.0",
+      id,
+      result: {
+        resultType: "complete",
+        ...result,
+        ...method.cache,
+        _meta: { ...isObject(result._meta) ? result._meta : {}, [META.serverInfo]: SERVER_INFO }
+      }
+    });
+  } catch (error) {
+    return modernError(id, error);
+  }
+}
+__name(handleModern, "handleModern");
+function validate(request, name, rawParams) {
+  const badRequest = /* @__PURE__ */ __name((code, message, data) => new RpcError(code, message, { status: 400, data }), "badRequest");
+  const params = isObject(rawParams) ? rawParams : {};
+  const meta = requestMeta({ params });
+  const version2 = meta[META.version];
+  const header = request.headers.get("MCP-Protocol-Version");
+  if (!header) throw badRequest(HEADER_MISMATCH, "Header mismatch: the MCP-Protocol-Version header is missing");
+  if (version2 !== void 0 && version2 !== header) {
+    throw badRequest(HEADER_MISMATCH, `Header mismatch: MCP-Protocol-Version is '${header}' but the body says '${String(version2)}'`);
+  }
+  if (!MODERN_VERSIONS.includes(header)) {
+    throw badRequest(UNSUPPORTED_VERSION, "Unsupported protocol version", { supported: [...MODERN_VERSIONS, ...LEGACY_VERSIONS], requested: header });
+  }
+  if (version2 === void 0) throw badRequest(INVALID_PARAMS2, `Missing _meta["${META.version}"]`);
+  const capabilities = meta[META.clientCapabilities];
+  if (!isObject(capabilities)) throw badRequest(INVALID_PARAMS2, `Missing _meta["${META.clientCapabilities}"]`);
+  const methodHeader = request.headers.get("Mcp-Method");
+  if (methodHeader !== name) {
+    throw badRequest(HEADER_MISMATCH, `Header mismatch: Mcp-Method is ${methodHeader === null ? "missing" : `'${methodHeader}'`} but the body says '${name}'`);
+  }
+  if (!Object.hasOwn(METHODS, name)) throw new RpcError(-32601, `Method not found: ${name}`, { status: 404 });
+  const method = METHODS[name];
+  if (method.nameParam) {
+    const value = params[method.nameParam];
+    if (typeof value !== "string" || !value) throw badRequest(INVALID_PARAMS2, `Missing ${method.nameParam}`);
+    const nameHeader = request.headers.get("Mcp-Name");
+    if (nameHeader === null) {
+      if (!method.nameHeaderOptional) throw badRequest(HEADER_MISMATCH, "Header mismatch: the Mcp-Name header is missing");
+    } else if (decodeHeader(nameHeader) !== value) {
+      throw badRequest(HEADER_MISMATCH, `Header mismatch: Mcp-Name header value '${nameHeader}' does not match body value '${value}'`);
+    }
+  }
+  return { method, params, capabilities };
+}
+__name(validate, "validate");
+function decodeHeader(value) {
+  const encoded = /^=\?base64\?(.*)\?=$/.exec(value)?.[1];
+  if (encoded === void 0) return /^[\t\x20-\x7e]*$/.test(value) ? value : null;
+  try {
+    const bytes = Uint8Array.from(atob(encoded), (char) => char.charCodeAt(0));
+    return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
+  } catch {
+    return null;
+  }
+}
+__name(decodeHeader, "decodeHeader");
+function modernError(id, error) {
+  const { code, options } = error instanceof RpcError ? error : { code: -32603, options: {} };
+  const message = error instanceof Error ? error.message : String(error);
+  return json({ jsonrpc: "2.0", id, error: { code, message, data: options.data } }, options.status ?? 200);
+}
+__name(modernError, "modernError");
+function requestMeta(body) {
+  const params = isObject(body) ? body.params : void 0;
+  return isObject(params) && isObject(params._meta) ? params._meta : {};
+}
+__name(requestMeta, "requestMeta");
+function isObject(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+__name(isObject, "isObject");
 async function macStatus(env, origin, device) {
   const status = await relayStub(env).status();
   const key = streamKey(device);
@@ -6222,7 +6896,7 @@ async function handleMedia(request, env) {
   if (match = path.match(PROBE)) return probe(Number(match[1]), request.method === "HEAD");
   if (match = path.match(FILE)) return serveFile(request, env, match[1], match[2]);
   if (match = path.match(PLAYER)) return player(env, match[1]);
-  return notFound();
+  return notFound2();
 }
 __name(handleMedia, "handleMedia");
 async function agentRoute(request, env, url) {
@@ -6308,16 +6982,16 @@ function publicHeaders(type, length) {
   });
 }
 __name(publicHeaders, "publicHeaders");
-function notFound() {
+function notFound2() {
   return new Response("Not found", { status: 404, headers: { "X-Robots-Tag": "noindex", "Cache-Control": "no-store" } });
 }
-__name(notFound, "notFound");
+__name(notFound2, "notFound");
 async function serveFile(request, env, id, ext) {
   const range = request.headers.get("Range");
   const head = request.method === "HEAD";
   if (range && !head) {
     const { value: value2, metadata: metadata2 } = await env.MEDIA_KV.getWithMetadata(`${id}.${ext}`, "arrayBuffer");
-    if (!value2) return notFound();
+    if (!value2) return notFound2();
     const size = value2.byteLength;
     const span = parseRange(range, size);
     const type2 = metadata2?.type ?? TYPES[ext];
@@ -6336,7 +7010,7 @@ async function serveFile(request, env, id, ext) {
     return new Response(value2, { headers: publicHeaders(type2, size) });
   }
   const { value, metadata } = await env.MEDIA_KV.getWithMetadata(`${id}.${ext}`, "stream");
-  if (!value) return notFound();
+  if (!value) return notFound2();
   const type = metadata?.type ?? TYPES[ext];
   if (!metadata?.bytes) {
     const bytes = await new Response(value).arrayBuffer();

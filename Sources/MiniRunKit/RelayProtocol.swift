@@ -11,8 +11,9 @@ import Foundation
 public enum RelayProtocol {
     /// 4 added live touches (`touch` messages). 5 added Mac app streams: picker entries and
     /// `screen` messages with `kind: "mac"`, keyed by the Mac app id. 6 added WebRTC: `rtc`
-    /// signaling messages (see RTCSignaling.swift) and `webrtc` in `hello`.
-    public static let version = 6
+    /// signaling messages (see RTCSignaling.swift) and `webrtc` in `hello`. 7 added `job` to `result`
+    /// messages, for MCP Tasks.
+    public static let version = 7
 
     public enum FrameKind: UInt8, Sendable {
         case jpeg = 1
@@ -66,8 +67,12 @@ public enum RelayProtocol {
         ]
     }
 
+    /// `job` says which job the result reports on and how it stands, for tools that run one. It's
+    /// beside the MCP result, not in it: older Workers ignore it, and clients never see it.
     public static func result(id: String, result: ToolResult) -> JSONValue {
-        ["type": "result", "id": .string(id), "result": result.json]
+        var message: [String: JSONValue] = ["type": "result", "id": .string(id), "result": result.json]
+        if let job = result.job { message["job"] = job.json }
+        return .object(message)
     }
 
     /// `kind` is "mac" for a Mac app's window, nil for a simulator.

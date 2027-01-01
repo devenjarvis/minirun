@@ -1,5 +1,35 @@
 import Foundation
 
+/// The job behind a tool result, for the relay: it follows long jobs as MCP Tasks and needs their
+/// state without reading it out of the text (see `RelayProtocol.result`).
+public struct JobInfo: Sendable, Equatable {
+    public let id: String
+    public let title: String
+    public let status: JobStore.Status
+    public let startedAt: Date
+    public let finishedAt: Date?
+
+    public init(_ job: JobStore.Job) {
+        id = job.id
+        title = job.title
+        status = job.status
+        startedAt = job.startedAt
+        finishedAt = job.finishedAt
+    }
+
+    public var json: JSONValue {
+        let formatter = ISO8601DateFormatter()
+        var object: [String: JSONValue] = [
+            "id": .string(id),
+            "title": .string(title),
+            "status": .string(status.rawValue),
+            "startedAt": .string(formatter.string(from: startedAt)),
+        ]
+        if let finishedAt { object["finishedAt"] = .string(formatter.string(from: finishedAt)) }
+        return .object(object)
+    }
+}
+
 /// Long-running work (builds, tests, commands) runs as a job so a tool call can return before
 /// Claude's request times out. The caller waits up to `wait_seconds`; if the job is still going it
 /// gets a job id back and polls with `get_job`.
@@ -205,14 +235,14 @@ public actor JobStore {
         if let result = job.result {
             var content = result.content
             content.insert(.text("[\(job.id)] \(job.title): \(job.status.rawValue) in \(Self.format(job.finishedAt!.timeIntervalSince(job.startedAt)))"), at: 0)
-            return ToolResult(content, isError: result.isError)
+            return ToolResult(content, isError: result.isError, job: JobInfo(job))
         }
         let elapsed = Date().timeIntervalSince(job.startedAt)
         var text = "[\(job.id)] \(job.title) is still running (\(Self.format(elapsed)) so far). Call get_job with job_id \"\(job.id)\" to wait for it."
         if let logPath = job.logPath, let tail = Self.logTail(logPath) {
             text += "\n\nLatest output:\n" + tail
         }
-        return .text(text)
+        return ToolResult([.text(text)], job: JobInfo(job))
     }
 
     public static func format(_ seconds: TimeInterval) -> String {

@@ -5,7 +5,7 @@ final class RTCSignalingTests: XCTestCase {
     func testHelloSaysWebRTC() {
         let hello = RelayProtocol.hello(host: [:], tools: [], instance: "i", webrtc: true)
         XCTAssertEqual(hello["webrtc"], .bool(true))
-        XCTAssertEqual(hello["version"]?.intValue, 6)
+        XCTAssertEqual(hello["version"]?.intValue, 7)
         XCTAssertEqual(RelayProtocol.hello(host: [:], tools: [], instance: "i")["webrtc"], .bool(false))
     }
 
