@@ -51,6 +51,8 @@ public final class ToolRegistry: @unchecked Sendable {
     /// so the storage limit counts every upload.
     let media = MediaLedger(url: MediaLedger.defaultURL)
     let recordings = ScreenRecordings()
+    /// What was called, for `minirun calls`. A one-off `minirun call` writes to it too.
+    public let callLog: CallLog
     private(set) var tools: [String: Tool] = [:]
     private var order: [String] = []
     let logsDirectory: URL
@@ -63,7 +65,9 @@ public final class ToolRegistry: @unchecked Sendable {
     /// one-off `minirun call` doesn't touch its records.
     public init(config: LiveConfig, jobRecords: URL? = nil) {
         liveConfig = config
-        jobs = JobStore(recordURL: jobRecords)
+        let callLog = CallLog(url: CallLog.defaultURL)
+        self.callLog = callLog
+        jobs = JobStore(recordURL: jobRecords, onEnd: { callLog.append(CallLogEntry($0)) })
         logsDirectory = URL(fileURLWithPath: MiniRunConfig.home + "/Library/Logs/minirun/jobs", isDirectory: true)
         try? FileManager.default.createDirectory(at: logsDirectory, withIntermediateDirectories: true)
         registerSimulatorTools()
@@ -75,7 +79,29 @@ public final class ToolRegistry: @unchecked Sendable {
 
     public var definitions: [ToolDefinition] { order.compactMap { tools[$0]?.definition } }
 
+    /// Runs a tool and adds it to the call log. A viewer's calls aren't logged: they're a person's
+    /// touches and typing, and there can be many a second.
     public func call(_ name: String, arguments: JSONValue) async -> ToolResult {
+        if Self.fromViewer { return await run(name, arguments: arguments) }
+        let started = Date()
+        // Before the call, which may end the reservation.
+        let reservedFor = await reservation(of: ToolArguments(arguments).string("device"))
+        let result = await run(name, arguments: arguments)
+        callLog.append(CallLogEntry(
+            tool: name, arguments: arguments, result: result, source: CallSource.current,
+            reservedFor: reservedFor, config: config, started: started
+        ))
+        return result
+    }
+
+    /// The label a simulator (by UDID) or Mac app is reserved for.
+    private func reservation(of device: String?) async -> String? {
+        guard let device else { return nil }
+        if MacAppID.isMacDevice(device) { return await macApps.session(device)?.label }
+        return await claims.claim(device.uppercased())?.label
+    }
+
+    private func run(_ name: String, arguments: JSONValue) async -> ToolResult {
         guard let tool = tools[name] else { return .error("Unknown tool \(name).") }
         do {
             return try await tool.handler(ToolArguments(arguments))

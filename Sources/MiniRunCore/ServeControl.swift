@@ -52,7 +52,9 @@ struct ServeControl: ControlCommands {
         var arguments = arguments
         // Return as soon as the job has started; `minirun ci` follows it with `job`.
         arguments["wait_seconds"] = .number(0)
-        let result = await registry.call(name, arguments: .object(arguments))
+        let result = await CallSource.$current.withValue(.ci) {
+            await registry.call(name, arguments: .object(arguments))
+        }
         guard let id = ControlProtocol.jobID(in: result), let job = await registry.jobs.job(id) else {
             // Refused before it started, e.g. a missing repo.
             throw ToolError(result.content.compactMap { if case .text(let text) = $0 { return text } else { return nil } }.joined(separator: "\n"))

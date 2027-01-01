@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **A call log.** `minirun serve` now writes a line to `~/Library/Logs/minirun/calls.jsonl` for each
+  tool call and each finished job: which tool, for which branch, how long it took and whether it
+  failed. `minirun calls` sums up the last 7 days per tool and per branch, with the commands agents
+  ran through `run_command`, so you can see what minirun is missing. Commands are logged in full;
+  typed and pasted text, labels on the screen, environment variables and URL queries never are,
+  and neither is anything done in the live view. The file stays on the Mac, readable only by you.
+
 ## 0.13.0
 
 Long builds report back by themselves in clients with MCP Tasks, and Claude reads the details of

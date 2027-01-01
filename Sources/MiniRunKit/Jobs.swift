@@ -44,6 +44,8 @@ public actor JobStore {
         public var status: Status
         public var result: ToolResult?
         public var logPath: String?
+        /// Who started it, for the call log. Not kept across restarts.
+        public var source: CallSource = .agent
     }
 
     private var jobs: [String: Job] = [:]
@@ -66,6 +68,8 @@ public actor JobStore {
 
     /// Where the jobs are written, so they outlive a restart of minirun. nil keeps them in memory only.
     private let recordURL: URL?
+    /// Called once with each job that finishes or is cancelled. It must be quick: the store waits.
+    private let onEnd: (@Sendable (Job) -> Void)?
 
     public static var defaultRecordURL: URL {
         MiniRunConfig.configURL.deletingLastPathComponent().appendingPathComponent("jobs.json")
@@ -86,8 +90,9 @@ public actor JobStore {
     /// With `recordURL`, loads the jobs a previous run left there. Any that were still running
     /// were cut off by the restart: they're marked failed, so get_job says what happened instead
     /// of "no such job".
-    public init(recordURL: URL? = nil, now: Date = Date()) {
+    public init(recordURL: URL? = nil, now: Date = Date(), onEnd: (@Sendable (Job) -> Void)? = nil) {
         self.recordURL = recordURL
+        self.onEnd = onEnd
         guard let recordURL, let data = try? Data(contentsOf: recordURL),
               let records = try? Self.decoder.decode([Record].self, from: data) else { return }
         for record in records {
@@ -150,7 +155,7 @@ public actor JobStore {
     /// Starts `work` in the background and returns the job id immediately.
     public func start(title: String, logPath: String?, _ work: @escaping @Sendable () async throws -> ToolResult) -> String {
         let id = "job_" + String(UUID().uuidString.prefix(8)).lowercased()
-        jobs[id] = Job(id: id, title: title, startedAt: Date(), status: .running, logPath: logPath)
+        jobs[id] = Job(id: id, title: title, startedAt: Date(), status: .running, logPath: logPath, source: CallSource.current)
         order.append(id)
         trim()
         save()
@@ -175,6 +180,7 @@ public actor JobStore {
         job.finishedAt = Date()
         jobs[id] = job
         save()
+        onEnd?(job)
         for waiter in waiters.removeValue(forKey: id) ?? [] { waiter.continuation.resume() }
     }
 
@@ -197,6 +203,7 @@ public actor JobStore {
         job.result = .error("Cancelled. Its commands were stopped, so the simulator (or Mac app) it used is no longer busy (it stays reserved for the same repo + ref).")
         jobs[id] = job
         save()
+        onEnd?(job)
         for waiter in waiters.removeValue(forKey: id) ?? [] { waiter.continuation.resume() }
         return job
     }

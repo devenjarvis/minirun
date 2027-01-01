@@ -409,6 +409,26 @@ JSON. It asks the daemon over a socket at `~/.config/minirun/control.sock` that 
 each problem (`--json` for scripts). Claude gets the same checks from `host_info`, along with the
 minirun version; `mac_status` says whether the Mac and the Worker run the same minirun.
 
+### The call log
+
+`minirun calls` shows how the tools have been used in the last 7 days (`--days N` for more): calls,
+failures and times per tool, how long jobs took, what `run_command` was used for, and calls per
+branch. It reads `~/Library/Logs/minirun/calls.jsonl`, where minirun adds a JSON line for each call
+from Claude, CI or `minirun call`, and one for each job that ends. `--json` prints those lines.
+
+- **Recorded:** when, the tool, who called (`agent`, `ci` or `cli`), the repo and branch, the
+  simulator or Mac app, how long it took, whether it failed and the first line of the error, the job,
+  and arguments from a fixed list, such as the scheme, the test filter and timeouts. `run_command`'s
+  `command` is recorded in full (up to 16,000 characters), including any secret written in it.
+- **Not recorded:** typed or pasted text, the labels, ids and values of what was tapped, keys,
+  coordinates, menu and window titles, environment variables, launch arguments, `extra_args`, and
+  the query or password in a URL. For these only the argument's name is kept, and they're cut out of
+  errors, as is anything an error quotes. Results and screenshots aren't recorded, nor is anything
+  done in the live view.
+
+Only your user can read the file, and minirun sends it nowhere. At 10 MB it's moved to
+`calls.1.jsonl`, replacing the previous one.
+
 ## Screenshots and recordings in PRs
 
 `screenshot {device, share: true}`, or `start_recording` → tap around → `stop_recording`, uploads
