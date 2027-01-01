@@ -6426,7 +6426,7 @@ function notFound(what, uri) {
 __name(notFound, "notFound");
 
 // src/version.ts
-var VERSION = "0.14.1";
+var VERSION = "0.15.0";
 function compareVersions(a, b) {
   const pa = a.split(".").map((n) => parseInt(n, 10) || 0);
   const pb = b.split(".").map((n) => parseInt(n, 10) || 0);
