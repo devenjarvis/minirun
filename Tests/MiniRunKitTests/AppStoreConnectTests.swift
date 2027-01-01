@@ -85,7 +85,7 @@ private func build(_ number: String, _ state: String = "VALID", release: String 
     #"{"type": "builds", "id": "b\#(number)", "attributes": {"version": "\#(number)", "processingState": "\#(state)"}, "relationships": {"preReleaseVersion": {"data": {"type": "preReleaseVersions", "id": "\#(release)"}}}}"#
 }
 
-private func release(_ version: String, id: String = "r1") -> String {
+private func releaseJSON(_ version: String, id: String = "r1") -> String {
     #"{"type": "preReleaseVersions", "id": "\#(id)", "attributes": {"version": "\#(version)", "platform": "IOS"}}"#
 }
 
@@ -154,7 +154,7 @@ final class AppStoreConnectRequestTests: XCTestCase {
         let apple = FakeApple()
         apple.on(appsPath, .json(apps((id: "1234567890", bundle: "com.example.app"))))
         apple.on(uploadsPath, .json(page(next: "https://elsewhere.example.com/v1/other?cursor=a%2Bb%3D&limit=1")), .json(empty))
-        apple.on(buildsPath, .json(page(build("1"), included: release("1.2.0"))))
+        apple.on(buildsPath, .json(page(build("1"), included: releaseJSON("1.2.0"))))
         try await apple.client.confirmApp(bundleID: "com.example.app", appID: "1234567890")
         try await apple.client.ensureBuildNumberIsFree(appID: "1234567890", version: "1.2.0", build: "2")
         _ = try await apple.client.waitForProcessing(appID: "1234567890", version: "1.2.0", build: "2", timeout: 0)
@@ -317,7 +317,7 @@ final class AppStoreConnectBuildNumberTests: XCTestCase {
     }
 
     func testNumbersCompareAsNumbers() async throws {
-        apple.on(buildsPath, .json(page(build("9"), build("1.9"), included: release("1.2.0"))))
+        apple.on(buildsPath, .json(page(build("9"), build("1.9"), included: releaseJSON("1.2.0"))))
         try await check("10")
         try await check("9.0.1")
         for number in ["9", "9.0", "9.0.0", "09", "8", "8.99.99", "1.10"] {
@@ -343,7 +343,7 @@ final class AppStoreConnectBuildNumberTests: XCTestCase {
         let failed = try await check("7")
         XCTAssertEqual(failed, ["old"])
         // Unless it made a build after all, or a later upload with the number worked.
-        apple.on(buildsPath, .json(page(build("7", "FAILED"), included: release("1.2.0"))))
+        apple.on(buildsPath, .json(page(build("7", "FAILED"), included: releaseJSON("1.2.0"))))
         _ = await message { try await check("7") }
         apple.on(buildsPath, .json(empty))
         apple.on(uploadsPath, .json(page(upload("7", "FAILED"), upload("7", "PROCESSING"))))
@@ -352,7 +352,7 @@ final class AppStoreConnectBuildNumberTests: XCTestCase {
 
     func testOtherVersionsDoNotCount() async throws {
         apple.on(uploadsPath, .json(page(upload("50", "COMPLETE", version: "1.2.1"))))
-        apple.on(buildsPath, .json(page(build("50", release: "r2"), included: release("1.2.10", id: "r2"))))
+        apple.on(buildsPath, .json(page(build("50", release: "r2"), included: releaseJSON("1.2.10", id: "r2"))))
         try await check("3")
         // 1.2 and 1.2.0 are the same version, and a build that doesn't say counts.
         apple.on(uploadsPath, .json(page(upload("50", "COMPLETE", version: "1.2"))))
@@ -363,10 +363,10 @@ final class AppStoreConnectBuildNumberTests: XCTestCase {
     }
 
     func testLaterPagesAreRead() async {
-        apple.on(buildsPath, .json(page(build("1"), included: release("1.2.0"), next: "https://x/v1/builds?cursor=B")), .json(page(build("8"), included: release("1.2.0"))))
+        apple.on(buildsPath, .json(page(build("1"), included: releaseJSON("1.2.0"), next: "https://x/v1/builds?cursor=B")), .json(page(build("8"), included: releaseJSON("1.2.0"))))
         let text = await message { try await check("5") }
         XCTAssertTrue(text.contains("already has build 8"), text)
-        apple.on(buildsPath, .json(page(meta: #", "meta": {"paging": {"limit": 200, "nextCursor": "C"}}"#)), .json(page(build("8"), included: release("1.2.0"))))
+        apple.on(buildsPath, .json(page(meta: #", "meta": {"paging": {"limit": 200, "nextCursor": "C"}}"#)), .json(page(build("8"), included: releaseJSON("1.2.0"))))
         _ = await message { try await check("5") }
         XCTAssertTrue(apple.requests.last?.url?.absoluteString.hasSuffix("cursor=C") == true)
     }
@@ -380,7 +380,7 @@ final class AppStoreConnectBuildNumberTests: XCTestCase {
     }
 
     func testNumbersThatCannotBeComparedAreARefusal() async {
-        apple.on(buildsPath, .json(page(build("2026.1.2.3"), included: release("1.2.0"))))
+        apple.on(buildsPath, .json(page(build("2026.1.2.3"), included: releaseJSON("1.2.0"))))
         _ = await message { try await check("5") }
         apple.on(buildsPath, .json(#"{"data": [{"type": "builds", "id": "b"}], "links": {}}"#))
         _ = await message { try await check("5") }
@@ -394,7 +394,7 @@ final class AppStoreConnectBuildNumberTests: XCTestCase {
         apple.on(uploadsPath, .status(403))
         try await check("3")
         XCTAssertEqual(apple.log.count, 1)
-        apple.on(buildsPath, .json(page(build("3"), included: release("1.2.0"))))
+        apple.on(buildsPath, .json(page(build("3"), included: releaseJSON("1.2.0"))))
         _ = await message { try await check("3") }
         apple.on(buildsPath, .status(403))
         let text = await message { try await check("4") }
@@ -489,12 +489,12 @@ final class AppStoreConnectWaitTests: XCTestCase {
 
     func testAKeyThatCannotReadUploadsWatchesBuilds() async throws {
         apple.on(uploadsPath, .status(403))
-        apple.on(buildsPath, .json(empty), .json(page(build("7", "PROCESSING"), included: release("1.2.0"))), .json(page(build("70"), build("7", "VALID"), included: release("1.2.0"))))
+        apple.on(buildsPath, .json(empty), .json(page(build("7", "PROCESSING"), included: releaseJSON("1.2.0"))), .json(page(build("70"), build("7", "VALID"), included: releaseJSON("1.2.0"))))
         var outcome = try await wait()
         XCTAssertEqual(outcome, .complete(warnings: []))
         XCTAssertEqual(apple.requests.filter { $0.url?.path == uploadsPath }.count, 1, "asked once")
         for state in ["FAILED", "INVALID"] {
-            apple.on(buildsPath, .json(page(build("7", state), included: release("1.2.0"))))
+            apple.on(buildsPath, .json(page(build("7", state), included: releaseJSON("1.2.0"))))
             outcome = try await wait()
             guard case .failed(let errors) = outcome else { return XCTFail("\(outcome)") }
             XCTAssertTrue(errors[0].contains(state))
