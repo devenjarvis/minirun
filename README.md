@@ -734,7 +734,7 @@ on:
   workflow_dispatch:
     inputs:
       upload: { description: Send it to TestFlight, type: boolean, default: false }
-concurrency: testflight
+concurrency: { group: testflight, cancel-in-progress: false }
 jobs:
   testflight:
     if: github.ref == 'refs/heads/main'
@@ -757,6 +757,17 @@ jobs:
           certificate-password: ${{ secrets.TESTFLIGHT_CERTIFICATE_PASSWORD }}
           profile: ${{ secrets.TESTFLIGHT_PROFILE }}
 ```
+
+Any trigger works, and each repository picks its own: by hand as here, on a tag, on a push, or after
+CI passes. Nothing asks for confirmation, so whatever starts it with `upload: true` sends a build.
+Three things to get right when it starts by itself:
+
+- `on: workflow_run` runs with `main`'s newest commit as `github.sha`, which may not be the one CI
+  tested. Check out `github.event.workflow_run.head_sha` and pass that as `commit`.
+- A run number only goes up within one workflow file. Upload from one workflow, or the numbers clash,
+  which minirun refuses before sending anything.
+- Keep the concurrency group, so a newer run doesn't stop an upload halfway. GitHub holds one waiting
+  run per group and drops the ones in between.
 
 Later steps can use its outputs: `version`, `build-number`, `commit`, `ipa-sha256`, `state` and
 `build-id`. With `keep`, the signed `.ipa` and zipped dSYMs are left in that folder, as `ipa` and
