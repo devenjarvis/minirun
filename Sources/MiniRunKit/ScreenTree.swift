@@ -120,6 +120,15 @@ public struct ScreenTree: Equatable, Sendable {
     /// The screen or window the tree is of.
     var bounds: MacRect? { elements.first?.frame.flatMap { $0.isEmpty ? nil : $0 } }
 
+    /// The title of a prompt iOS itself shows over an app, such as "Allow “Maps” to use your
+    /// location?". The home screen's process, which has no name, is the one in front then, and what
+    /// tells this from a crash back to the home screen is the prompt.
+    var systemPrompt: String? {
+        guard let app, app.name == nil else { return nil }
+        return elements.indices.first { ["Sheet", "Alert"].contains(elements[$0].type) && isVisible($0) }
+            .map { elements[$0].label ?? "untitled" }
+    }
+
     // MARK: Finding
 
     /// How well a target fits: the whole text, the whole text ignoring case, or part of it.

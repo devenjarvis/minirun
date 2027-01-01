@@ -194,7 +194,8 @@ public struct StepRunner {
                               _ action: (any StepDriver, ScreenTree) async throws -> String) async throws -> String {
         let current: ScreenTree
         if let tree { current = tree } else { current = try await read() }
-        if app == nil { app = current.app }
+        // Under a prompt from iOS there's no telling which app it is yet.
+        if app == nil, current.systemPrompt == nil { app = current.app }
         let before = since ?? current
         if changesApp { remember(app) }
         let note = try await action(driver, current)
@@ -206,7 +207,9 @@ public struct StepRunner {
         var changes = after.changes(since: before)
         lastActionChangedNothing = changes.isEmpty
         if changes.isEmpty { return "\(step.summary): \(note); nothing changed on screen" }
-        if let was = before.app, let now = after.app, !now.isSame(as: was) { changes.insert("in front now: \(now.description)", at: 0) }
+        if let was = before.app, let now = after.app, !now.isSame(as: was) {
+            changes.insert(after.systemPrompt.map { "iOS is asking: \"\(ScreenElement.short($0))\"" } ?? "in front now: \(now.description)", at: 0)
+        }
         if !isSettled { changes.append("(still changing after \(Self.seconds(Self.settleCap)))") }
         return ([("\(step.summary): \(note)")] + changes.map { "   " + hideTyped($0) }).joined(separator: "\n")
     }
@@ -380,6 +383,9 @@ public struct StepRunner {
 
     private mutating func checkApp(_ new: ScreenTree) throws {
         guard let expected = app, let front = new.app, !front.isSame(as: expected) else { return }
+        // A permission prompt is over the app, not instead of it. Steps can answer it; if none
+        // does, the next target isn't found and the prompt is in the result.
+        if new.systemPrompt != nil { return }
         if knownApps.contains(where: { $0.isSame(as: front) }) {
             remember(expected)
             app = front

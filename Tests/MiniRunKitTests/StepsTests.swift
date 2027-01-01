@@ -442,6 +442,39 @@ final class StepRunnerTests: XCTestCase {
         XCTAssertTrue(report.text.contains(#""Hello" was restarted (pid 10 is now 11), so it probably crashed."#), report.text)
     }
 
+    /// The tree of a real permission prompt: the home screen's process in front, with a sheet.
+    func testPermissionPromptsCanBeAnswered() async throws {
+        func asking() -> FakeDriver {
+            let driver = hello()
+            let hello = driver.screen
+            driver.onAction = { driver, what in
+                guard what.hasPrefix("tap") else { return }
+                if driver.app?.pid == 10, driver.log.count == 1 {
+                    driver.app = (" ", 1)
+                    driver.screen = { _ in [element("Sheet", "Allow “Hello” to use your location?", at: (40, 260, 320, 360), children: [element("Button", "Allow Once", at: (57, 458, 288, 48))])] }
+                } else { driver.app = ("Hello", 10); driver.screen = hello }
+            }
+            return driver
+        }
+        var report = try await run(asking(), [.tap(target: "tapButton"), .tap(target: "Allow Once"), .tap(target: "greeting")])
+        XCTAssertTrue(report.succeeded, report.text)
+        XCTAssertTrue(report.text.contains("iOS is asking: \"Allow “Hello” to use your location?\""), report.text)
+
+        // Nobody answers it.
+        report = try await run(asking(), [.tap(target: "tapButton"), .tap(target: "greeting")], timeout: 1)
+        XCTAssertTrue(report.text.hasPrefix("Stopped at step 2 of 2, tap \"greeting\": nothing on screen"), report.text)
+        XCTAssertTrue(report.text.contains("Button \"Allow Once\""), report.text)
+
+        // A flow can start on it, but a crash back to the home screen still stops one.
+        let driver = asking()
+        _ = try await run(driver, [.tap(target: "tapButton")])
+        report = try await run(driver, [.tap(target: "Allow Once"), .tap(target: "greeting")])
+        XCTAssertTrue(report.succeeded, report.text)
+        driver.onAction = { driver, _ in driver.app = (" ", 1); driver.screen = { _ in [element("Button", "Safari")] } }
+        report = try await run(driver, [.tap(target: "tapButton"), .tap(target: "Safari")])
+        XCTAssertTrue(report.text.hasPrefix("Stopped after step 1 of 2"), report.text)
+    }
+
     func testOpenURLMayChangeTheApp() async throws {
         let driver = hello()
         let hello = driver.screen
