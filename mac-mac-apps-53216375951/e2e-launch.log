@@ -1,0 +1,33 @@
+--- an update keeps the data
+RegisterExecutionPolicyException /tmp/mrl.VioJTO/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app (in target 'HelloApp' from project 'HelloApp')
+
+Validate /tmp/mrl.VioJTO/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app (in target 'HelloApp' from project 'HelloApp')
+
+Touch /tmp/mrl.VioJTO/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app (in target 'HelloApp' from project 'HelloApp')
+
+** BUILD SUCCEEDED **
+
+minirun: running the hook (old-installed)
+minirun: running the hook (old-opened)
+the note is there
+minirun: running the hook (new-installed)
+the note is there
+minirun: running the hook (new-opened)
+the note is there
+minirun: launch check you/app@ci/main succeeded
+dev.minirun.HelloApp on minirun-smoke (iOS 26.5, 9D071285-88CD-4696-BB9D-9DC38EA5895A)
+The older build (31b7fe970f): opened
+Opened in 1.5s showing "Tap me", "Opens: 1", and still running 1.0s later.
+The new build, installed over it: opened
+Opened in 1.8s showing "Press me", "Opens: 2", and still running 1.0s later.
+Built HelloApp in 8s.
+App: /tmp/mrl.VioJTO/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app
+Bundle id: dev.minirun.HelloApp
+Log: /Users/runner/Library/Logs/minirun/jobs/2027-01-01T23-37-29Z-launch-6770205c.log
+--- a hook that fails
+minirun: launch check you/app@ci/main failed
+The hook failed (new-installed): exit status 1.
+::error title=minirun failed::The hook failed (new-installed): exit status 1.
+--- not an update
+--- cancelled during a hook
+OK
