@@ -1,0 +1,2 @@
+[image saved to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/minirun-3CCC5780.jpg]
+135x109 image of HelloMacApp's open menus and popovers, 135x109 points at (766, 23) on the screen. Only the app's own windows are drawn. Pick menu items with press_menu_item, not by coordinates.

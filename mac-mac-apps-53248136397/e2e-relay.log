@@ -1,0 +1,44 @@
+Saved /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.AQDRE7kEgG/config.json
+• register client + authorize with password
+• MCP initialize + tools/list
+  41 tools: mac_status, list_simulators, boot_simulator, shutdown_simulator, screenshot, describe_ui, tap, swipe, long_press, type_text, press_key, press_button, open_url, set_pasteboard, configure_simulator, run_steps, install_app, launch_app, terminate_app, uninstall_app, app_logs, add_media, host_info, sync_repo, list_schemes, build, build_and_run, run_tests, swift_test, cancel_job, run_command, get_job, job_log, list_jobs, list_mac_apps, list_windows, scroll, press_menu_item, start_recording, stop_recording, delete_media
+• mac_status
+  The Mac is online (iad20-fj917-b6902bf7-1730-403e-a2da-9335d81fb972-66A9554AFB78).
+• screenshot through the relay
+FAILED: [{"text":"2 simulators are booted, so this call needs `device`. Pass the UDID of the one you're working on:\n- 51B1AC14-3EA8-4401-90C0-F1CC77901BE2  minirun-smoke (iOS 26.5) — not reserved\n- 6F4245E1-CDDA-40A5-A956-D08313E2BB52  minirun-smoke (minirun 2) (iOS 26.5) — not reserved\nIf none of them is yours, call boot_simulator with label set to your repo and branch (e.g. \"owner/app@my-branch\") to get your own.","type":"text"}]
+--- minirun serve log
+2027-01-02T04:47:08Z minirun 0.17.0 starting
+2027-01-02T04:47:09Z Simulator support loaded
+2027-01-02T04:47:09Z Preventing idle sleep while running
+2027-01-02T04:47:09Z 40 tools ready; workspaces at /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.AQDRE7kEgG/workspaces
+2027-01-02T04:47:09Z Shutting down simulators and quitting Mac apps after 30 idle minutes
+2027-01-02T04:47:09Z Answering control requests on /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.AQDRE7kEgG/control.sock
+2027-01-02T04:47:09Z Connected to relay 127.0.0.1
+2027-01-02T04:47:10Z Relay round trip: 8ms
+--- wrangler log
+
+ ⛅️ wrangler 4.155.0
+────────────────────
+Using secrets defined in .dev.vars
+Your Worker has access to the following bindings:
+Binding                                            Resource                  Mode
+env.MAC_RELAY (MacRelay)                           Durable Object            local
+env.OAUTH_KV (REPLACE_WITH_KV_ID)                  KV Namespace              local
+env.MEDIA_KV (REPLACE_WITH_MEDIA_KV_ID)            KV Namespace              local
+env.OWNER_PASSWORD ("(hidden)")                    Environment Variable      local
+env.AGENT_TOKEN ("(hidden)")                       Environment Variable      local
+
+⎔ Starting local server...
+[wrangler:info] Ready on http://127.0.0.1:8787
+[wrangler:info] GET /login 200 OK (38ms)
+[wrangler:info] GET /login 200 OK (5ms)
+[wrangler:info] POST /register 201 Created (50ms)
+[wrangler:info] GET /authorize 200 OK (29ms)
+[wrangler:info] POST /authorize 302 Found (28ms)
+[wrangler:info] POST /token 200 OK (53ms)
+[wrangler:info] POST /mcp 200 OK (36ms)
+[wrangler:info] POST /mcp 200 OK (15ms)
+[wrangler:info] GET /agent 101 Switching Protocols (5ms)
+[wrangler:info] POST /mcp 200 OK (12ms)
+[wrangler:info] POST /mcp 200 OK (101ms)
+[wrangler:info] POST /mcp 200 OK (1720ms)

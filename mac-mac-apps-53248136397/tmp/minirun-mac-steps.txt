@@ -1,0 +1,12 @@
+[job_af97c259] run 6 steps on HelloMacApp: succeeded in 1s
+All 6 steps are done on HelloMacApp.
+1. expect "countLabel" showing "Count: 0": found StaticText "Count: 0" id=countLabel
+2. tap "incrementButton": tapped Button "Increment" id=incrementButton at (450, 226)
+   changed: StaticText id=countLabel "Count: 0" → "Count: 1"
+3. expect "Count: 1": found StaticText "Count: 1" id=countLabel
+4. tap "Increment": tapped Button "Increment" id=incrementButton at (450, 226)
+   changed: StaticText id=countLabel "Count: 1" → "Count: 2"
+5. expect "countLabel" showing "Count: 2": found StaticText "Count: 2" id=countLabel
+6. expect_gone "Count: 0": not on screen
+[image saved to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/minirun-63779E12.jpg]
+Screenshot of window 0 ("HelloMacApp"), 900x450px. The window is 900x450 points; image pixels equal window points from the window's top-left, title bar included, so use them directly for tap, swipe and scroll.

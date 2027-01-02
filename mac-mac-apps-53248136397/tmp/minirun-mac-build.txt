@@ -1,0 +1,9 @@
+[job_b9bba4f0] build and run /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloMacApp: succeeded in 16s
+Built HelloMacApp in 13s.
+App (macos): /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloMacApp/.minirun/DerivedData/Build/Products/Debug/HelloMacApp.app
+Bundle id: dev.minirun.HelloMacApp
+Log: /Users/runner/Library/Logs/minirun/jobs/2027-01-02T04-34-14Z-build-and-run-ee65e91c.log
+Launched HelloMacApp (pid 2843) with its home folder at /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloMacApp/.minirun/home.
+Mac app: HelloMacApp, id mac-ee5639. Pass device: "mac-ee5639" on later calls (screenshot, describe_ui, tap, type_text, press_key, app_logs, terminate_app…) so they reach this app.
+[image saved to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/minirun-FFF9BCC9.jpg]
+Screenshot of window 0 ("HelloMacApp"), 900x450px. The window is 900x450 points; image pixels equal window points from the window's top-left, title bar included, so use them directly for tap, swipe and scroll.

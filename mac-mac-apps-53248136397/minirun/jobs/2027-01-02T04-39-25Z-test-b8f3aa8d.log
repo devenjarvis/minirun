@@ -1,0 +1,449 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild -project "/private/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/HelloApp.xcodeproj" -scheme HelloApp -configuration Debug -derivedDataPath "/private/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData" -skipPackagePluginValidation -skipMacroValidation -destination "platform=iOS Simulator,id=51B1AC14-3EA8-4401-90C0-F1CC77901BE2" build-for-testing
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:51B1AC14-3EA8-4401-90C0-F1CC77901BE2, OS:26.5, name:minirun-smoke }
+{ platform:iOS Simulator, arch:x86_64, id:51B1AC14-3EA8-4401-90C0-F1CC77901BE2, OS:26.5, name:minirun-smoke }
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (2 targets)
+    Target 'HelloAppUITests' in project 'HelloApp'
+        ➜ Explicit dependency on target 'HelloApp' in project 'HelloApp'
+    Target 'HelloApp' in project 'HelloApp' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 88723db8568cb0c339fa38f107b0d6b9
+Build description path: /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/XCBuildData/88723db8568cb0c339fa38f107b0d6b9.xcbuilddata
+ClangStatCache /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/HelloApp.xcodeproj
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -o /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache
+
+WriteAuxiliaryFile /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/empty-HelloAppUITests.plist (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    write-file /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/empty-HelloAppUITests.plist
+
+WriteAuxiliaryFile /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/ProductTypeInfoPlistAdditions.plist (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    write-file /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/ProductTypeInfoPlistAdditions.plist
+
+WriteAuxiliaryFile /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests_const_extract_protocols.json (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    write-file /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests_const_extract_protocols.json
+
+WriteAuxiliaryFile /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests.SwiftFileList (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    write-file /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests.SwiftFileList
+
+WriteAuxiliaryFile /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests.SwiftConstValuesFileList (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    write-file /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests.LinkFileList (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    write-file /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests.LinkFileList
+
+WriteAuxiliaryFile /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests-OutputFileMap.json (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    write-file /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests-OutputFileMap.json
+
+WriteAuxiliaryFile /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/HelloAppUITests.hmap (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    write-file /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/HelloAppUITests.hmap
+
+WriteAuxiliaryFile /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/HelloAppUITests.DependencyStaticMetadataFileList (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    write-file /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/HelloAppUITests.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/HelloAppUITests.DependencyMetadataFileList (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    write-file /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/HelloAppUITests.DependencyMetadataFileList
+
+WriteAuxiliaryFile /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/HelloAppUITests-project-headers.hmap (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    write-file /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/HelloAppUITests-project-headers.hmap
+
+WriteAuxiliaryFile /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/HelloAppUITests-own-target-headers.hmap (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    write-file /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/HelloAppUITests-own-target-headers.hmap
+
+WriteAuxiliaryFile /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/HelloAppUITests-generated-files.hmap (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    write-file /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/HelloAppUITests-generated-files.hmap
+
+WriteAuxiliaryFile /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/HelloAppUITests-all-target-headers.hmap (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    write-file /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/HelloAppUITests-all-target-headers.hmap
+
+WriteAuxiliaryFile /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/HelloAppUITests-all-non-framework-target-headers.hmap (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    write-file /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/HelloAppUITests-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/DerivedSources/Entitlements-Simulated.plist (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    write-file /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/DerivedSources/Entitlements-Simulated.plist
+
+MkDir /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/PlugIns/HelloAppUITests.xctest (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    /bin/mkdir -p /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/PlugIns/HelloAppUITests.xctest
+
+ProcessInfoPlistFile /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/Info.plist /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloApp.build/empty-HelloApp.plist (in target 'HelloApp' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    builtin-infoPlistUtility /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloApp.build/empty-HelloApp.plist -producttype com.apple.product-type.application -genpkginfo /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -o /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/Info.plist
+
+CopySwiftLibs /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app (in target 'HelloApp' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/HelloApp.debug.dylib --scan-folder /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/Frameworks --scan-folder /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/PlugIns --scan-folder /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/SystemExtensions --scan-folder /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/Extensions --platform iphonesimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.XerUWc/Metal.xctoolchain --toolchain /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloApp.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+ProcessProductPackaging "" /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/HelloAppUITests.xctest-Simulated.xcent (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    
+    Entitlements:
+    
+    {
+    "application-identifier" = "FAKETEAMID.dev.minirun.HelloAppUITests.xctrunner";
+    "keychain-access-groups" =     (
+        "FAKETEAMID.dev.minirun.HelloAppUITests.xctrunner"
+    );
+}
+    
+    builtin-productPackagingUtility -entitlements -format xml -o /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/HelloAppUITests.xctest-Simulated.xcent
+
+ProcessProductPackagingDER /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/HelloAppUITests.xctest-Simulated.xcent /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/HelloAppUITests.xctest-Simulated.xcent.der (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    /usr/bin/derq query -f xml -i /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/HelloAppUITests.xctest-Simulated.xcent -o /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/HelloAppUITests.xctest-Simulated.xcent.der --raw
+
+SwiftDriver HelloAppUITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    builtin-SwiftDriver -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name HelloAppUITests -Onone @/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -parse-as-library -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/ModuleCache.noindex -sdk-module-cache-path /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/HelloAppUITests-generated-files.hmap -Xcc -I/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/HelloAppUITests-own-target-headers.hmap -Xcc -I/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/HelloAppUITests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/HelloAppUITests-project-headers.hmap -Xcc -I/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/DerivedSources-normal/arm64 -Xcc -I/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/DerivedSources/arm64 -Xcc -I/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests-Swift.h -working-directory /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683 -experimental-emit-module-separately -disable-cmo
+
+Validate /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app (in target 'HelloApp' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    builtin-validationUtility /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app -shallow-bundle -infoplist-subpath Info.plist
+
+ProcessInfoPlistFile /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/PlugIns/HelloAppUITests.xctest/Info.plist /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/empty-HelloAppUITests.plist (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    builtin-infoPlistUtility /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/empty-HelloAppUITests.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/ProductTypeInfoPlistAdditions.plist -o /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/PlugIns/HelloAppUITests.xctest/Info.plist
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ HelloAppUITests (in target 'HelloAppUITests' from project 'HelloApp')
+
+SwiftCompile normal arm64 /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/HelloAppUITests/HelloAppUITests.swift (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    
+
+SwiftCompile normal arm64 Compiling\ HelloAppUITests.swift /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/HelloAppUITests/HelloAppUITests.swift (in target 'HelloAppUITests' from project 'HelloApp')
+SwiftCompile normal arm64 /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/HelloAppUITests/HelloAppUITests.swift (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for HelloAppUITests (in target 'HelloAppUITests' from project 'HelloApp')
+
+SwiftDriver\ Compilation\ Requirements HelloAppUITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name HelloAppUITests -Onone @/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -parse-as-library -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/ModuleCache.noindex -sdk-module-cache-path /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/HelloAppUITests-generated-files.hmap -Xcc -I/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/HelloAppUITests-own-target-headers.hmap -Xcc -I/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/HelloAppUITests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/HelloAppUITests-project-headers.hmap -Xcc -I/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/DerivedSources-normal/arm64 -Xcc -I/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/DerivedSources/arm64 -Xcc -I/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests-Swift.h -working-directory /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683 -experimental-emit-module-separately -disable-cmo
+
+SwiftMergeGeneratedHeaders /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/DerivedSources/HelloAppUITests-Swift.h /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests-Swift.h (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    builtin-swiftHeaderTool -arch arm64 /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests-Swift.h -o /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/DerivedSources/HelloAppUITests-Swift.h
+
+Copy /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests.swiftmodule/arm64-apple-ios-simulator.swiftmodule /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests.swiftmodule (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests.swiftmodule /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests.swiftmodule/arm64-apple-ios-simulator.swiftdoc /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests.swiftdoc (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests.swiftdoc /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests.swiftmodule/arm64-apple-ios-simulator.abi.json /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests.abi.json (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests.abi.json /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests.swiftsourceinfo (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests.swiftsourceinfo /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+SwiftDriverJobDiscovery normal arm64 Compiling HelloAppUITests.swift (in target 'HelloAppUITests' from project 'HelloApp')
+
+SwiftDriver\ Compilation HelloAppUITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    builtin-Swift-Compilation -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name HelloAppUITests -Onone @/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -parse-as-library -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/ModuleCache.noindex -sdk-module-cache-path /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/HelloAppUITests-generated-files.hmap -Xcc -I/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/HelloAppUITests-own-target-headers.hmap -Xcc -I/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/HelloAppUITests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/HelloAppUITests-project-headers.hmap -Xcc -I/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/DerivedSources-normal/arm64 -Xcc -I/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/DerivedSources/arm64 -Xcc -I/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests-Swift.h -working-directory /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683 -experimental-emit-module-separately -disable-cmo
+
+Ld /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/PlugIns/HelloAppUITests.xctest/HelloAppUITests normal (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -bundle -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -O0 -L/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator -L/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -filelist /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests.swiftmodule @/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests-linker-args.resp -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/HelloAppUITests.xctest-Simulated.xcent -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __ents_der -Xlinker /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/HelloAppUITests.xctest-Simulated.xcent.der -Xlinker -no_adhoc_codesign -o /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/PlugIns/HelloAppUITests.xctest/HelloAppUITests
+
+CopySwiftLibs /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/PlugIns/HelloAppUITests.xctest (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/PlugIns/HelloAppUITests.xctest/HelloAppUITests --scan-folder /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/PlugIns/HelloAppUITests.xctest/Frameworks --scan-folder /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/PlugIns/HelloAppUITests.xctest/PlugIns --scan-folder /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/PlugIns/HelloAppUITests.xctest/SystemExtensions --scan-folder /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/PlugIns/HelloAppUITests.xctest/Extensions --platform iphonesimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.XerUWc/Metal.xctoolchain --toolchain /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/PlugIns/HelloAppUITests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+ExtractAppIntentsMetadata (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.XerUWc/Metal.xctoolchain --module-name HelloAppUITests --sdk-root /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk --xcode-version 17F113 --platform-family iOS --deployment-target 17.0 --bundle-identifier dev.minirun.HelloAppUITests --output /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/PlugIns/HelloAppUITests.xctest --target-triple arm64-apple-ios17.0-simulator --binary-file /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/PlugIns/HelloAppUITests.xctest/HelloAppUITests --dependency-file /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests_dependency_info.dat --stringsdata-file /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests.SwiftFileList --metadata-file-list /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/HelloAppUITests.DependencyMetadataFileList --static-metadata-file-list /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/HelloAppUITests.DependencyStaticMetadataFileList --swift-const-vals-list /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/Objects-normal/arm64/HelloAppUITests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2027-01-02 04:41:04.968 appintentsmetadataprocessor[15094:45847] Starting appintentsmetadataprocessor export
+2027-01-02 04:41:04.973 appintentsmetadataprocessor[15094:45847] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+AppIntentsSSUTraining (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/PlugIns/HelloAppUITests.xctest/Info.plist --temp-dir-path /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/ssu --bundle-id dev.minirun.HelloAppUITests --product-path /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/PlugIns/HelloAppUITests.xctest --extracted-metadata-path /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/PlugIns/HelloAppUITests.xctest/Metadata.appintents --metadata-file-list /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppUITests.build/HelloAppUITests.DependencyMetadataFileList --source-file /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/PlugIns/HelloAppUITests.xctest/Info.plist --archive-ssu-assets
+2027-01-02 04:41:05.044 appintentsnltrainingprocessor[15095:45848] Parsing options for appintentsnltrainingprocessor
+2027-01-02 04:41:05.045 appintentsnltrainingprocessor[15095:45848] Starting AppIntents SSU YAML Generation
+2027-01-02 04:41:05.046 appintentsnltrainingprocessor[15095:45848] No AppShortcuts found - Skipping.
+
+MkDir /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    /bin/mkdir -p /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app
+
+CopyAndPreserveArchs /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/HelloAppUITests-Runner (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/XCTRunner -output /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/HelloAppUITests-Runner -extract arm64
+
+CopyPlistFile /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/Info.plist /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    builtin-copyPlist --validate --convert xml1 --macro-expansion WRAPPEDPRODUCTNAME HelloAppUITests-Runner --macro-expansion WRAPPEDPRODUCTBUNDLEIDENTIFIER dev.minirun.HelloAppUITests.xctrunner --macro-expansion TESTPRODUCTNAME HelloAppUITests --macro-expansion TESTPRODUCTBUNDLEIDENTIFIER dev.minirun.HelloAppUITests --copy-value UIDeviceFamily /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/PlugIns/HelloAppUITests.xctest/Info.plist --outdir /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app -- /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist
+
+Copy /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/PkgInfo /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/PkgInfo (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/PkgInfo /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app
+
+Copy /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/Frameworks/libXCTestSwiftSupport.dylib /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/Frameworks
+
+Copy /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/Frameworks/XCUnit.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCUnit.framework (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCUnit.framework /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/Frameworks
+
+Copy /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/Frameworks/XCUIAutomation.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/Frameworks
+
+Copy /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/Frameworks/XCTestSupport.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestSupport.framework (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestSupport.framework /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/Frameworks
+
+Copy /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/Frameworks/XCTestCore.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/Frameworks
+
+Copy /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/Frameworks/XCTest.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/Frameworks
+
+Copy /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/Frameworks/XCTAutomationSupport.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/Frameworks
+
+Copy /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/Frameworks/Testing.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/Frameworks
+
+CodeSign /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/PlugIns/HelloAppUITests.xctest (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/PlugIns/HelloAppUITests.xctest
+
+CodeSign /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app
+/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app: replacing existing signature
+
+RegisterExecutionPolicyException /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/PlugIns/HelloAppUITests.xctest (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    builtin-RegisterExecutionPolicyException /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/PlugIns/HelloAppUITests.xctest
+
+Touch /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/PlugIns/HelloAppUITests.xctest (in target 'HelloAppUITests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    /usr/bin/touch -c /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppUITests-Runner.app/PlugIns/HelloAppUITests.xctest
+
+note: Removed stale file '/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/Frameworks'
+
+note: Removed stale file '/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/PlugIns'
+
+** TEST BUILD SUCCEEDED **
+
+
+Built in 1m 38s. Testing on 2 simulators:
+  1. minirun-smoke (51B1AC14-3EA8-4401-90C0-F1CC77901BE2)
+  2. minirun-smoke (minirun 2) (6F4245E1-CDDA-40A5-A956-D08313E2BB52)
+
+===== Shard 2 of 2, minirun-smoke (minirun 2): passed in 71s =====
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun "/private/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/shards/HelloUnitTests/HelloUnitTests_iphonesimulator26.5-arm64.xctestrun" -destination "platform=iOS Simulator,id=6F4245E1-CDDA-40A5-A956-D08313E2BB52" -resultBundlePath "/private/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/results/HelloUnitTests-2027-01-02T04-41-05Z-shard2.xcresult" "-skip-testing:HelloAppTests/NamedSuite" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 300
+
+2027-01-02 04:42:07.045 xcodebuild[16633:50063] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+Writing result bundle at path:
+	/private/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/results/HelloUnitTests-2027-01-02T04-41-05Z-shard2.xcresult
+
+2027-01-02 04:42:07.101 xcodebuild[16633:50063] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:6F4245E1-CDDA-40A5-A956-D08313E2BB52, OS:26.5, name:minirun-smoke (minirun 2) }
+{ platform:iOS Simulator, arch:x86_64, id:6F4245E1-CDDA-40A5-A956-D08313E2BB52, OS:26.5, name:minirun-smoke (minirun 2) }
+2027-01-02 04:42:12.435 xcodebuild[16633:50063] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2027-01-02 04:42:29.870240+0000 HelloApp[17180:52714] [xpc] unable to create XPCSession for service "com.apple.uiintelligencesupport.agent": The operation couldn’t be completed. (XPC.XPCRichError error 1.); underlying error: Underlying connection was invalidated. Reason: Connection init failed at lookup with error 3 - No such process
+Test Suite 'Selected tests' started at 2027-01-02 04:42:31.054.
+Test Suite 'HelloAppTests.xctest' started at 2027-01-02 04:42:31.054.
+Test Suite 'OldStyleTests' started at 2027-01-02 04:42:31.055.
+Test Case '-[HelloAppTests.OldStyleTests testOne]' started.
+Test Case '-[HelloAppTests.OldStyleTests testOne]' passed (0.004 seconds).
+Test Case '-[HelloAppTests.OldStyleTests testTwo]' started.
+Test Case '-[HelloAppTests.OldStyleTests testTwo]' passed (0.001 seconds).
+Test Suite 'OldStyleTests' passed at 2027-01-02 04:42:31.063.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.005 (0.008) seconds
+Test Suite 'HelloAppTests.xctest' passed at 2027-01-02 04:42:31.064.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.005 (0.009) seconds
+Test Suite 'Selected tests' passed at 2027-01-02 04:42:31.064.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.005 (0.010) seconds
+◇ Test run started.
+↳ Testing Library Version: 1902
+↳ Target Platform: arm64-apple-ios13.0-simulator
+◇ Suite SlowSuite started.
+◇ Test first() started.
+✔ Test first() passed after 12.024 seconds.
+◇ Test second() started.
+✔ Test second() passed after 12.019 seconds.
+✔ Suite SlowSuite passed after 24.046 seconds.
+◇ Test outsideAnySuite() started.
+✔ Test outsideAnySuite() passed after 0.001 seconds.
+✔ Test run with 3 tests in 1 suite passed after 24.047 seconds.
+2027-01-02 04:42:57.094 xcodebuild[16633:50063] [MT] IDETestOperationsObserverDebug: 44.644 elapsed -- Testing started completed.
+2027-01-02 04:42:57.094 xcodebuild[16633:50063] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-02 04:42:57.094 xcodebuild[16633:50063] [MT] IDETestOperationsObserverDebug: 44.644 sec, +44.644 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/results/HelloUnitTests-2027-01-02T04-41-05Z-shard2.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+
+===== Shard 1 of 2, minirun-smoke: passed in 86s =====
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun "/private/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/shards/HelloUnitTests/HelloUnitTests_iphonesimulator26.5-arm64.xctestrun" -destination "platform=iOS Simulator,id=51B1AC14-3EA8-4401-90C0-F1CC77901BE2" -resultBundlePath "/private/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/results/HelloUnitTests-2027-01-02T04-41-05Z-shard1.xcresult" "-only-testing:HelloAppTests/NamedSuite" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 300
+
+2027-01-02 04:42:07.050 xcodebuild[16636:50062] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+Writing result bundle at path:
+	/private/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/results/HelloUnitTests-2027-01-02T04-41-05Z-shard1.xcresult
+
+2027-01-02 04:42:07.109 xcodebuild[16636:50062] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:51B1AC14-3EA8-4401-90C0-F1CC77901BE2, OS:26.5, name:minirun-smoke }
+{ platform:iOS Simulator, arch:x86_64, id:51B1AC14-3EA8-4401-90C0-F1CC77901BE2, OS:26.5, name:minirun-smoke }
+2027-01-02 04:42:12.443 xcodebuild[16636:50062] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2027-01-02 04:42:29.442960+0000 HelloApp[17177:52677] [xpc] unable to create XPCSession for service "com.apple.uiintelligencesupport.agent": The operation couldn’t be completed. (XPC.XPCRichError error 1.); underlying error: Underlying connection was invalidated. Reason: Connection init failed at lookup with error 3 - No such process
+Test Suite 'Selected tests' started at 2027-01-02 04:42:31.214.
+Test Suite 'HelloAppTests.xctest' started at 2027-01-02 04:42:31.215.
+Test Suite 'HelloAppTests.xctest' passed at 2027-01-02 04:42:31.215.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2027-01-02 04:42:31.215.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+◇ Test run started.
+↳ Testing Library Version: 1902
+↳ Target Platform: arm64-apple-ios13.0-simulator
+◇ Suite "A suite by another name" started.
+◇ Test "By another name too" started.
+✔ Test "By another name too" passed after 0.001 seconds.
+◇ Test each(number:) started.
+◇ Test case passing 1 argument number → 1 to each(number:) started.
+​◇ Test case passing 1 argument number → 2 to each(number:) started.
+​◇ Test case passing 1 argument number → 3 to each(number:) started.
+​✔ Test each(number:) with 3 test cases passed after 0.001 seconds.
+​➜ Test off() skipped: "so it's skipped"
+​◇ Suite Inner started.
+◇ Test deep() started.
+✔ Test deep() passed after 0.001 seconds.
+✔ Suite Inner passed after 0.001 seconds.
+✔ Suite "A suite by another name" passed after 0.007 seconds.
+✔ Test run with 4 tests in 2 suites passed after 0.177 seconds.
+objc[17177]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x107fac310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x108448398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+2027-01-02 04:42:32.588 xcodebuild[16636:50062] [MT] IDETestOperationsObserverDebug: 20.094 elapsed -- Testing started completed.
+2027-01-02 04:42:32.588 xcodebuild[16636:50062] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-02 04:42:32.588 xcodebuild[16636:50062] [MT] IDETestOperationsObserverDebug: 20.094 sec, +20.094 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/results/HelloUnitTests-2027-01-02T04-41-05Z-shard1.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+
+===== Shard 1 of 2, minirun-smoke: passed in 86s =====
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun "/private/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/shards/HelloApp/HelloApp_iphonesimulator26.5-arm64.xctestrun" -destination "platform=iOS Simulator,id=51B1AC14-3EA8-4401-90C0-F1CC77901BE2" -resultBundlePath "/private/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/results/HelloApp-2027-01-02T04-41-05Z-shard1.xcresult" "-skip-testing:HelloAppUITests/FailsOnPurpose" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 300
+
+2027-01-02 04:42:40.782 xcodebuild[17735:52847] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+Writing result bundle at path:
+	/private/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/results/HelloApp-2027-01-02T04-41-05Z-shard1.xcresult
+
+2027-01-02 04:42:41.015 xcodebuild[17735:52847] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2027-01-02 04:42:41.212 xcodebuild[17735:52847] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:51B1AC14-3EA8-4401-90C0-F1CC77901BE2, OS:26.5, name:minirun-smoke }
+{ platform:iOS Simulator, arch:x86_64, id:51B1AC14-3EA8-4401-90C0-F1CC77901BE2, OS:26.5, name:minirun-smoke }
+2027-01-02 04:42:42.556 xcodebuild[17735:52847] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2027-01-02 04:42:44.835 xcodebuild[17735:52847] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2027-01-02 04:42:58.528821+0000 HelloAppUITests-Runner[18287:54168] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2027-01-02 04:42:59.400.
+Test Suite 'HelloAppUITests.xctest' started at 2027-01-02 04:42:59.400.
+Test Suite 'TapTests' started at 2027-01-02 04:42:59.401.
+Test Case '-[HelloAppUITests.TapTests testATapCounts]' started.
+    t =     0.02s Start Test at 2027-01-02 04:42:59.416
+    t =     1.23s Set Up
+    t =     1.29s Open dev.minirun.HelloApp
+    t =     1.29s     Launch dev.minirun.HelloApp
+objc[18287]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x107ca8310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x107c0c398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+2027-01-02 04:43:03.666 xcodebuild[17735:52847] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 04:43:03.666 xcodebuild[17735:52847] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    18.20s         Setting up automation session
+    t =    20.47s         Wait for dev.minirun.HelloApp to idle
+    t =    22.41s Tap "tapButton" Button
+    t =    22.41s     Wait for dev.minirun.HelloApp to idle
+    t =    22.42s     Find the "tapButton" Button
+    t =    23.03s     Check for interrupting elements affecting "tapButton" Button
+    t =    23.17s     Synthesize event
+    t =    23.68s     Wait for dev.minirun.HelloApp to idle
+    t =    23.70s Waiting 10.0s for "Taps: 1" StaticText to exist
+    t =    24.78s     Checking `Expect predicate `existsNoRetry == 1` for object "Taps: 1" StaticText`
+    t =    24.78s         Checking existence of `"Taps: 1" StaticText`
+    t =    24.80s Tear Down
+Test Case '-[HelloAppUITests.TapTests testATapCounts]' passed (25.044 seconds).
+Test Suite 'TapTests' passed at 2027-01-02 04:43:24.460.
+	 Executed 1 test, with 0 failures (0 unexpected) in 25.044 (25.059) seconds
+Test Suite 'HelloAppUITests.xctest' passed at 2027-01-02 04:43:24.461.
+	 Executed 1 test, with 0 failures (0 unexpected) in 25.044 (25.061) seconds
+Test Suite 'Selected tests' passed at 2027-01-02 04:43:24.462.
+	 Executed 1 test, with 0 failures (0 unexpected) in 25.044 (25.062) seconds
+2027-01-02 04:43:25.212 xcodebuild[17735:52847] [MT] IDETestOperationsObserverDebug: 42.616 elapsed -- Testing started completed.
+2027-01-02 04:43:25.212 xcodebuild[17735:52847] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-02 04:43:25.212 xcodebuild[17735:52847] [MT] IDETestOperationsObserverDebug: 42.616 sec, +42.616 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/results/HelloApp-2027-01-02T04-41-05Z-shard1.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

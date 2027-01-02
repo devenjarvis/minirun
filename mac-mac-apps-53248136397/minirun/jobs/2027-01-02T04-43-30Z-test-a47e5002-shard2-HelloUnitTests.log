@@ -1,0 +1,50 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun "/private/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/shards/HelloUnitTests/HelloUnitTests_iphonesimulator26.5-arm64.xctestrun" -destination "platform=iOS Simulator,id=6F4245E1-CDDA-40A5-A956-D08313E2BB52" -resultBundlePath "/private/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/results/HelloUnitTests-2027-01-02T04-43-46Z-shard2.xcresult" "-skip-testing:HelloAppTests/NamedSuite" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 300
+
+2027-01-02 04:44:27.172 xcodebuild[21272:61863] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+Writing result bundle at path:
+	/private/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/results/HelloUnitTests-2027-01-02T04-43-46Z-shard2.xcresult
+
+2027-01-02 04:44:27.271 xcodebuild[21272:61863] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2027-01-02 04:44:27.319 xcodebuild[21272:61863] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:6F4245E1-CDDA-40A5-A956-D08313E2BB52, OS:26.5, name:minirun-smoke (minirun 2) }
+{ platform:iOS Simulator, arch:x86_64, id:6F4245E1-CDDA-40A5-A956-D08313E2BB52, OS:26.5, name:minirun-smoke (minirun 2) }
+2027-01-02 04:44:46.606185+0000 HelloApp[22211:65093] [xpc] unable to create XPCSession for service "com.apple.uiintelligencesupport.agent": The operation couldn’t be completed. (XPC.XPCRichError error 1.); underlying error: Underlying connection was invalidated. Reason: Connection init failed at lookup with error 3 - No such process
+2027-01-02 04:44:46.837073+0000 HelloApp[22211:65093] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2027-01-02 04:44:46.944869+0000 HelloApp[22211:65094] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+Test Suite 'Selected tests' started at 2027-01-02 04:44:47.816.
+Test Suite 'HelloAppTests.xctest' started at 2027-01-02 04:44:47.817.
+Test Suite 'OldStyleTests' started at 2027-01-02 04:44:47.817.
+Test Case '-[HelloAppTests.OldStyleTests testOne]' started.
+Test Case '-[HelloAppTests.OldStyleTests testOne]' passed (0.001 seconds).
+Test Case '-[HelloAppTests.OldStyleTests testTwo]' started.
+Test Case '-[HelloAppTests.OldStyleTests testTwo]' passed (0.001 seconds).
+Test Suite 'OldStyleTests' passed at 2027-01-02 04:44:47.820.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'HelloAppTests.xctest' passed at 2027-01-02 04:44:47.820.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'Selected tests' passed at 2027-01-02 04:44:47.820.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.002 (0.004) seconds
+◇ Test run started.
+↳ Testing Library Version: 1902
+↳ Target Platform: arm64-apple-ios13.0-simulator
+◇ Suite SlowSuite started.
+◇ Test first() started.
+✔ Test first() passed after 12.070 seconds.
+◇ Test second() started.
+✔ Test second() passed after 12.085 seconds.
+✔ Suite SlowSuite passed after 24.159 seconds.
+◇ Test outsideAnySuite() started.
+✔ Test outsideAnySuite() passed after 0.001 seconds.
+✔ Test run with 3 tests in 1 suite passed after 24.160 seconds.
+2027-01-02 04:45:12.653 xcodebuild[21272:61863] [MT] IDETestOperationsObserverDebug: 42.766 elapsed -- Testing started completed.
+2027-01-02 04:45:12.653 xcodebuild[21272:61863] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-02 04:45:12.653 xcodebuild[21272:61863] [MT] IDETestOperationsObserverDebug: 42.766 sec, +42.766 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/results/HelloUnitTests-2027-01-02T04-43-46Z-shard2.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

@@ -1,0 +1,164 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild -project "/private/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/HelloApp.xcodeproj" -scheme HelloApp -configuration Debug -derivedDataPath "/private/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData" -skipPackagePluginValidation -skipMacroValidation -destination "platform=iOS Simulator,id=51B1AC14-3EA8-4401-90C0-F1CC77901BE2" build-for-testing
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:51B1AC14-3EA8-4401-90C0-F1CC77901BE2, OS:26.5, name:minirun-smoke }
+{ platform:iOS Simulator, arch:x86_64, id:51B1AC14-3EA8-4401-90C0-F1CC77901BE2, OS:26.5, name:minirun-smoke }
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (2 targets)
+    Target 'HelloAppUITests' in project 'HelloApp'
+        ➜ Explicit dependency on target 'HelloApp' in project 'HelloApp'
+    Target 'HelloApp' in project 'HelloApp' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ClangStatCache /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/HelloApp.xcodeproj
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -o /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache
+
+CopySwiftLibs /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app (in target 'HelloApp' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/HelloApp.debug.dylib --scan-folder /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/Frameworks --scan-folder /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/PlugIns --scan-folder /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/SystemExtensions --scan-folder /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/Extensions --platform iphonesimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.XerUWc/Metal.xctoolchain --toolchain /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloApp.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+ProcessInfoPlistFile /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/Info.plist /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloApp.build/empty-HelloApp.plist (in target 'HelloApp' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    builtin-infoPlistUtility /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloApp.build/empty-HelloApp.plist -producttype com.apple.product-type.application -genpkginfo /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -o /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/Info.plist
+
+Validate /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app (in target 'HelloApp' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    builtin-validationUtility /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app -shallow-bundle -infoplist-subpath Info.plist
+
+note: Removed stale file '/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/Frameworks'
+
+note: Removed stale file '/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/PlugIns'
+
+** TEST BUILD SUCCEEDED **
+
+
+Built in 15s. Testing on 2 simulators:
+  1. minirun-smoke (51B1AC14-3EA8-4401-90C0-F1CC77901BE2)
+  2. minirun-smoke (minirun 2) (6F4245E1-CDDA-40A5-A956-D08313E2BB52)
+
+===== Shard 2 of 2, minirun-smoke (minirun 2): passed in 61s =====
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun "/private/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/shards/HelloUnitTests/HelloUnitTests_iphonesimulator26.5-arm64.xctestrun" -destination "platform=iOS Simulator,id=6F4245E1-CDDA-40A5-A956-D08313E2BB52" -resultBundlePath "/private/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/results/HelloUnitTests-2027-01-02T04-43-46Z-shard2.xcresult" "-skip-testing:HelloAppTests/NamedSuite" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 300
+
+2027-01-02 04:44:27.172 xcodebuild[21272:61863] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+Writing result bundle at path:
+	/private/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/results/HelloUnitTests-2027-01-02T04-43-46Z-shard2.xcresult
+
+2027-01-02 04:44:27.271 xcodebuild[21272:61863] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2027-01-02 04:44:27.319 xcodebuild[21272:61863] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:6F4245E1-CDDA-40A5-A956-D08313E2BB52, OS:26.5, name:minirun-smoke (minirun 2) }
+{ platform:iOS Simulator, arch:x86_64, id:6F4245E1-CDDA-40A5-A956-D08313E2BB52, OS:26.5, name:minirun-smoke (minirun 2) }
+2027-01-02 04:44:46.606185+0000 HelloApp[22211:65093] [xpc] unable to create XPCSession for service "com.apple.uiintelligencesupport.agent": The operation couldn’t be completed. (XPC.XPCRichError error 1.); underlying error: Underlying connection was invalidated. Reason: Connection init failed at lookup with error 3 - No such process
+2027-01-02 04:44:46.837073+0000 HelloApp[22211:65093] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2027-01-02 04:44:46.944869+0000 HelloApp[22211:65094] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+Test Suite 'Selected tests' started at 2027-01-02 04:44:47.816.
+Test Suite 'HelloAppTests.xctest' started at 2027-01-02 04:44:47.817.
+Test Suite 'OldStyleTests' started at 2027-01-02 04:44:47.817.
+Test Case '-[HelloAppTests.OldStyleTests testOne]' started.
+Test Case '-[HelloAppTests.OldStyleTests testOne]' passed (0.001 seconds).
+Test Case '-[HelloAppTests.OldStyleTests testTwo]' started.
+Test Case '-[HelloAppTests.OldStyleTests testTwo]' passed (0.001 seconds).
+Test Suite 'OldStyleTests' passed at 2027-01-02 04:44:47.820.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'HelloAppTests.xctest' passed at 2027-01-02 04:44:47.820.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'Selected tests' passed at 2027-01-02 04:44:47.820.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.002 (0.004) seconds
+◇ Test run started.
+↳ Testing Library Version: 1902
+↳ Target Platform: arm64-apple-ios13.0-simulator
+◇ Suite SlowSuite started.
+◇ Test first() started.
+✔ Test first() passed after 12.070 seconds.
+◇ Test second() started.
+✔ Test second() passed after 12.085 seconds.
+✔ Suite SlowSuite passed after 24.159 seconds.
+◇ Test outsideAnySuite() started.
+✔ Test outsideAnySuite() passed after 0.001 seconds.
+✔ Test run with 3 tests in 1 suite passed after 24.160 seconds.
+2027-01-02 04:45:12.653 xcodebuild[21272:61863] [MT] IDETestOperationsObserverDebug: 42.766 elapsed -- Testing started completed.
+2027-01-02 04:45:12.653 xcodebuild[21272:61863] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-02 04:45:12.653 xcodebuild[21272:61863] [MT] IDETestOperationsObserverDebug: 42.766 sec, +42.766 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/results/HelloUnitTests-2027-01-02T04-43-46Z-shard2.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+
+===== Shard 1 of 2, minirun-smoke: FAILED in 1m 48s =====
+
+===== Shard 1 of 2, minirun-smoke: FAILED in 1m 48s =====
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun "/private/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/shards/HelloApp/HelloApp_iphonesimulator26.5-arm64.xctestrun" -destination "platform=iOS Simulator,id=51B1AC14-3EA8-4401-90C0-F1CC77901BE2" -resultBundlePath "/private/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/results/HelloApp-2027-01-02T04-43-46Z-shard1.xcresult" "-skip-testing:HelloAppUITests/FailsOnPurpose" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 300
+
+2027-01-02 04:45:24.042 xcodebuild[23550:67266] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+Writing result bundle at path:
+	/private/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/results/HelloApp-2027-01-02T04-43-46Z-shard1.xcresult
+
+2027-01-02 04:45:24.118 xcodebuild[23550:67266] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:51B1AC14-3EA8-4401-90C0-F1CC77901BE2, OS:26.5, name:minirun-smoke }
+{ platform:iOS Simulator, arch:x86_64, id:51B1AC14-3EA8-4401-90C0-F1CC77901BE2, OS:26.5, name:minirun-smoke }
+2027-01-02 04:45:25.564 xcodebuild[23550:67266] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2027-01-02 04:45:40.997977+0000 HelloAppUITests-Runner[23983:68306] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2027-01-02 04:45:41.583.
+Test Suite 'HelloAppUITests.xctest' started at 2027-01-02 04:45:41.583.
+Test Suite 'TapTests' started at 2027-01-02 04:45:41.583.
+Test Case '-[HelloAppUITests.TapTests testATapCounts]' started.
+    t =     0.00s Start Test at 2027-01-02 04:45:41.587
+    t =     0.08s Set Up
+    t =     0.12s Open dev.minirun.HelloApp
+    t =     0.12s     Launch dev.minirun.HelloApp
+2027-01-02 04:45:43.692 xcodebuild[23550:67266] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 04:45:43.692 xcodebuild[23550:67266] [MT] IDELaunchParametersSnapshot: no debugger version
+objc[23983]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x105c5c310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x105bc0398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =    14.84s         Setting up automation session
+    t =    16.39s         Wait for dev.minirun.HelloApp to idle
+    t =    18.11s Tap "tapButton" Button
+    t =    18.11s     Wait for dev.minirun.HelloApp to idle
+    t =    18.11s     Find the "tapButton" Button
+    t =    18.24s     Check for interrupting elements affecting "tapButton" Button
+    t =    18.28s     Synthesize event
+    t =    18.59s     Wait for dev.minirun.HelloApp to idle
+    t =    18.60s Waiting 10.0s for "Taps: 1" StaticText to exist
+    t =    19.66s     Checking `Expect predicate `existsNoRetry == 1` for object "Taps: 1" StaticText`
+    t =    19.66s         Checking existence of `"Taps: 1" StaticText`
+    t =    19.67s Tear Down
+Test Case '-[HelloAppUITests.TapTests testATapCounts]' passed (19.910 seconds).
+Test Suite 'TapTests' passed at 2027-01-02 04:46:01.495.
+	 Executed 1 test, with 0 failures (0 unexpected) in 19.910 (19.912) seconds
+Test Suite 'HelloAppUITests.xctest' passed at 2027-01-02 04:46:01.495.
+	 Executed 1 test, with 0 failures (0 unexpected) in 19.910 (19.912) seconds
+Test Suite 'Selected tests' passed at 2027-01-02 04:46:01.496.
+	 Executed 1 test, with 0 failures (0 unexpected) in 19.910 (19.913) seconds
+2027-01-02 04:46:02.030 xcodebuild[23550:67266] [MT] IDETestOperationsObserverDebug: 36.434 elapsed -- Testing started completed.
+2027-01-02 04:46:02.030 xcodebuild[23550:67266] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-02 04:46:02.030 xcodebuild[23550:67266] [MT] IDETestOperationsObserverDebug: 36.434 sec, +36.434 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/results/HelloApp-2027-01-02T04-43-46Z-shard1.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

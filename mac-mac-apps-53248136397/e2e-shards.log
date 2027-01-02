@@ -1,0 +1,29 @@
+--- two shards
+--- one hangs
+
+AppIntentsSSUTraining (in target 'HelloAppTests' from project 'HelloApp')
+    cd /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.mini
+minirun: tests you/app@ci/main failed
+Schemes HelloUnitTests and HelloApp: FAILED on 2 simulators
+✗ Shard 1 (minirun-smoke, 51B1AC14-3EA8-4401-90C0-F1CC77901BE2): Tests for HelloUnitTests stopped: xcodebuild printed nothing for 1 min, so it was treated as hung and stopped, and the simulator is no 
+::error title=Test failed::Shard 1 (minirun-smoke, 51B1AC14-3EA8-4401-90C0-F1CC77901BE2): Tests for HelloUnitTests stopped: xcodebuild printed nothing for 1 min, so it was treated as hung and stopped,
+
+✗ 4 of 10 tests didn't run: HelloAppTests/NamedSuite/Inner/deep(), HelloAppTests/NamedSuite/each(number:), HelloAppTests/NamedSuite/named(), HelloAppTests/NamedSuite/off()
+::error title=Test failed::4 of 10 tests didn't run: HelloAppTests/NamedSuite/Inner/deep(), HelloAppTests/NamedSuite/each(number:), HelloAppTests/NamedSuite/named(), HelloAppTests/NamedSuite/off()
+Of the tests that ran: 6 passed, 0 failed, 0 skipped (6 total)
+Tests:
+  TapTests/testATapCounts(): passed, 20s
+  outsideAnySuite(): passed, <0.01s
+  OldStyleTests/testOne(): passed, <0.01s
+  OldStyleTests/testTwo(): passed, <0.01s
+  SlowSuite/first(): passed, 12s
+  SlowSuite/second(): passed, 12s
+Built once in 15s, tested in 2m 18s:
+  1. minirun-smoke (iOS 26.5, 51B1AC14-3EA8-4401-90C0-F1CC77901BE2): 1 tests in 1m 48s, FAILED
+  2. minirun-smoke (minirun 2) (iOS 26.5, 6F4245E1-CDDA-40A5-A956-D08313E2BB52): 5 tests in 61s
+Result bundle: /private/tmp/mrs.JAFwHl/workspaces/you/app@ci-main-81d98683/.minirun/results/HelloUnitTests+HelloApp-2027-01-02T04-43-46Z.xcresult
+Log: /Users/runner/Library/Logs/minirun/jobs/2027-01-02T04-43-30Z-test-a47e5002.log
+::error title=minirun failed::Schemes HelloUnitTests and HelloApp: FAILED on 2 simulators%0A✗ Shard 1 (minirun-smoke, 51B1AC14-3EA8-4401-90C0-F1CC77901BE2): Tests for HelloUnitTests stopped: xcodebuil
+--- cancelled
+OK
