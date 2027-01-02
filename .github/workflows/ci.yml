@@ -182,6 +182,9 @@ jobs:
       - name: Launch check end-to-end test (minirun ci launch + minirun serve)
         if: matrix.part == 'mac-apps'
         run: scripts/ci-step.sh e2e-launch ./scripts/e2e-launch.sh "$SIM_UDID"
+      - name: Sharded tests end-to-end test (minirun ci test --shards + minirun serve)
+        if: matrix.part == 'mac-apps'
+        run: scripts/ci-step.sh e2e-shards ./scripts/e2e-shards.sh "$SIM_UDID"
       - name: Relay end-to-end test (wrangler dev + minirun serve)
         if: matrix.part == 'mac-apps'
         env:
