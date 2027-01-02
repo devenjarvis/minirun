@@ -125,6 +125,15 @@ echo "$out" | expect "hadn't shown .*\"noSuchThing\""
 echo "$out" | expect "Screenshot: /"
 fails launch '"runtime":"9"' | expect "not iOS 9"
 
+# run_tests, and the picture of a UI test that fails: of the app, with the two taps it got.
+ui_test() { run run_tests "{\"device\":\"$UDID\",\"path\":\"$ROOT/Tests/Fixtures/HelloApp\",\"scheme\":\"HelloApp\",\"only_testing\":[\"HelloAppUITests/$1\"],\"wait_seconds\":600}"; }
+ui_test TapTests | expect "HelloApp: passed on"
+out=$(fails ui_test FailsOnPurpose)
+echo "$out" | expect "✗ FailsOnPurpose/testFails(): .*failed on purpose"
+echo "$out" | expect "^Screenshot: /.*-test-.*-1\.jpg"
+echo "$out" | expect "image saved"
+cp "$(sed -n 's/^Screenshot: //p' <<< "$out" | head -1)" "$ROOT/ci-logs/screens/failed-ui-test.jpg" || true
+
 # Updating over an older build keeps the app's data: the fixture counts how often it has opened.
 UP=$(cd "$(mktemp -d)" && pwd -P)
 mkdir -p "$UP/origin/you"

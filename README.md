@@ -267,8 +267,8 @@ a logged-in GUI session; `minirun serve` already blocks idle sleep while it runs
 3. `describe_ui` gives the accessibility tree, then `tap {id: "loginButton"}`, `type_text`,
    `swipe`, and `screenshot` to look. Once it knows the screen, `run_steps` does a whole flow in
    one call (see [Flows](#flows)). `app_logs` reads the app's output.
-4. `run_tests` runs the tests on the simulator and reports pass/fail with failure messages. For a
-   package in a subfolder, `project` is its folder: `run_tests {repo: "you/app", ref: "my-branch",
+4. `run_tests` runs the tests on the simulator and reports pass/fail with failure messages, and a
+   picture of the screen as it was when a UI test failed (the first 3). For a package in a subfolder, `project` is its folder: `run_tests {repo: "you/app", ref: "my-branch",
    project: "Packages/Core"}`. A package that builds for macOS can skip the simulator:
    `swift_test {repo: "you/app", ref: "my-branch", package: "Packages/Core"}`.
 5. `build_and_run` and `boot_simulator` include a live view link for that simulator to share with
@@ -683,6 +683,12 @@ against `maxBootedSimulators`), stall detection and cancellation like Claude's j
 in `list_jobs` and the menu. The log streams into the step, compiler errors and test failures
 become annotations on the PR, the result goes in the job summary, and cancelling the workflow
 cancels the job on the Mac. `minirun ci --help` lists the same options for a plain `run:` step.
+
+**When a UI test fails** on a simulator, the step's `screenshot` output is the path of a picture of the
+screen as it failed, taken from the recording or screenshots Xcode keeps of failed UI tests. If several
+fail it's the first one's, and the log has the paths of up to 3. They stay on the Mac for about a week. To see
+one on GitHub, give the step an `id` and upload it as in the example below; anyone who can read the
+repository's Actions can then download it.
 
 ### Check that the app opens
 

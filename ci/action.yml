@@ -75,7 +75,9 @@ inputs:
     required: false
 outputs:
   screenshot:
-    description: For launch, the path on the Mac of a picture of the screen when it failed
+    description: >
+      For launch and test, the path on the Mac of a picture of the screen when it failed. For test, of
+      the first UI test that failed, if Xcode kept a recording or screenshot. Nothing uploads it by itself
     value: ${{ steps.minirun.outputs.screenshot }}
 runs:
   using: composite

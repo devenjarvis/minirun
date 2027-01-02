@@ -93,6 +93,32 @@ enum GIFMaker {
         return stills
     }
 
+    /// What a video shows `seconds` in, as a JPEG at half its size.
+    static func frame(video: URL, at seconds: Double) async throws -> Data {
+        let asset = AVURLAsset(url: video)
+        let duration = try await asset.load(.duration).seconds
+        guard duration.isFinite, duration > 0 else { throw ToolError("The recording is empty.") }
+        let shown = try await displaySize(asset)
+        let generator = makeGenerator(asset, shown: shown, width: Int(shown.width / 2), tolerance: 0.2)
+        let time = min(max(0, seconds), max(0, duration - 0.05))
+        guard let jpeg = jpeg(try await generator.image(at: CMTime(seconds: time, preferredTimescale: 600)).image) else {
+            throw ToolError("The frame couldn't be written as a JPEG.")
+        }
+        return jpeg
+    }
+
+    /// A screenshot as a JPEG at half its size.
+    static func halfSize(image url: URL) throws -> Data {
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let width = properties[kCGImagePropertyPixelWidth] as? Int, let height = properties[kCGImagePropertyPixelHeight] as? Int,
+              let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
+                  kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true,
+                  kCGImageSourceThumbnailMaxPixelSize: max(width, height) / 2,
+              ] as CFDictionary), let jpeg = jpeg(image) else { throw ToolError("The screenshot couldn't be read.") }
+        return jpeg
+    }
+
     /// The video's size as shown, after its track's rotation.
     private static func displaySize(_ asset: AVURLAsset) async throws -> CGSize {
         guard let track = try await asset.loadTracks(withMediaType: .video).first else {

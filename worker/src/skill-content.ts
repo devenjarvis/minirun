@@ -189,7 +189,7 @@ Quiet doesn't mean stuck, so don't start a second run. Runs in the same checkout
 
 ## 6. Read the result
 
-\`run_tests\` gives passed, failed and skipped counts, then up to 30 failures with their messages. \`swift_test\` gives totals and each failure with file:line. Compile errors come back with file:line from both.
+\`run_tests\` gives passed, failed and skipped counts, then up to 30 failures with their messages, and a picture of the screen for the first 3 UI tests that failed on a simulator. \`swift_test\` gives totals and each failure with file:line. Compile errors come back with file:line from both.
 
 If that isn't enough, search the full log. Every result starts with its job id:
 
@@ -198,7 +198,7 @@ If that isn't enough, search the full log. Every result starts with its job id:
 
 \`lines\` counts from the end and defaults to 200.
 
-For a UI test that fails for no clear reason, look at the app: \`build_and_run\` with the same repo + ref, do the test's steps with \`run_steps\`, then read \`app_logs {device, bundle_id}\`.
+If the picture doesn't explain a failed UI test, look at the app: \`build_and_run\` with the same repo + ref, do the test's steps with \`run_steps\`, then read \`app_logs {device, bundle_id}\`.
 `,
 };
 

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **See the screen when a UI test fails.** `run_tests` returns a picture of the simulator as the test
+  failed, for the first 3 that do. In CI the first one's path is the action's `screenshot` output, as
+  for `launch`. They stay on the Mac unless your workflow uploads them.
+- **Each job has its own log.** Two of a kind that started in the same second wrote to one file, so
+  `job_log` mixed them up.
+
 ## 0.16.0
 
 CI can check that an app opens, and that an update keeps its data. Update the app; the Worker only
