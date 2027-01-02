@@ -697,8 +697,8 @@ It's `shards` and `also_schemes` in `run_tests`. The simulators count against `m
 job takes only ones that are free or that there's room to start, so on a busy Mac it runs with fewer, and
 the result says so. They all run the same iOS version. They may be different iPhones when no other is free,
 unless you name a model with `device`. A suite stays on one simulator unless it's longer than one's share
-of the work; then its tests are divided, so they can't depend on each other's order. Once the tests have run,
-minirun compares them with the list Xcode gives of the build's tests, and the job fails if any is missing.
+of the work. Then its tests are divided, which only works if each can run without the others. Afterwards
+minirun compares what ran with Xcode's own list of the build's tests, and the job fails if any is missing.
 Each simulator's own log is next to the job's, and is added to it when that simulator is done. Tests on the
 Mac itself can't be split this way.
 
