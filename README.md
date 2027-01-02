@@ -268,7 +268,8 @@ a logged-in GUI session; `minirun serve` already blocks idle sleep while it runs
    `swipe`, and `screenshot` to look. Once it knows the screen, `run_steps` does a whole flow in
    one call (see [Flows](#flows)). `app_logs` reads the app's output.
 4. `run_tests` runs the tests on the simulator and reports pass/fail with failure messages, and a
-   picture of the screen as it was when a UI test failed (the first 3). For a package in a subfolder, `project` is its folder: `run_tests {repo: "you/app", ref: "my-branch",
+   picture of the screen as it was when a UI test failed (the first 3). For a package in a
+   subfolder, `project` is its folder: `run_tests {repo: "you/app", ref: "my-branch",
    project: "Packages/Core"}`. A package that builds for macOS can skip the simulator:
    `swift_test {repo: "you/app", ref: "my-branch", package: "Packages/Core"}`.
 5. `build_and_run` and `boot_simulator` include a live view link for that simulator to share with
