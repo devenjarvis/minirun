@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.17.0
+
+Test runs say more about what went wrong, and a TestFlight run gets past a server error at Apple.
+Update the app and the Worker; the Worker only has new text in the skills it gives Claude.
 
 - **See the screen when a UI test fails.** `run_tests` returns a picture of the simulator as the test
   failed, for the first 3 that do. In CI the first one's path is the action's `screenshot` output, as
