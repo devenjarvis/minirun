@@ -254,6 +254,8 @@ extension ToolRegistry {
         lines.append("Log: \(run.log.path)")
         var pictures: [ToolContent] = []
         for path in passed ? [] : bundles where pictures.isEmpty { pictures = await testPictures(resultBundle: path, log: run.log) }
+        // The merged one has everything. After a failure the shards' stay: xcresulttool finds tests in them more easily.
+        if passed, bundle != nil, bundles.count > 1 { for path in bundles { try? FileManager.default.removeItem(atPath: path) } }
         return ToolResult([.text((lines + notes).joined(separator: "\n"))] + pictures, isError: !passed)
     }
 
