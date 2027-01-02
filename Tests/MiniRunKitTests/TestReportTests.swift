@@ -46,7 +46,12 @@ final class TestReportTests: XCTestCase {
         """)
     }
 
-    func testAskippedOne() {
+    func testTimes() {
+        XCTAssertEqual([0, 0.00038, 0.01, 0.022, 0.5, 3.14, 9.96, 12.4, 59.4, 59.6, 101.08].map(TestReport.format),
+                       ["<0.01s", "<0.01s", "0.01s", "0.022s", "0.5s", "3.1s", "10s", "12s", "59s", "1m 0s", "1m 41s"])
+    }
+
+    func testASkippedOne() {
         XCTAssertTrue(TestReport.text(summary: summary(passed: 0), tests: tests([test("A/testA()", "Skipped", seconds: 0)])).hasSuffix("  A/testA(): skipped"))
         XCTAssertTrue(TestReport.text(summary: summary(passed: 0), tests: tests([test("A/testA()", "Skipped", repetitions: ["Skipped", "Skipped"])])).hasSuffix("  A/testA(): skipped"))
     }

@@ -77,12 +77,13 @@ public enum TestReport {
         return (root["testNodes"]?.arrayValue ?? []).flatMap(find)
     }
 
-    /// "0.03s", "3.1s", "12s", "1m 10s".
+    /// "<0.01s", "0.03s", "3.1s", "12s", "1m 10s".
     static func format(_ seconds: Double) -> String {
         if seconds >= 59.5 {
             let whole = Int(seconds.rounded())
             return "\(whole / 60)m \(whole % 60)s"
         }
+        if seconds < 0.01 { return "<0.01s" }
         // %g leaves out zeros at the end.
         return String(format: seconds >= 10 ? "%.0fs" : "%.2gs", seconds)
     }
