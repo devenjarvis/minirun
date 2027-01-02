@@ -171,7 +171,21 @@ events, and must ignore jobs from public repos unless they're explicitly allowed
 
 ---
 
-## 5. Parallel and sharded tests
+## 5. Parallel and sharded tests (implemented)
+
+Built with these differences:
+
+- `also_schemes` tests several schemes in the same run. Once one is built for testing, another that
+  tests the same app only has its own test bundle to build. Building it takes the first one's unit tests
+  out of the app, though, so each scheme tests its own (APFS) copy of the products.
+- A shard gets a suite, not a class list for everything: in each scheme one shard is told what to *skip*,
+  so tests nobody knew of still run. What ran is then compared with `xcodebuild -enumerate-tests`, on
+  whichever simulator is done first. xcodebuild itself passes when it's asked for a suite that isn't there.
+- Times are kept per repository in `<root>/.cache/test-times`, not read from old result bundles. The first
+  run has none, so it lists the tests first and splits them by number.
+- Extra simulators are only ones that are free or that there's room to start. A busy Mac gets fewer shards.
+
+What follows is the plan as it was.
 
 **Today:** `XcodeBuild.testDefaults` sets `-parallel-testing-enabled NO`, because parallel testing
 makes its own simulator clones outside minirun's reservations, and those were a common cause of

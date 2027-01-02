@@ -212,11 +212,17 @@ extension ToolRegistry {
                 "A UI test that fails on the simulator comes back with a picture of the screen as it failed (the first \(TestPictures.limit) do). " +
                 "For a Swift package in a subfolder, pass project: \"Packages/Core\" (its folder). Packages that build for macOS test faster with swift_test, which needs no simulator. " +
                 "If xcodebuild prints nothing for stall_seconds it's treated as hung and stopped, so a stuck run can't hold the simulator (or the Mac). " +
-                "Tests run one at a time (no parallel clones or runners) unless extra_args say otherwise. " +
+                "Tests run one at a time (no parallel clones or runners) unless extra_args say otherwise. For a long suite, shards splits them over several simulators. " +
                 "macOS test runs go one at a time on the Mac, because UI tests take over its real mouse and keyboard. Runs as a job; cancel_job stops it.",
             properties: source.merging(device) { a, _ in a }.merging(Self.platformProperty) { a, _ in a }.merging([
                 "only_testing": Schema.stringArray("Limit to these tests, e.g. [\"AppTests/LoginTests/testValidLogin\"]."),
                 "skip_testing": Schema.stringArray("Skip these tests."),
+                "shards": Schema.integer(
+                    "Simulators only: build once, then split the tests over up to this many simulators, and report one result. Uses fewer when other work has them. " +
+                    "Worth it when the tests take minutes: each simulator takes about 15s to start testing, and other sessions can't use it meanwhile.",
+                    minimum: 1, maximum: TestShards.limit
+                ),
+                "also_schemes": Schema.stringArray("Simulators only: more schemes of the same project to test in this run, e.g. one with only UI tests. They share the build."),
                 "configuration": Schema.string("Build configuration (default Debug)."),
                 "extra_args": Schema.stringArray("Extra xcodebuild arguments, e.g. [\"-test-iterations\", \"5\"] to run each test 5 times; the result says how many of the 5 passed."),
                 "timeout_seconds": Schema.integer("Stop the run after this long in all (default 1800).", minimum: 60, maximum: 7200),
@@ -236,6 +242,10 @@ extension ToolRegistry {
                     var prepared = try await self.prepareBuild(args, workspace: workspace, log: log, forTesting: true, early: early)
                     prepared.options.timeout = TimeInterval(args.int("timeout_seconds") ?? 1800)
                     prepared.options.stallTimeout = TimeInterval(args.int("stall_seconds") ?? 300)
+                    if (args.int("shards") ?? 1) > 1 || !args.strings("also_schemes").isEmpty {
+                        guard let sim = prepared.sim else { throw ToolError("shards and also_schemes are for tests on a simulator, and these run on the Mac.") }
+                        return try await self.shardedTests(args, prepared: prepared, sim: sim, workspace: workspace, log: log)
+                    }
                     let only = args.strings("only_testing"), skip = args.strings("skip_testing")
                     let output: XcodeBuild.TestOutput
                     let place: String

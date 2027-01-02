@@ -135,6 +135,26 @@ echo "$out" | expect "^Screenshot: /.*-test-.*-1\.jpg"
 echo "$out" | expect "image saved"
 cp "$(sed -n 's/^Screenshot: //p' <<< "$out" | head -1)" "$ROOT/ci-logs/screens/failed-ui-test.jpg" || true
 
+# Two schemes on two simulators, built once. The first run asks Xcode for the tests to split them by, and
+# the second goes by the first's times and asks afterwards. Neither may lose one.
+sharded() { run run_tests "{\"device\":\"$UDID\",\"path\":\"$ROOT/Tests/Fixtures/HelloApp\",\"scheme\":\"HelloApp\",\"also_schemes\":[\"HelloUnitTests\"],\"shards\":2,$1,\"wait_seconds\":600}"; }
+for _ in first second; do
+  sharded '"skip_testing":["HelloAppUITests/FailsOnPurpose"]' | tee /tmp/minirun-shards.txt | expect "Schemes HelloApp and HelloUnitTests: passed on 2 simulators"
+  expect "All 10 tests Xcode lists for this build ran\." < /tmp/minirun-shards.txt
+  expect "9 passed, 0 failed, 1 skipped (10 total)" < /tmp/minirun-shards.txt
+  ! grep "more than one simulator" /tmp/minirun-shards.txt || { echo "FAILED: a test ran twice" >&2; exit 1; }
+done
+[[ -s "$ROOT/Tests/Fixtures/HelloApp/.minirun/test-times.json" ]] || { echo "FAILED: the tests' times weren't kept" >&2; exit 1; }
+out=$(fails sharded '"only_testing":["HelloAppUITests","HelloAppTests/NamedSuite"]')
+echo "$out" | expect "✗ FailsOnPurpose/testFails(): .*failed on purpose"
+echo "$out" | expect "^Screenshot: /.*-test-.*-1\.jpg"
+fails sharded '"only_testing":["HelloAppTests/NamedSuite","HelloAppTests/NoSuchSuite"]' | expect "No test matches only_testing HelloAppTests/NoSuchSuite"
+# The second simulator was made for this. The steps below make their own, and count what's running.
+SECOND=$(sed -nE 's/^  2\. minirun-smoke \(minirun 2\) \(.*, ([0-9A-F-]{36})\): .*/\1/p' /tmp/minirun-shards.txt)
+[[ -n "$SECOND" ]] || { echo "FAILED: the result doesn't name the second simulator" >&2; exit 1; }
+xcrun simctl shutdown "$SECOND" || true
+xcrun simctl delete "$SECOND"
+
 # UI tests leave iOS 26 with accessibility off, unless run_tests turns it on again.
 launch '"expect":["tapButton"],"settle_seconds":1' | expect "Opened in"
 

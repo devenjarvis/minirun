@@ -12,6 +12,14 @@ inputs:
   project:
     description: An .xcworkspace, .xcodeproj or Swift package folder, relative to the repository
     required: false
+  shards:
+    description: >
+      For test, build once and split the tests over up to this many simulators (1 to 8). It uses fewer
+      when other work has them
+    required: false
+  also-schemes:
+    description: For test, more schemes of the same project to test in the same run, one per line. They share the build
+    required: false
   package:
     description: For swift-test, the package's folder (default the top of the repository)
     required: false
@@ -87,6 +95,8 @@ runs:
       env:
         MR_COMMAND: ${{ inputs.command }}
         MR_SCHEME: ${{ inputs.scheme }}
+        MR_SHARDS: ${{ inputs.shards }}
+        MR_ALSO_SCHEMES: ${{ inputs.also-schemes }}
         MR_PROJECT: ${{ inputs.project }}
         MR_PACKAGE: ${{ inputs.package }}
         MR_CONFIGURATION: ${{ inputs.configuration }}
@@ -120,6 +130,8 @@ runs:
         add() { if [[ -n "$2" ]]; then argv+=("$1" "$2"); fi; }
         add_lines() { while IFS= read -r line; do if [[ -n "$line" ]]; then argv+=("$1" "$line"); fi; done <<< "$2"; }
         add --scheme "$MR_SCHEME"
+        add --shards "$MR_SHARDS"
+        add_lines --also-scheme "$MR_ALSO_SCHEMES"
         add --project "$MR_PROJECT"
         add --package "$MR_PACKAGE"
         add --configuration "$MR_CONFIGURATION"

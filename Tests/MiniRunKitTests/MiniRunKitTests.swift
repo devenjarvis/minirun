@@ -651,6 +651,31 @@ final class SimulatorPickerTests: XCTestCase {
         XCTAssertTrue(message(busy).contains("already running"))
     }
 
+    func testASpareSimulatorForAnotherShard() {
+        let first = device("A", "iPhone 17 Pro", booted: true)
+        let other = Device(udid: "MAX", name: "iPhone 17 Pro Max", state: "Booted", runtime: runtime, isAvailable: true, deviceType: "max")
+        let newer = Device(udid: "NEW", name: "iPhone 17 Pro", state: "Booted", runtime: "com.apple.CoreSimulator.SimRuntime.iOS-27-0", isAvailable: true, deviceType: proType)
+        func spare(_ more: [Device], _ claims: [String: SimulatorClaim] = [:], max: Int = 5, busy: Set<String> = [], anyModel: Bool = true) -> SimulatorPicker.Choice? {
+            SimulatorPicker.spare(like: first, label: "w shard 2", anyModel: anyModel, devices: [first] + more, claims: claims, maxBooted: max, busy: busy)
+        }
+        let copy = device("B", "iPhone 17 Pro (minirun 2)", booted: true), off = device("C", "iPhone 17 Pro (minirun 3)")
+
+        XCTAssertEqual(spare([other, newer, copy, off]).flatMap(udid), "B", "one that's free, of the same model and iOS")
+        XCTAssertEqual(spare([other, copy, off], busy: ["B"]).flatMap(udid), "C", "room to start one")
+        // However long it's been idle, one reserved for other work isn't taken.
+        XCTAssertEqual(spare([copy, off], ["B": claim("you/other@ci/main", minutesAgo: 600)]).flatMap(udid), "C")
+        XCTAssertNil(spare([copy, off], ["B": claim("you/other@ci/main", minutesAgo: 600)], max: 2))
+        XCTAssertEqual(spare([copy], ["B": claim("w shard 2")], max: 2).flatMap(udid), "B", "its own")
+        // A new one when all of them run.
+        guard case .create(let name, let like, _) = spare([copy], busy: ["B"]) else { return XCTFail("expected a new simulator") }
+        XCTAssertEqual(name, "iPhone 17 Pro (minirun 3)")
+        XCTAssertEqual(like.udid, "A")
+        // Another model only when it's that or nothing, and never another iOS version.
+        XCTAssertEqual(spare([other, newer], max: 3).flatMap(udid), "MAX")
+        XCTAssertNil(spare([other, newer], max: 3, anyModel: false))
+        XCTAssertNil(spare([newer], max: 2))
+    }
+
     func testBuildsTakeAnyFreeSimulator() {
         let devices = [device("A", "iPhone 17 Pro", booted: true), device("B", "iPhone 17 Pro", booted: true), device("C", "iPhone 17 Pro", booted: true)]
         let claims = ["A": claim(nil, minutesAgo: 9), "B": claim(nil, minutesAgo: 2), "C": claim("you/app@c")]

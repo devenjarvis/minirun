@@ -35,7 +35,9 @@ public enum TestReport {
         var lines = ["Result: \(summary["result"]?.stringValue ?? "Unknown") — \(count("passedTests")) passed, \(count("failedTests")) failed, "
             + "\(count("skippedTests")) skipped (\(count("totalTestCount")) total)"
             + (repeated ? ", \(all.reduce(0) { $0 + max(1, $1.repetitions.count) }) runs in all" : "")]
-        if let device = summary["devicesAndConfigurations"]?.arrayValue?.first?["device"], let name = device["deviceName"]?.stringValue {
+        // A sharded run has several, which its own result lists.
+        let devices = summary["devicesAndConfigurations"]?.arrayValue ?? []
+        if devices.count == 1, let device = devices[0]["device"], let name = device["deviceName"]?.stringValue {
             lines.append("Device: \(name) \(device["osVersion"]?.stringValue ?? "")")
         }
         var failures: [String] = []

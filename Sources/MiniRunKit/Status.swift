@@ -293,10 +293,13 @@ public enum ControlProtocol {
     /// shared media and recordings; 4 added the macOS app commands (request_mac_permissions,
     /// quit_mac_app, activate_mac_app); 5 added forget_mac_app and forget_stopped_mac_apps; 6
     /// added reconnect_relay; 7 added start_tool and job (`minirun ci`); 8 added continue_job and
-    /// the hook in a job's report.
-    public static let version = 8
+    /// the hook in a job's report; 9 added shards and also_schemes to run_tests.
+    public static let version = 9
     /// The first version with start_tool and job.
     public static let startToolVersion = 7
+    /// The first whose run_tests takes also_schemes. An older one would leave those schemes' tests out
+    /// and pass.
+    public static let alsoSchemesVersion = 9
 
     /// The tools start_tool runs: work a CI job does, which runs as a job in the daemon.
     public static let startableTools: Set<String> = ["sync_repo", "build", "run_tests", "swift_test", "check_launch"]

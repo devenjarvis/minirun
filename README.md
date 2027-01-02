@@ -270,7 +270,8 @@ a logged-in GUI session; `minirun serve` already blocks idle sleep while it runs
 4. `run_tests` runs the tests on the simulator and reports pass/fail with failure messages, and a
    picture of the screen as it was when a UI test failed (the first 3). For a package in a
    subfolder, `project` is its folder: `run_tests {repo: "you/app", ref: "my-branch",
-   project: "Packages/Core"}`. A package that builds for macOS can skip the simulator:
+   project: "Packages/Core"}`. `shards: 3` splits a long run over that many simulators (see
+   [CI](#run-ci-on-your-mac-optional)). A package that builds for macOS can skip the simulator:
    `swift_test {repo: "you/app", ref: "my-branch", package: "Packages/Core"}`.
 5. `build_and_run` and `boot_simulator` include a live view link for that simulator to share with
    you (`mac_status` gives it too).
@@ -680,6 +681,26 @@ jobs:
 To test on an older iOS, add `runtime: "26.0"` (in quotes, or YAML makes it 26, which is any 26). It's for
 `test` and `launch`. A simulator started for it is shut down again afterwards, so the next job doesn't
 get it by accident.
+
+**A long test run** can use several simulators at once. minirun builds once, splits the tests by how long
+each took last time, and reports one result:
+
+```yaml
+        with:
+          command: test
+          scheme: App
+          also-schemes: AppUITests             # more schemes of the same project, one per line, sharing the build
+          shards: 4                            # up to this many simulators
+```
+
+It's `shards` and `also_schemes` in `run_tests`. The simulators count against `maxBootedSimulators`. The
+job takes only ones that are free or that there's room to start, so on a busy Mac it runs with fewer, and
+the result says so. They all run the same iOS version. They may be different iPhones when no other is free,
+unless you name a model with `device`. A suite stays on one simulator unless it's longer than one's share
+of the work. Then its tests are divided, which only works if each can run without the others. Afterwards
+minirun compares what ran with Xcode's own list of the build's tests, and the job fails if any is missing.
+Each simulator's own log is next to the job's, and is added to it when that simulator is done. Tests on the
+Mac itself can't be split this way.
 
 No `actions/checkout` is needed: minirun checks out the commit itself. The job builds `GITHUB_SHA`
 in the checkout `ci/<branch>`, its own and the same one on every run of that branch, so its build
