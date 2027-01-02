@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.18.0
+
+A long test run can use several simulators at once. Update the app and the Worker; the Worker only has
+new text in the skills it gives Claude.
 
 - **Split a long test run over several simulators.** `run_tests` and `minirun ci test` take `shards`
   (`--shards`): minirun builds once, tests on up to that many simulators at a time, and reports one
