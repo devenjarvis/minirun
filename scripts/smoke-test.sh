@@ -134,6 +134,9 @@ echo "$out" | expect "^Screenshot: /.*-test-.*-1\.jpg"
 echo "$out" | expect "image saved"
 cp "$(sed -n 's/^Screenshot: //p' <<< "$out" | head -1)" "$ROOT/ci-logs/screens/failed-ui-test.jpg" || true
 
+# UI tests leave iOS 26 with accessibility off, unless run_tests turns it on again.
+launch '"expect":["tapButton"],"settle_seconds":1' | expect "Opened in"
+
 # Updating over an older build keeps the app's data: the fixture counts how often it has opened.
 UP=$(cd "$(mktemp -d)" && pwd -P)
 mkdir -p "$UP/origin/you"
