@@ -352,7 +352,7 @@ enum XcodeBuild {
     /// A scheme built for testing, which any number of simulators can then test.
     struct TestBuild: Sendable {
         let scheme: String
-        /// The .xctestrun file. It has to stay next to the products it names.
+        /// The .xctestrun file, next to the products it names.
         let xctestrun: String
         let targets: Set<String>
     }
@@ -387,7 +387,17 @@ enum XcodeBuild {
             guard new.count == 1 else {
                 throw ToolError("\(scheme) has \(new.count) test plans (\(new.sorted().joined(separator: ", "))). Name the one to run with extra_args: [\"-testPlan\", \"…\"].")
             }
-            let path = products + "/" + file
+            var path = products + "/" + file
+            if !alsoSchemes.isEmpty {
+                // Building the next scheme takes this one's unit tests out of the app they're in
+                // (SundayLoop.app/PlugIns). So each tests its own copy, which APFS makes at once and
+                // without using any space.
+                let copy = options.directory + "/.minirun/shards/" + scheme
+                try? FileManager.default.removeItem(atPath: copy)
+                try FileManager.default.createDirectory(atPath: (copy as NSString).deletingLastPathComponent, withIntermediateDirectories: true)
+                try FileManager.default.copyItem(atPath: products, toPath: copy)
+                path = copy + "/" + file
+            }
             builds.append(TestBuild(scheme: scheme, xctestrun: path, targets: TestShards.targets(xctestrun: FileManager.default.contents(atPath: path) ?? Data())))
         }
         return (builds, notes)

@@ -176,7 +176,8 @@ events, and must ignore jobs from public repos unless they're explicitly allowed
 Built with these differences:
 
 - `also_schemes` tests several schemes in the same run. Once one is built for testing, another that
-  tests the same app only has its own test bundle to build.
+  tests the same app only has its own test bundle to build. Building it takes the first one's unit tests
+  out of the app, though, so each scheme tests its own (APFS) copy of the products.
 - A shard gets a suite, not a class list for everything: in each scheme one shard is told what to *skip*,
   so tests nobody knew of still run. What ran is then compared with `xcodebuild -enumerate-tests`, on
   whichever simulator is done first. xcodebuild itself passes when it's asked for a suite that isn't there.
