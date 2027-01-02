@@ -9,6 +9,12 @@
   fewer, and it never takes one that's reserved.
 - **Test several schemes in one run.** `also_schemes` (`--also-scheme`) tests more schemes of the same
   project, such as one with only UI tests. They share the build.
+
+## 0.17.0
+
+Test runs say more about what went wrong, and a TestFlight run gets past a server error at Apple.
+Update the app and the Worker; the Worker only has new text in the skills it gives Claude.
+
 - **See the screen when a UI test fails.** `run_tests` returns a picture of the simulator as the test
   failed, for the first 3 that do. In CI the first one's path is the action's `screenshot` output, as
   for `launch`. They stay on the Mac unless your workflow uploads them.
@@ -22,6 +28,10 @@
 - **Test on an older iOS in CI.** `minirun ci test` takes `--runtime` (`runtime` in the action), as
   `launch` does. The simulator started for it is shut down afterwards, so a later job can't end up on
   that version by accident.
+- **A TestFlight run gets past a server error at Apple.** When App Store Connect answers a check
+  before the upload with HTTP 5xx, `minirun ci testflight` asks again, up to 4 more times in about a
+  minute, where one bad answer used to end the run. If it still fails, the error names the request.
+  The upload itself is still only ever sent once.
 
 ## 0.16.0
 
