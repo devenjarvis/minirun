@@ -38,6 +38,7 @@ public enum CIRun {
       --skip-testing ID        (repeatable) for test; for swift-test, a --skip
       --timeout SECONDS        --stall SECONDS
       --device UDID|NAME       (launch, test, build) a simulator to use instead of one minirun picks
+      --runtime VERSION        (launch, test) the iOS version to use, e.g. 26.0, or 26 for any 26
 
     launch: builds the app, installs it on a simulator without its data from before, launches it,
     and fails if it doesn't open or doesn't stay up. A failure leaves a screenshot and the crash report.
@@ -45,7 +46,6 @@ public enum CIRun {
       --expect-timeout SECONDS how long it may take (default 30)
       --settle SECONDS         how long the app has to stay up after that (default 5)
       --launch-arg ARG         (repeatable) an argument for the app
-      --runtime VERSION        the iOS version to use, e.g. 26.0, or 26 for any 26
       --update-from COMMIT     open this older commit's build first, then install the new one over it,
                                keeping the app's data, and open that
       --expect-old TEXT        (repeatable) what the older build has to show (default: the --expect ones)
@@ -121,7 +121,7 @@ public enum CIRun {
             case "--hook" where tool == "check_launch":
                 hook = nonEmpty(try value(flag))
                 args["hook"] = .bool(hook != nil)
-            case "--runtime" where tool == "check_launch": args["runtime"] = .string(try value(flag))
+            case "--runtime" where tool == "check_launch" || tool == "run_tests": args["runtime"] = .string(try value(flag))
             case "--stall": args["stall_seconds"] = try integer(flag)
             case "--args":
                 let text = try value(flag)

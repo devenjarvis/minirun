@@ -43,19 +43,11 @@ extension ToolRegistry {
             // Its own name also for two in the same second: the log is what a hook's answer goes by.
             let log = newLogURL("launch-" + UUID().uuidString.prefix(8).lowercased())
             return await runAsJob(args, title: "launch check \(workspace)", log: log) { [self] in try await releasingCI(workspace) {
-                let booted = Set(try await simulators().devices.filter(\.isBooted).map(\.udid))
-                // onlyOwn: this deletes the app and its data on it.
-                let (sim, note) = try await workspaceDevice(args, workspace: workspace, onlyOwn: true, waiting: { XcodeBuild.appendLog(log, $0) })
-                if let runtime = args.string("runtime"), !SimulatorPicker.runs(runtime, on: sim) {
-                    throw ToolError("\(sim.name) runs \(sim.runtimeName), not iOS \(runtime). Leave device out, or name one that does.")
+                try await withoutLeavingGuests(args, workspace: workspace) {
+                    // onlyOwn: this deletes the app and its data on it.
+                    let sim = try await workspaceDevice(args, workspace: workspace, onlyOwn: true, waiting: { XcodeBuild.appendLog(log, $0) })
+                    return try await launchCheck(args, workspace: workspace, on: sim, check: check, log: log)
                 }
-                // Left running, one with an iOS version this job asked for would be handed to the
-                // next build that asked for none.
-                let isGuest = args.string("runtime") != nil && !booted.contains(sim.udid)
-                let result: Result<ToolResult, Error>
-                do { result = .success(try await launchCheck(args, workspace: workspace, on: (sim, note), check: check, log: log)) } catch { result = .failure(error) }
-                if isGuest { await Task.detached { [self] in await shutDownGuest(sim.udid, workspace: workspace) }.value }
-                return try result.get()
             } }
         }
     }
@@ -95,17 +87,6 @@ extension ToolRegistry {
             lines = ["\(bundle) on \(place)"] + lines + [describe(output, log: log)] + [note].compactMap { $0 }
             return ToolResult([.text(lines.joined(separator: "\n"))], isError: !report.opened)
         } }
-    }
-
-    private func shutDownGuest(_ udid: String, workspace: String) async {
-        _ = try? await allocation.withLock("simulators") { () async throws -> Void in
-            // Another job of this branch may be using it by now.
-            guard await !busySimulators().contains(udid), await claims.claim(udid)?.label == workspace else { return }
-            try await Simctl.shutdown(udid)
-            await claims.release(udid)
-            await SimulatorDriver.shared.reset(udid: udid)
-            await geometry.invalidate(udid: udid)
-        }
     }
 
     /// Waits while `minirun ci` runs the workflow's script. Throws if the script failed.

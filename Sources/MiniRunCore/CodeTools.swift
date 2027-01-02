@@ -225,7 +225,11 @@ extension ToolRegistry {
             let workspace = try workspaceLabel(args)
             _ = try MacToolSupport.platform(argument: args.string("platform"), device: args.string("device"))
             let log = newLogURL("test")
-            return await runAsJob(args, title: "tests \(workspace)", log: log) { [self] in try await self.releasingCI(workspace) {
+            // Only `minirun ci test` passes a runtime, so it isn't in the schema.
+            if args.string("runtime") != nil, MacAppID.isMacDevice(args.string("device")) || (args.string("platform") ?? "ios") != "ios" {
+                throw ToolError("runtime is an iOS version, for tests on a simulator.")
+            }
+            return await runAsJob(args, title: "tests \(workspace)", log: log) { [self] in try await self.releasingCI(workspace) { try await self.withoutLeavingGuests(args, workspace: workspace) {
                 let early = try await self.earlySimulator(args, workspace: workspace, log: log, forTesting: true)
                 return try await self.whileUsingEarly(early) { try await self.withCheckout(args, log: log) { () async throws -> ToolResult in
                     var prepared = try await self.prepareBuild(args, workspace: workspace, log: log, forTesting: true, early: early)
@@ -240,7 +244,9 @@ extension ToolRegistry {
                             _ = await Task.detached { SimulatorFiles.clear(udid: sim.udid) }.value
                             return try await XcodeBuild.test(prepared.options, onlyTesting: only, skipTesting: skip)
                         }
-                        place = "\(sim.name) (\(sim.udid))"
+                        place = "\(sim.name) (\(sim.runtimeName), \(sim.udid))"
+                    } else if args.string("runtime") != nil {
+                        throw ToolError("\(prepared.options.scheme ?? "The scheme") builds for \(prepared.options.platform.rawValue), so there's no iOS version to pick.")
                     } else {
                         output = try await self.macTests.withLock("mac-ui-tests", onWait: {
                             XcodeBuild.appendLog(log, "Waiting for another macOS test run to finish: UI tests take over the Mac's mouse and keyboard, so they run one at a time…\n")
@@ -256,7 +262,7 @@ extension ToolRegistry {
                     if let note = prepared.note { text += "\n" + note }
                     return ToolResult([.text(text)], isError: !output.passed)
                 } }
-            } }
+            } } }
         }
 
         register(ToolDefinition(

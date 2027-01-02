@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Test on an older iOS in CI.** `minirun ci test` takes `--runtime` (`runtime` in the action), as
+  `launch` does. The simulator started for it is shut down afterwards, so a later job can't end up on
+  that version by accident.
+
 ## 0.16.0
 
 CI can check that an app opens, and that an update keeps its data. Update the app; the Worker only
