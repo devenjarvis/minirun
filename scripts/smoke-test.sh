@@ -126,8 +126,9 @@ echo "$out" | expect "Screenshot: /"
 fails launch '"runtime":"9"' | expect "not iOS 9"
 
 # run_tests, and the picture of a UI test that fails: of the app, with the two taps it got.
-ui_test() { run run_tests "{\"device\":\"$UDID\",\"path\":\"$ROOT/Tests/Fixtures/HelloApp\",\"scheme\":\"HelloApp\",\"only_testing\":[\"HelloAppUITests/$1\"],\"wait_seconds\":600}"; }
-ui_test TapTests | expect "HelloApp: passed on"
+ui_test() { run run_tests "{\"device\":\"$UDID\",\"path\":\"$ROOT/Tests/Fixtures/HelloApp\",\"scheme\":\"HelloApp\",\"only_testing\":[\"HelloAppUITests/$1\"],\"extra_args\":[${2:-}],\"wait_seconds\":600}"; }
+ui_test TapTests '"-test-iterations","2"' | tee /tmp/minirun-ui-test.txt | expect "HelloApp: passed on"
+expect "TapTests/testATapCounts(): passed 2 of 2, .* each on average" < /tmp/minirun-ui-test.txt
 out=$(fails ui_test FailsOnPurpose)
 echo "$out" | expect "✗ FailsOnPurpose/testFails(): .*failed on purpose"
 echo "$out" | expect "^Screenshot: /.*-test-.*-1\.jpg"
