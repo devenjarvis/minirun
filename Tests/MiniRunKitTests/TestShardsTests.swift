@@ -105,6 +105,18 @@ final class TestShardsTests: XCTestCase {
         XCTAssertEqual(ran, [test("App Tests/ReleaseTests/states()", 2.5), test("AppTests/ReleaseTests/gone()")])
     }
 
+    func testATestWithArgumentsTakesAsLongAsAllOfThem() {
+        func run(_ type: String, _ seconds: Double, _ children: [JSONValue] = []) -> JSONValue {
+            ["nodeType": .string(type), "durationInSeconds": .number(seconds), "children": .array(children)]
+        }
+        let ran = TestShards.ran(bundle([
+            ["nodeType": "Test Case", "nodeIdentifier": "Books/big(rides:)", "result": "Passed", "durationInSeconds": 32.5, "children": [run("Arguments", 9), run("Arguments", 56)]],
+            ["nodeType": "Test Case", "nodeIdentifier": "Books/twice(rides:)", "result": "Passed", "durationInSeconds": 1,
+             "children": [run("Arguments", 1, [run("Repetition", 1), run("Repetition", 1)]), run("Arguments", 1, [run("Repetition", 1), run("Repetition", 1)])]],
+        ]), scheme: "App")
+        XCTAssertEqual(ran.map(\.seconds), [65, 4])
+    }
+
     func testLostAndRepeatedTests() {
         let listed = [test("A/S/a()"), test("A/S/b()"), test("A/S/a()", scheme: "Other")]
         XCTAssertEqual(TestShards.check(listed: listed, ran: [[test("A/S/a()")], [test("A/S/b()")], [test("A/S/a()", scheme: "Other")]]).lost, [])

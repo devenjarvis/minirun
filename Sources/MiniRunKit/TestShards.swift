@@ -160,11 +160,18 @@ public enum TestShards {
             guard let id = node["nodeIdentifier"]?.stringValue, id.contains("(") || id.contains("/"), !id.hasSuffix("encountered an error") else { return }
             let result = node["result"]?.stringValue
             // How long it took says little when it didn't finish.
-            let seconds = result == "Passed" || result == "Expected Failure" ? node["durationInSeconds"]?.doubleValue : nil
+            let seconds = result == "Passed" || result == "Expected Failure" ? self.seconds(node) : nil
             found.append(Test(scheme: scheme, id: (self.target(node["nodeIdentifierURL"]?.stringValue) ?? target) + "/" + id, seconds: seconds))
         }
         for node in json["testNodes"]?.arrayValue ?? [] { visit(node, target: "") }
         return found
+    }
+
+    /// How long a test took in all. Xcode's own number is the average when it ran with several arguments
+    /// or was repeated: a test of 9s and 56s says 32s.
+    private static func seconds(_ node: JSONValue) -> Double? {
+        let runs = (node["children"]?.arrayValue ?? []).filter { ["Arguments", "Repetition"].contains($0["nodeType"]?.stringValue) }.compactMap(seconds)
+        return runs.isEmpty ? node["durationInSeconds"]?.doubleValue : runs.reduce(0, +)
     }
 
     /// "test://com.apple.xcode/App/AppTests/LoginTests/testA" → "AppTests". The bundle's name, which is

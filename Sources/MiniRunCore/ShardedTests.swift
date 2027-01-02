@@ -10,6 +10,8 @@ extension ToolRegistry {
         var device: XcodeParsing.SimDevice
         var passed = true
         var bundles: [String] = []
+        /// The bundles' tests, as xcresulttool gives them.
+        var nodes: [JSONValue] = []
         /// What each xcodebuild call ran.
         var ran: [[TestShards.Test]] = []
         /// Why it failed, when the result bundle won't say: it was stopped, or never started.
@@ -133,6 +135,7 @@ extension ToolRegistry {
                 let bundle = run.bundle(scheme: part.scheme, shard: number)
                 if let tests = await XcodeBuild.xcresult(["get", "test-results", "tests", "--path", bundle, "--compact"]) {
                     report.bundles.append(bundle)
+                    report.nodes += tests["testNodes"]?.arrayValue ?? []
                     report.ran.append(TestShards.ran(tests, scheme: part.scheme))
                 } else if result.succeeded {
                     report.passed = false
@@ -178,11 +181,12 @@ extension ToolRegistry {
             bundle = result?.succeeded == true ? merged : nil
             if bundle == nil { XcodeBuild.appendLog(run.log, "\nCouldn't merge the shards' results: \(result?.tail(1000) ?? "xcresulttool didn't start")\n") }
         }
+        // A merged bundle counts every test, but lists only one scheme's.
+        let tests: JSONValue = ["testNodes": .array(reports.flatMap(\.nodes))]
         var summary = ""
         for path in bundle.map({ [$0] }) ?? bundles {
             let totals = await XcodeBuild.xcresult(["get", "test-results", "summary", "--path", path, "--compact"])
-            let tests = await XcodeBuild.xcresult(["get", "test-results", "tests", "--path", path, "--compact"])
-            summary += (summary.isEmpty ? "" : "\n") + TestReport.text(summary: totals, tests: tests)
+            summary += (summary.isEmpty ? "" : "\n") + TestReport.text(summary: totals, tests: bundle == nil ? nil : tests)
         }
 
         // What ran against what there is. xcodebuild doesn't say when it was asked for a test it couldn't find.
@@ -237,7 +241,8 @@ extension ToolRegistry {
         if !checked.isEmpty { lines.append(checked) }
         lines.append("Result bundle\(bundle == nil && bundles.count > 1 ? "s" : ""): " + (bundle.map { [$0] } ?? bundles).joined(separator: ", "))
         lines.append("Log: \(run.log.path)")
-        let pictures = passed ? [] : await testPictures(resultBundle: bundle ?? bundles.first ?? "", log: run.log)
+        var pictures: [ToolContent] = []
+        for path in passed ? [] : bundles where pictures.isEmpty { pictures = await testPictures(resultBundle: path, log: run.log) }
         return ToolResult([.text((lines + notes).joined(separator: "\n"))] + pictures, isError: !passed)
     }
 
