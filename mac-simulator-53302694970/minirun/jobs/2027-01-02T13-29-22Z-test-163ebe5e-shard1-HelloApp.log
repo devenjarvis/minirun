@@ -1,0 +1,165 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/shards/HelloApp/HelloApp_iphonesimulator26.5-arm64.xctestrun -destination "platform=iOS Simulator,id=68804059-9539-4451-A336-97AE49DE20F9" -resultBundlePath /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/results/HelloApp-2027-01-02T13-30-45Z-shard1.xcresult "-skip-testing:HelloAppUITests/FailsOnPurpose" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 300
+
+2027-01-02 13:31:48.107 xcodebuild[24947:70573] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+Writing result bundle at path:
+	/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/results/HelloApp-2027-01-02T13-30-45Z-shard1.xcresult
+
+2027-01-02 13:31:48.166 xcodebuild[24947:70573] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2027-01-02 13:31:48.212 xcodebuild[24947:70573] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:68804059-9539-4451-A336-97AE49DE20F9, OS:26.5, name:minirun-smoke }
+{ platform:iOS Simulator, arch:x86_64, id:68804059-9539-4451-A336-97AE49DE20F9, OS:26.5, name:minirun-smoke }
+2027-01-02 13:32:18.357 xcodebuild[24947:71256]  iOSSimulator: 68804059-9539-4451-A336-97AE49DE20F9: Failed to launch app with identifier: dev.minirun.HelloAppUITests.xctrunner and options: {
+    "activate_suspended" = 1;
+    arguments =     (
+    );
+    environment =     {
+        "APP_DISTRIBUTOR_ID_OVERRIDE" = "com.apple.AppStore";
+        "CA_ASSERT_MAIN_THREAD_TRANSACTIONS" = 0;
+        "CA_DEBUG_TRANSACTIONS" = 0;
+        "DYLD_FRAMEWORK_PATH" = "/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/shards/HelloApp/Debug-iphonesimulator:/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks:/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/shards/HelloApp/Debug-iphonesimulator:/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks";
+        "DYLD_INSERT_LIBRARIES" = "/usr/lib/libRPAC.dylib:/Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/usr/lib/libMainThreadChecker.dylib:/usr/lib/libRPAC.dylib:/Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/usr/lib/libMainThreadChecker.dylib:/usr/lib/libRPAC.dylib";
+        "DYLD_LIBRARY_PATH" = "/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/shards/HelloApp/Debug-iphonesimulator:/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib:/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/shards/HelloApp/Debug-iphonesimulator:/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib";
+        "LLVM_PROFILE_FILE" = "/dev/null";
+        NSUnbufferedIO = YES;
+        "OS_ACTIVITY_DT_MODE" = YES;
+        "PERFC_ENABLE_EXTENDED_DIAGNOSTIC_FORMAT" = 1;
+        "PERFC_ENABLE_PROFILE_MODE" = 1;
+        "PERFC_RESET_INSERT_LIBRARIES" = 1;
+        "PERFC_SUPPRESS_SYSTEM_REPORTS" = 1;
+        "RUN_DESTINATION_DEVICE_NAME" = "minirun-smoke";
+        "RUN_DESTINATION_DEVICE_PLATFORM_IDENTIFIER" = "com.apple.platform.iphonesimulator";
+        "RUN_DESTINATION_DEVICE_UDID" = "68804059-9539-4451-A336-97AE49DE20F9";
+        "SQLITE_ENABLE_THREAD_ASSERTIONS" = 1;
+        "SWIFT_BACKTRACE" = "enable=no";
+        TERM = dumb;
+        "XCODE_SCHEME_NAME" = HelloApp;
+        XCTestBundleInjectPath = "/usr/lib/libRPAC.dylib:/Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/usr/lib/libMainThreadChecker.dylib:/usr/lib/libRPAC.dylib:/Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/usr/lib/libMainThreadChecker.dylib:/usr/lib/libRPAC.dylib";
+        XCTestBundlePath = "PlugIns/HelloAppUITests.xctest";
+        XCTestConfigurationFilePath = "";
+        XCTestSessionIdentifier = "34C245B2-F627-4F71-861A-28CBE0C68636";
+        "__XCODE_BUILT_PRODUCTS_DIR_PATHS" = "/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/shards/HelloApp/Debug-iphonesimulator";
+        "__XPC_DYLD_FRAMEWORK_PATH" = "/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/shards/HelloApp/Debug-iphonesimulator:/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/shards/HelloApp/Debug-iphonesimulator";
+        "__XPC_DYLD_LIBRARY_PATH" = "/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/shards/HelloApp/Debug-iphonesimulator:/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/shards/HelloApp/Debug-iphonesimulator";
+        "__XPC_LLVM_PROFILE_FILE" = "/dev/null";
+    };
+    stderr = "/dev/ttys001";
+    stdout = "/dev/ttys001";
+    "terminate_running_process" = 1;
+    "wait_for_debugger" = 1;
+} (error = Error Domain=FBSOpenApplicationServiceErrorDomain Code=1 "Simulator device failed to launch dev.minirun.HelloAppUITests.xctrunner." UserInfo={NSLocalizedDescription=Simulator device failed to launch dev.minirun.HelloAppUITests.xctrunner., NSUnderlyingError=0x9bdff2340 {Error Domain=FBSOpenApplicationServiceErrorDomain Code=1 "The request to open "dev.minirun.HelloAppUITests.xctrunner" failed." UserInfo={BSErrorCodeDescription=RequestDenied, NSLocalizedDescription=The request to open "dev.minirun.HelloAppUITests.xctrunner" failed., NSUnderlyingError=0x9bdff2850 {Error Domain=FBSOpenApplicationErrorDomain Code=6 "Application "dev.minirun.HelloAppUITests.xctrunner" is installing or uninstalling, and cannot be launched." UserInfo={BSErrorCodeDescription=Busy, NSLocalizedFailureReason=Application "dev.minirun.HelloAppUITests.xctrunner" is installing or uninstalling, and cannot be launched.}}, FBSOpenApplicationRequestID=0x496d, NSLocalizedFailureReason=The request was denied by service delegate (SBMainWorkspace) for reason: Busy ("Application "dev.minirun.HelloAppUITests.xctrunner" is installing or uninstalling, and cannot be launched").}}, NSLocalizedFailureReason=The request was denied by service delegate (SBMainWorkspace) for reason: Busy ("Application "dev.minirun.HelloAppUITests.xctrunner" is installing or uninstalling, and cannot be launched")., FBSOpenApplicationRequestID=0x496d, SimCallingSelector=launchApplicationWithID:options:pid:error:, BSErrorCodeDescription=RequestDenied})
+2027-01-02 13:32:18.394 xcodebuild[24947:70573] [MT] IDELaunchReport: f14d27872e4f3440:f14d27872e4f3440: Finished with error: Simulator device failed to launch dev.minirun.HelloAppUITests.xctrunner.
+Domain: FBSOpenApplicationServiceErrorDomain
+Code: 1
+Failure Reason: The request was denied by service delegate (SBMainWorkspace) for reason: Busy ("Application "dev.minirun.HelloAppUITests.xctrunner" is installing or uninstalling, and cannot be launched").
+User Info: {
+    BSErrorCodeDescription = RequestDenied;
+    DVTErrorCreationDateKey = "2027-01-02 13:32:18 +0000";
+    FBSOpenApplicationRequestID = 0x496d;
+    IDERunOperationFailingWorker = IDELaunchiPhoneSimulatorLauncher;
+    SimCallingSelector = "launchApplicationWithID:options:pid:error:";
+}
+--
+The request to open "dev.minirun.HelloAppUITests.xctrunner" failed.
+Domain: FBSOpenApplicationServiceErrorDomain
+Code: 1
+Failure Reason: The request was denied by service delegate (SBMainWorkspace) for reason: Busy ("Application "dev.minirun.HelloAppUITests.xctrunner" is installing or uninstalling, and cannot be launched").
+User Info: {
+    BSErrorCodeDescription = RequestDenied;
+    FBSOpenApplicationRequestID = 0x496d;
+}
+--
+The operation couldn’t be completed. Application "dev.minirun.HelloAppUITests.xctrunner" is installing or uninstalling, and cannot be launched.
+Domain: FBSOpenApplicationErrorDomain
+Code: 6
+Failure Reason: Application "dev.minirun.HelloAppUITests.xctrunner" is installing or uninstalling, and cannot be launched.
+User Info: {
+    BSErrorCodeDescription = Busy;
+}
+--
+
+2027-01-02 13:32:18.394 xcodebuild[24947:70573] [MT] IDELaunchReport: f14d27872e4f3440:f14d27872e4f3440: com.apple.dt.IDERunOperationWorkerFinished {
+    "device_identifier" = "68804059-9539-4451-A336-97AE49DE20F9";
+    "device_model" = "iPhone12,3";
+    "device_osBuild" = "26.5 (23F77)";
+    "device_osBuild_monotonic" = 2305007700;
+    "device_os_variant" = 1;
+    "device_platform" = "com.apple.platform.iphonesimulator";
+    "device_platform_family" = 2;
+    "device_reality" = 2;
+    "device_thinningType" = "iPhone12,3";
+    "device_transport" = 4;
+    "launchSession_schemeCommand" = Test;
+    "launchSession_schemeCommand_enum" = 2;
+    "launchSession_targetArch" = arm64;
+    "launchSession_targetArch_enum" = 6;
+    "operation_duration_ms" = 15649;
+    "operation_errorCode" = 1;
+    "operation_errorDomain" = FBSOpenApplicationServiceErrorDomain;
+    "operation_errorWorker" = IDELaunchiPhoneSimulatorLauncher;
+    "operation_error_reportable" = 1;
+    "operation_name" = IDERunOperationWorkerGroup;
+    "param_consoleMode" = 0;
+    "param_debugger_attachToExtensions" = 0;
+    "param_debugger_attachToXPC" = 0;
+    "param_debugger_type" = 1;
+    "param_destination_isProxy" = 0;
+    "param_destination_platform" = "com.apple.platform.iphonesimulator";
+    "param_diag_MTE_enable" = 0;
+    "param_diag_MainThreadChecker_stopOnIssue" = 0;
+    "param_diag_MallocStackLogging_enableDuringAttach" = 0;
+    "param_diag_MallocStackLogging_enableForXPC" = 0;
+    "param_diag_allowLocationSimulation" = 1;
+    "param_diag_checker_mtc_enable" = 0;
+    "param_diag_checker_tpc_enable" = 0;
+    "param_diag_gpu_frameCapture_enable" = 3;
+    "param_diag_gpu_shaderValidation_enable" = 0;
+    "param_diag_gpu_validation_enable" = 1;
+    "param_diag_guardMalloc_enable" = 0;
+    "param_diag_memoryGraphOnResourceException" = 0;
+    "param_diag_queueDebugging_enable" = 0;
+    "param_diag_runtimeProfile_generate" = 0;
+    "param_diag_sanitizer_asan_enable" = 0;
+    "param_diag_sanitizer_tsan_enable" = 0;
+    "param_diag_sanitizer_tsan_stopOnIssue" = 0;
+    "param_diag_sanitizer_ubsan_enable" = 0;
+    "param_diag_sanitizer_ubsan_stopOnIssue" = 0;
+    "param_diag_showNonLocalizedStrings" = 0;
+    "param_diag_viewDebugging_enabled" = 0;
+    "param_diag_viewDebugging_insertDylibOnLaunch" = 0;
+    "param_install_style" = 2;
+    "param_launcher_UID" = 2;
+    "param_launcher_allowDeviceSensorReplayData" = 0;
+    "param_launcher_kind" = 0;
+    "param_launcher_style" = 0;
+    "param_launcher_substyle" = 64;
+    "param_runnable_appExtensionHostRunMode" = 0;
+    "param_runnable_productType" = "com.apple.product-type.application";
+    "param_testing_launchedForTesting" = 1;
+    "param_testing_suppressSimulatorApp" = 1;
+    "param_testing_usingCLI" = 0;
+    "sdk_canonicalName" = "iphonesimulator26.5";
+    "sdk_osVersion" = "26.5";
+    "sdk_platformID" = 7;
+    "sdk_variant" = iphonesimulator;
+    "sdk_version_monotonic" = 2305008100;
+}
+
+
+*** If you believe this error represents a bug, please attach the result bundle at /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/results/HelloApp-2027-01-02T13-30-45Z-shard1.xcresult
+
+2027-01-02 13:33:04.846 xcodebuild[24947:70573] [MT] IDETestOperationsObserverDebug: 70.170 elapsed -- Testing started completed.
+2027-01-02 13:33:04.847 xcodebuild[24947:70573] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-02 13:33:04.847 xcodebuild[24947:70573] [MT] IDETestOperationsObserverDebug: 70.170 sec, +70.170 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/results/HelloApp-2027-01-02T13-30-45Z-shard1.xcresult
+
+Testing failed:
+	Simulator device failed to launch dev.minirun.HelloAppUITests.xctrunner.
+	HelloAppUITests-Runner encountered an error (Failed to install or launch the test runner. (Underlying Error: Simulator device failed to launch dev.minirun.HelloAppUITests.xctrunner. The request was denied by service delegate (SBMainWorkspace) for reason: Busy ("Application "dev.minirun.HelloAppUITests.xctrunner" is installing or uninstalling, and cannot be launched"). (Underlying Error: The request to open "dev.minirun.HelloAppUITests.xctrunner" failed. The request was denied by service delegate (SBMainWorkspace) for reason: Busy ("Application "dev.minirun.HelloAppUITests.xctrunner" is installing or uninstalling, and cannot be launched"). (Underlying Error: The operation couldn’t be completed. Application "dev.minirun.HelloAppUITests.xctrunner" is installing or uninstalling, and cannot be launched.))))
+
+** TEST EXECUTE FAILED **
+
+Testing started

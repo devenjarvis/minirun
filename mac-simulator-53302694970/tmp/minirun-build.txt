@@ -1,0 +1,9 @@
+[job_0fca6592] build and run /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp: succeeded in 1m 48s
+Built HelloApp in 72s.
+App: /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app
+Bundle id: dev.minirun.HelloApp
+Log: /Users/runner/Library/Logs/minirun/jobs/2027-01-02T13-20-54Z-build-and-run-48fa6e81.log
+Installed and launched dev.minirun.HelloApp on minirun-smoke (pid 7775).
+Simulator: minirun-smoke, UDID 68804059-9539-4451-A336-97AE49DE20F9. Pass device: "68804059-9539-4451-A336-97AE49DE20F9" on later calls so they reach this simulator.
+[image saved to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/minirun-F483263D.jpg]
+Screenshot 375x812px. Screen is 375x812 points — image pixels equal points, so use them directly for tap/swipe.

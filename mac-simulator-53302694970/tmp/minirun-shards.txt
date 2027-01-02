@@ -1,0 +1,21 @@
+[job_240a640a] tests /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp: failed in 4m 33s
+Schemes HelloApp and HelloUnitTests: FAILED on 2 simulators
+✗ 1 of 10 tests didn't run: HelloAppUITests/TapTests/testATapCounts()
+Result: Failed — 8 passed, 1 failed, 1 skipped (10 total)
+✗ HelloAppUITests-Runner encountered an error: Failed to install or launch the test runner. (Underlying Error: Simulator device failed to launch dev.minirun.HelloAppUITests.xctrunner. The request was denied by service delegate (SBMainWorkspace) for reason: Busy ("Application "dev.minirun.HelloAppUITests.xctrunner" is installing or uninstalling, and cannot be launched"). (Underlying Error: The request to open "dev.minirun.HelloAppUITests.xctrunner" failed. The request was denied by service delegate (SBMainWorkspace) for reason: Busy ("Application "dev.minirun.HelloAppUITests.xctrunner" is installing or uninstalling, and cannot be launched"). (Underlying Error: The operation couldn’t be completed. Application "dev.minirun.HelloAppUITests.xctrunner" is installing or uninstalling, and cannot be launched.)))
+Tests:
+  HelloAppUITests-Runner encountered an error: failed
+  NamedSuite/Inner/deep(): passed, <0.01s
+  NamedSuite/named(): passed, <0.01s
+  NamedSuite/each(number:): passed, <0.01s
+  NamedSuite/off(): skipped
+  outsideAnySuite(): passed, <0.01s
+  OldStyleTests/testOne(): passed, <0.01s
+  OldStyleTests/testTwo(): passed, <0.01s
+  SlowSuite/first(): passed, 12s
+  SlowSuite/second(): passed, 12s
+Built once in 82s, tested in 3m 1s:
+  1. minirun-smoke (iOS 26.5, 68804059-9539-4451-A336-97AE49DE20F9): 4 tests in 2m 12s, FAILED
+  2. minirun-smoke (minirun 2) (iOS 26.5, EE0C91D6-17BF-4CFA-8623-19D7FBFF84E2): 5 tests in 70s
+Result bundle: /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/results/HelloApp+HelloUnitTests-2027-01-02T13-30-45Z.xcresult
+Log: /Users/runner/Library/Logs/minirun/jobs/2027-01-02T13-29-22Z-test-163ebe5e.log

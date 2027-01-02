@@ -1,0 +1,48 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/shards/HelloUnitTests/HelloUnitTests_iphonesimulator26.5-arm64.xctestrun -destination "platform=iOS Simulator,id=EE0C91D6-17BF-4CFA-8623-19D7FBFF84E2" -resultBundlePath /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/results/HelloUnitTests-2027-01-02T13-30-45Z-shard2.xcresult "-skip-testing:HelloAppTests/NamedSuite" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 300
+
+2027-01-02 13:31:48.218 xcodebuild[24948:70574] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+Writing result bundle at path:
+	/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/results/HelloUnitTests-2027-01-02T13-30-45Z-shard2.xcresult
+
+2027-01-02 13:31:48.376 xcodebuild[24948:70574] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:EE0C91D6-17BF-4CFA-8623-19D7FBFF84E2, OS:26.5, name:minirun-smoke (minirun 2) }
+{ platform:iOS Simulator, arch:x86_64, id:EE0C91D6-17BF-4CFA-8623-19D7FBFF84E2, OS:26.5, name:minirun-smoke (minirun 2) }
+2027-01-02 13:31:54.753 xcodebuild[24948:70574] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2027-01-02 13:32:16.023741+0000 HelloApp[25784:73260] [xpc] unable to create XPCSession for service "com.apple.uiintelligencesupport.agent": The operation couldn’t be completed. (XPC.XPCRichError error 1.); underlying error: Underlying connection was invalidated. Reason: Connection init failed at lookup with error 3 - No such process
+Test Suite 'Selected tests' started at 2027-01-02 13:32:17.278.
+Test Suite 'HelloAppTests.xctest' started at 2027-01-02 13:32:17.278.
+Test Suite 'OldStyleTests' started at 2027-01-02 13:32:17.278.
+Test Case '-[HelloAppTests.OldStyleTests testOne]' started.
+Test Case '-[HelloAppTests.OldStyleTests testOne]' passed (0.001 seconds).
+Test Case '-[HelloAppTests.OldStyleTests testTwo]' started.
+Test Case '-[HelloAppTests.OldStyleTests testTwo]' passed (0.000 seconds).
+Test Suite 'OldStyleTests' passed at 2027-01-02 13:32:17.281.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'HelloAppTests.xctest' passed at 2027-01-02 13:32:17.282.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'Selected tests' passed at 2027-01-02 13:32:17.282.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.002 (0.004) seconds
+◇ Test run started.
+↳ Testing Library Version: 1902
+↳ Target Platform: arm64-apple-ios13.0-simulator
+◇ Suite SlowSuite started.
+◇ Test first() started.
+✔ Test first() passed after 12.074 seconds.
+◇ Test second() started.
+✔ Test second() passed after 12.005 seconds.
+✔ Suite SlowSuite passed after 24.081 seconds.
+◇ Test outsideAnySuite() started.
+✔ Test outsideAnySuite() passed after 0.001 seconds.
+✔ Test run with 3 tests in 1 suite passed after 24.082 seconds.
+2027-01-02 13:32:42.123 xcodebuild[24948:70574] [MT] IDETestOperationsObserverDebug: 46.822 elapsed -- Testing started completed.
+2027-01-02 13:32:42.124 xcodebuild[24948:70574] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-02 13:32:42.124 xcodebuild[24948:70574] [MT] IDETestOperationsObserverDebug: 46.822 sec, +46.822 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/results/HelloUnitTests-2027-01-02T13-30-45Z-shard2.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
