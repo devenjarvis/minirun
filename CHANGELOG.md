@@ -15,6 +15,10 @@
 - **Test on an older iOS in CI.** `minirun ci test` takes `--runtime` (`runtime` in the action), as
   `launch` does. The simulator started for it is shut down afterwards, so a later job can't end up on
   that version by accident.
+- **A TestFlight run gets past a server error at Apple.** When App Store Connect answers a check
+  before the upload with HTTP 5xx, `minirun ci testflight` asks again, up to 4 more times in about a
+  minute, where one bad answer used to end the run. If it still fails, the error names the request.
+  The upload itself is still only ever sent once.
 
 ## 0.16.0
 

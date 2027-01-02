@@ -48,7 +48,7 @@ private final class FakeApple: @unchecked Sendable {
     func sleep(_ seconds: TimeInterval) { lock.withLock { _slept.append(seconds); clock += seconds } }
 
     var client: AppStoreConnect {
-        AppStoreConnect(key: FakeKey.make(), sign: { _ in Data(repeating: 7, count: 64) }, send: { try self.answer($0) }, now: { self.lock.withLock { self.clock } })
+        AppStoreConnect(key: FakeKey.make(), sign: { _ in Data(repeating: 7, count: 64) }, send: { try self.answer($0) }, now: { self.lock.withLock { self.clock } }, pause: { self.sleep($0) })
     }
 
     private func answer(_ request: URLRequest) throws -> (status: Int, body: Data) {
@@ -298,7 +298,7 @@ final class AppStoreConnectConfirmAppTests: XCTestCase {
 }
 
 final class AppStoreConnectBuildNumberTests: XCTestCase {
-    private let apple = FakeApple()
+    private var apple = FakeApple()
 
     @discardableResult
     private func check(_ number: String, version: String = "1.2.0") async throws -> Set<String> {
@@ -399,6 +399,36 @@ final class AppStoreConnectBuildNumberTests: XCTestCase {
         apple.on(buildsPath, .status(403))
         let text = await message { try await check("4") }
         XCTAssertTrue(text.contains("HTTP 403"), text)
+    }
+
+    func testAServerErrorIsAskedAgain() async throws {
+        apple.on(uploadsPath, .status(500), .status(503), .json(empty))
+        _ = try await check("7")
+        XCTAssertEqual(apple.slept, [2, 5])
+        XCTAssertEqual(apple.requests.map { $0.url?.path }, [uploadsPath, uploadsPath, uploadsPath, buildsPath])
+        XCTAssertTrue(apple.requests.allSatisfy { $0.httpMethod == "GET" })
+    }
+
+    func testAServerErrorThatStaysNamesTheRequest() async {
+        for path in [uploadsPath, buildsPath] {
+            apple = FakeApple()
+            apple.on(uploadsPath, .json(empty))
+            apple.on(buildsPath, .json(empty))
+            apple.on(path, .status(500, #"{"errors": [{"detail": "An unexpected error occurred."}]}"#))
+            let text = await message { _ = try await self.check("7") }
+            XCTAssertTrue(text.contains("HTTP 500 to GET \(path), and minirun asked 5 times. Apple said: An unexpected error occurred."), text)
+            XCTAssertEqual(apple.slept, AppStoreConnect.retryDelays)
+        }
+    }
+
+    func testOnlyServerErrorsAreAskedAgain() async {
+        for status in [401, 404, 429] {
+            apple = FakeApple()
+            apple.on(uploadsPath, .status(status))
+            _ = await message { _ = try await self.check("7") }
+            XCTAssertEqual(apple.requests.count, 1, "HTTP \(status)")
+            XCTAssertEqual(apple.slept, [])
+        }
     }
 
     func testNoAnswerIsARefusal() async {
