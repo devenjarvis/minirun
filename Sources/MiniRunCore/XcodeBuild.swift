@@ -365,9 +365,11 @@ enum XcodeBuild {
 
         var summary = ""
         if FileManager.default.fileExists(atPath: bundle) {
-            async let totals = xcresult(["get", "test-results", "summary", "--path", bundle, "--compact"])
-            async let tests = xcresult(["get", "test-results", "tests", "--path", bundle, "--compact"])
-            summary = TestReport.text(summary: await totals, tests: await tests)
+            // One after the other: the first to read a new bundle makes a database in it, and a second
+            // one at the same time fails.
+            let totals = await xcresult(["get", "test-results", "summary", "--path", bundle, "--compact"])
+            let tests = await xcresult(["get", "test-results", "tests", "--path", bundle, "--compact"])
+            summary = TestReport.text(summary: totals, tests: tests)
         }
         if result.timedOut {
             // Say so first: a partial result bundle can look like a plain failure.
