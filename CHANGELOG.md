@@ -7,6 +7,9 @@
   for `launch`. They stay on the Mac unless your workflow uploads them.
 - **Each job has its own log.** Two of a kind that started in the same second wrote to one file, so
   `job_log` mixed them up.
+- **Test results say how long each test took, and how repeated runs went.** With `extra_args:
+  ["-test-iterations", "5"]` each test says how many of the 5 passed, where 10 runs of 2 tests used to
+  be "2 passed". A suite of more than 20 tests lists its slowest 5, and the ones that didn't always pass.
 
 ## 0.16.0
 

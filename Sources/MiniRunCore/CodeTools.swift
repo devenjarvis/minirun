@@ -218,7 +218,7 @@ extension ToolRegistry {
                 "only_testing": Schema.stringArray("Limit to these tests, e.g. [\"AppTests/LoginTests/testValidLogin\"]."),
                 "skip_testing": Schema.stringArray("Skip these tests."),
                 "configuration": Schema.string("Build configuration (default Debug)."),
-                "extra_args": Schema.stringArray("Extra xcodebuild arguments."),
+                "extra_args": Schema.stringArray("Extra xcodebuild arguments, e.g. [\"-test-iterations\", \"5\"] to run each test 5 times; the result says how many of the 5 passed."),
                 "timeout_seconds": Schema.integer("Stop the run after this long in all (default 1800).", minimum: 60, maximum: 7200),
                 "stall_seconds": Schema.integer("Stop the run if xcodebuild prints nothing for this long (default 300).", minimum: 60, maximum: 3600),
             ]) { a, _ in a }.merging(wait) { a, _ in a }
