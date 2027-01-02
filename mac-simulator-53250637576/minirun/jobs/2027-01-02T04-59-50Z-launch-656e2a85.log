@@ -1,0 +1,206 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild -project /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/HelloApp.xcodeproj -scheme HelloApp -configuration Debug -derivedDataPath /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData -skipPackagePluginValidation -skipMacroValidation -destination "platform=iOS Simulator,id=B638559B-0AFC-40FA-81B0-B6FADFB76162" build
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:B638559B-0AFC-40FA-81B0-B6FADFB76162, OS:26.5, name:minirun-smoke }
+{ platform:iOS Simulator, arch:x86_64, id:B638559B-0AFC-40FA-81B0-B6FADFB76162, OS:26.5, name:minirun-smoke }
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (1 target)
+    Target 'HelloApp' in project 'HelloApp' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ClangStatCache /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/HelloApp.xcodeproj
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -o /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache
+
+** BUILD SUCCEEDED **
+
+
+What the app printed:
+
+2027-01-02 05:00:04.934 HelloApp[13487:40880] void * _Nullable NSMapGet(NSMapTable * _Nonnull, const void * _Nullable): map table argument is NULL
+objc[13487]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x106810310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x106898398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+
+
+What HelloApp logged:
+2027-01-02 05:00:02.444 Df HelloApp[13487:9fb0] (libMobileGestalt.dylib) No persisted cache on this platform.
+2027-01-02 05:00:02.444 Df HelloApp[13487:9fb8] [com.apple.xpc:connection] [0x10318fec0] activating connection: mach=true listener=false peer=false name=com.apple.cfprefsd.daemon
+2027-01-02 05:00:02.449 Df HelloApp[13487:9fb8] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2027-01-02 05:00:02.449 Df HelloApp[13487:9fb8] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2027-01-02 05:00:02.449 Df HelloApp[13487:9fb8] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x103195660>
+2027-01-02 05:00:02.450 Df HelloApp[13487:9fb8] [com.apple.runningboard:connection] Initializing connection
+2027-01-02 05:00:02.450 Df HelloApp[13487:9fb8] [com.apple.runningboard:process] Removing all cached process handles
+2027-01-02 05:00:02.451 Df HelloApp[13487:9fb8] [com.apple.runningboard:connection] Creating connection to com.apple.runningboard
+2027-01-02 05:00:02.451 Df HelloApp[13487:9fb8] [com.apple.xpc:connection] [0x103954000] activating connection: mach=true listener=false peer=false name=com.apple.runningboard
+2027-01-02 05:00:02.451 Df HelloApp[13487:9fbe] [com.apple.runningboard:connection] Sending handshake request attempt #1 to server
+2027-01-02 05:00:02.452 Df HelloApp[13487:9fbb] [com.apple.BoardServices:XPCErrors] [C:1] Alloc com.apple.frontboard.systemappservices
+2027-01-02 05:00:02.453 Df HelloApp[13487:9fbb] [com.apple.xpc:connection] [0x103954280] activating connection: mach=false listener=false peer=false name=(anonymous)
+2027-01-02 05:00:02.455 Df HelloApp[13487:9fbe] [com.apple.runningboard:connection] Handshake succeeded
+2027-01-02 05:00:02.455 Df HelloApp[13487:9fbe] [com.apple.runningboard:connection] Identity resolved as app<dev.minirun.HelloApp((null))>
+2027-01-02 05:00:02.460 Df HelloApp[13487:9fb8] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x103195660>
+2027-01-02 05:00:02.462 Df HelloApp[13487:9fb8] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x1038786c0>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 511 (elapsed = 0).
+2027-01-02 05:00:02.462 Df HelloApp[13487:9fb8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UIApplicationSceneKeyboardSettings on FBSSceneSettings
+2027-01-02 05:00:02.462 Df HelloApp[13487:9fb0] [com.apple.UIKit:Application] Deactivation reason added: 10; deactivation reasons: 0 -> 1024; animating application lifecycle event: 0
+2027-01-02 05:00:02.462 Df HelloApp[13487:9fb0] [com.apple.BoardServices:Injection] activating monitor for service com.apple.frontboard.open
+2027-01-02 05:00:02.463 Df HelloApp[13487:9fb0] [com.apple.BoardServices:Injection] activating monitor for service com.apple.frontboard.workspace-service
+2027-01-02 05:00:02.464 Df HelloApp[13487:9fb0] [com.apple.FrontBoard:Common] FBSWorkspace registering source: com.apple.frontboard.systemappservices
+2027-01-02 05:00:02.465 Df HelloApp[13487:9fb8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneOcclusionSettings> on FBSSceneSettings
+2027-01-02 05:00:02.466 Df HelloApp[13487:9fb0] [com.apple.FrontBoard:Common] FBSWorkspace connected to endpoint : <BSServiceConnectionEndpoint: 0x10394c460; target: com.apple.frontboard.systemappservices; service: com.apple.frontboard.workspace-service>
+2027-01-02 05:00:02.466 Df HelloApp[13487:9fb8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneInterfaceProtectionSettings> on FBSSceneSettings
+2027-01-02 05:00:02.466 Df HelloApp[13487:9fb0] [com.apple.FrontBoard:Common] <FBSWorkspaceScenesClient:0x1038dc8c0 com.apple.frontboard.systemappservices> attempting immediate handshake from activate
+2027-01-02 05:00:02.466 Df HelloApp[13487:9fb8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneLayoutPreferencesHostSettingsExtension on FBSSceneSettings
+2027-01-02 05:00:02.466 Df HelloApp[13487:9fb8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneSafeAreaSettingsExtension on FBSSceneSettings
+2027-01-02 05:00:02.466 Df HelloApp[13487:9fb0] [com.apple.FrontBoard:Common] <FBSWorkspaceScenesClient:0x1038dc8c0 com.apple.frontboard.systemappservices> sent handshake
+2027-01-02 05:00:02.467 Df HelloApp[13487:9fb0] [com.apple.runningboard:general] Added observer for process assertions expiration warning: <_RBSExpirationWarningClient: 0x10394cd20>
+2027-01-02 05:00:02.468 Df HelloApp[13487:9fb8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneLayoutPreferenceClientSettingsExtension on FBSSceneClientSettings
+2027-01-02 05:00:02.468 Df HelloApp[13487:9fb8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UIHomeAffordanceHostSceneSettings> on FBSSceneSettings
+2027-01-02 05:00:02.468 Df HelloApp[13487:9fb8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISystemShellSceneHostingEnvironmentSettings on FBSSceneSettings
+2027-01-02 05:00:02.468 Df HelloApp[13487:9fb8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneRenderingEnvironmentSettings on FBSSceneSettings
+2027-01-02 05:00:02.469 Df HelloApp[13487:9fb8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneRenderingEnvironmentClientSettings> on FBSSceneClientSettings
+2027-01-02 05:00:02.469 Df HelloApp[13487:9fb8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneTransitioningHostSettings> on FBSSceneSettings
+2027-01-02 05:00:02.469 Df HelloApp[13487:9fb8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneFocusSystemSettings> on FBSSceneSettings
+2027-01-02 05:00:02.469 Df HelloApp[13487:9fb8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneOrientationSettingsExtension on FBSSceneSettings
+2027-01-02 05:00:02.469 Df HelloApp[13487:9fb8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneOrientationClientSettingsExtension on FBSSceneClientSettings
+2027-01-02 05:00:02.469 Df HelloApp[13487:9fb8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneWindowingControlClientSettings on FBSSceneClientSettings
+2027-01-02 05:00:02.470 Df HelloApp[13487:9fb8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingContentSizePreferenceClientSettings> on FBSSceneClientSettings
+2027-01-02 05:00:02.470 Df HelloApp[13487:9fb8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneHostingTraitCollectionPropagationSettings on FBSSceneSettings
+2027-01-02 05:00:02.470 Df HelloApp[13487:9fb8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingSheetPresentationSettings> on FBSSceneSettings
+2027-01-02 05:00:02.470 Df HelloApp[13487:9fb8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingSheetPresentationClientSettings> on FBSSceneClientSettings
+2027-01-02 05:00:02.470 Df HelloApp[13487:9fb8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingEventDeferringSettings> on FBSSceneSettings
+2027-01-02 05:00:02.471 Df HelloApp[13487:9fb8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <UIKit__UITypedKeyValueSceneSettings> on FBSSceneSettings
+2027-01-02 05:00:02.471 Df HelloApp[13487:9fb8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <UIKit__UITypedKeyValueSceneSettings> on FBSSceneClientSettings
+2027-01-02 05:00:02.471 Df HelloApp[13487:9fb8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingViewControllerPreferencePropagationClientSettings> on FBSSceneClientSettings
+2027-01-02 05:00:02.472 Df HelloApp[13487:9fb8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneZoomTransitionSettings> on FBSSceneSettings
+2027-01-02 05:00:02.473 Df HelloApp[13487:9fbf] [com.apple.FrontBoard:SceneExtension] Realizing settings extension FBSSceneSettingsCore on FBSSceneSettings
+2027-01-02 05:00:02.474 Df HelloApp[13487:9fbf] [com.apple.FrontBoard:SceneExtension] Realizing settings extension FBSSceneClientSettingsCore on FBSSceneClientSettings
+2027-01-02 05:00:02.480 Df HelloApp[13487:9fb0] [com.apple.UIKit:UIScreen] Evaluated capturing state as 0 on <UIScreen: 0x1039543c0> for initial
+2027-01-02 05:00:02.482 Df HelloApp[13487:9fb0] [com.apple.UIKit:UIScreen] Evaluated capturing state as 0 on <UIScreen: 0x1039543c0> for CADisplay KVO
+2027-01-02 05:00:02.485 Df HelloApp[13487:9fbf] [com.apple.FrontBoard:SceneExtension] UIMutableApplicationSceneSettings setting counterpart class: UIApplicationSceneSettings
+2027-01-02 05:00:02.489 Df HelloApp[13487:9fbf] [com.apple.FrontBoard:SceneExtension] UIMutableApplicationSceneClientSettings setting counterpart class: UIApplicationSceneClientSettings
+2027-01-02 05:00:02.489 Df HelloApp[13487:9fbf] [com.apple.FrontBoard:SceneExtension] Realizing settings extension FBSSceneTransitionContextCore on FBSSceneTransitionContext
+2027-01-02 05:00:02.493 Df HelloApp[13487:9fb0] [com.apple.Accessibility:AXSupportCommon] Read CategoryName: per-app = 1, category name = (null)
+2027-01-02 05:00:02.494 Df HelloApp[13487:9fb0] [com.apple.Accessibility:AXSupportCommon] Read CategoryName: per-app = 0, category name = (null)
+2027-01-02 05:00:02.566 A  HelloApp[13487:9fbb] (RunningBoardServices) didChangeInheritances
+2027-01-02 05:00:02.567 A  HelloApp[13487:9fba] (CoreFoundation) Loading Preferences From User Session CFPrefsD
+2027-01-02 05:00:03.464 Df HelloApp[13487:9fd3] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 1
+2027-01-02 05:00:03.466 Df HelloApp[13487:9fd3] [com.apple.UIKit:BackgroundTask] Ending task with identifier 1 and description: <_UIBackgroundTaskInfo: 0x1038786c0>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 511 (elapsed = 1), _expireHandler: (null)
+2027-01-02 05:00:03.468 Df HelloApp[13487:9fd3] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x103195660> (used by background task with identifier 1: <_UIBackgroundTaskInfo: 0x1038786c0>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 511 (elapsed = 1))
+2027-01-02 05:00:03.468 Df HelloApp[13487:9fd3] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x103195660> for task identifier: 1
+2027-01-02 05:00:03.469 A  HelloApp[13487:9fd1] (CoreFoundation) Updating Key-Value Observers Of Preferences
+2027-01-02 05:00:03.492 Df HelloApp[13487:9fb0] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2027-01-02 05:00:03.492 Df HelloApp[13487:9fb0] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2027-01-02 05:00:03.492 Df HelloApp[13487:9fb0] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2027-01-02 05:00:03.492 Df HelloApp[13487:9fb0] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2027-01-02 05:00:03.493 Df HelloApp[13487:9fb0] [com.apple.UIKit:Application] Deactivation reason added: 11; deactivation reasons: 1024 -> 3072; animating application lifecycle event: 0
+2027-01-02 05:00:03.496 Df HelloApp[13487:9fb0] [com.apple.UIKit:Application] Deactivation reason removed: 10; deactivation reasons: 3072 -> 2048; animating application lifecycle event: 0
+2027-01-02 05:00:03.498 Df HelloApp[13487:9fb0] [com.apple.UIKit:EventBus] Event Timing Profile for Touch: not found, path="/System/Library/EventTimingProfiles/Sim.Touch.plist"
+2027-01-02 05:00:03.498 Df HelloApp[13487:9fb0] [com.apple.UIKit:EventBus] Event Timing Profile for Pencil: not found, path="/System/Library/EventTimingProfiles/Sim.Pencil.plist"
+2027-01-02 05:00:03.498 Df HelloApp[13487:9fb0] [com.apple.UIKit:UpdateScheduler] Selected display: name=LCD (PurpleMain), id=1
+2027-01-02 05:00:03.504 Df HelloApp[13487:9fb0] [com.apple.xpc:connection] [0x103954c80] activating connection: mach=true listener=false peer=false name=com.apple.lsd.mapdb
+2027-01-02 05:00:03.574 A  HelloApp[13487:9fc8] (RunningBoardServices) didChangeInheritances
+2027-01-02 05:00:03.615 Df HelloApp[13487:9fb0] [com.apple.BoardServices:XPCErrors] [C:2] Alloc com.apple.backboard.hid-services.xpc
+2027-01-02 05:00:03.615 Df HelloApp[13487:9fb0] [com.apple.xpc:connection] [0x103954780] activating connection: mach=false listener=false peer=false name=(anonymous)
+2027-01-02 05:00:03.619 Df HelloApp[13487:9fb0] [com.apple.app_launch_measurement:ApplicationLaunch] alm_acquire_pageins_recording_assertion: acquired pageins recording assertion!
+2027-01-02 05:00:03.622 Df HelloApp[13487:9fd2] [com.apple.BackBoard:EventDelivery] BKSHIDEventDeliveryManager - connection activation
+2027-01-02 05:00:03.629 Df HelloApp[13487:9fb0] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: Persistent SceneSession Map Update, expirationHandler: <__NSGlobalBlock__: 0x1e78c84e8>
+2027-01-02 05:00:03.629 Df HelloApp[13487:9fb0] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2027-01-02 05:00:03.629 Df HelloApp[13487:9fb0] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2027-01-02 05:00:03.629 Df HelloApp[13487:9fb0] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x103b9ab20>
+2027-01-02 05:00:03.630 Df HelloApp[13487:9fb0] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x103b9ab20>
+2027-01-02 05:00:03.630 Df HelloApp[13487:9fb0] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x1074a0000>: taskID = 2, taskName = Persistent SceneSession Map Update, creationTime = 513 (elapsed = 0).
+2027-01-02 05:00:03.630 Df HelloApp[13487:9fb0] [com.apple.UIKit:Application] Deactivation reason added: 5; deactivation reasons: 2048 -> 2080; animating application lifecycle event: 1
+2027-01-02 05:00:03.631 Df HelloApp[13487:9fb0] [com.apple.UIKit:InterfaceStyle] Should send trait collection or coordinate space update, interface style 1 -> 1, <UIWindowScene: 0x1074d7e00> (34D08232-C809-4DDF-839C-75C9DD953651)
+2027-01-02 05:00:03.632 Df HelloApp[13487:9fb0] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x1074d7e00> (34D08232-C809-4DDF-839C-75C9DD953651)
+2027-01-02 05:00:03.632 Df HelloApp[13487:9fb0] [com.apple.UIKit:HomeAffordanceObservation] Initializing: <_UIHomeAffordanceSceneNotifier: 0x1075b1340>; with scene: <UIWindowScene: 0x1074d7e00>
+2027-01-02 05:00:03.632 Df HelloApp[13487:9fb0] [com.apple.BacklightServices:scenes] 0x1075a1950 setDelegate:<0x1075a1980 _UIBacklightEnvironment> hasDelegate:YES for environment:sceneID:dev.minirun.HelloApp-default
+2027-01-02 05:00:03.633 Df HelloApp[13487:9fb0] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x1074d7e00> (34D08232-C809-4DDF-839C-75C9DD953651)
+2027-01-02 05:00:03.633 Df HelloApp[13487:9fb0] [com.apple.UIKit:EventDeferring] [0x1075b1a40] Initialized with scene: <UIWindowScene: 0x1074d7e00>; behavior: <_UIEventDeferringBehavior_iOS: 0x1074d2360>; availableForProcess: 1, systemShellManagesKeyboardFocus: 1
+2027-01-02 05:00:03.636 Df HelloApp[13487:9fb0] [com.apple.BackBoard:EventDelivery] policyStatus:<BKSHIDEventDeliveryPolicyObserver: 0x103844840; process scope; status: target> was:none
+2027-01-02 05:00:03.636 Df HelloApp[13487:9fc8] [com.apple.BackBoard:EventDelivery] BKSHIDEventObserver - connection activation
+2027-01-02 05:00:03.636 Df HelloApp[13487:9fb0] [com.apple.UIKit:KeyWindow] Setting default evaluation strategy for UIUserInterfaceIdiomPhone to LastOneWins
+2027-01-02 05:00:03.636 Df HelloApp[13487:9fb0] [com.apple.UIKit:KeyWindow] Scene target of keyboard event deferring environment did change: 1; scene: UIWindowScene: 0x1074d7e00; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Adev.minirun.HelloApp-default
+2027-01-02 05:00:03.636 Df HelloApp[13487:9fb0] [com.apple.UIKit:EventDeferring] [0x1075b1a40] Scene target of event deferring environments did update: scene: 0x1074d7e00; current systemShellManagesKeyboardFocus: 1; systemShellManagesKeyboardFocusForScene: 1; eligibleForRecordRemoval: 1;
+2027-01-02 05:00:03.636 Df HelloApp[13487:9fb0] [com.apple.UIKit:KeyWindow] Scene became target of keyboard event deferring environment: UIWindowScene: 0x1074d7e00; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Adev.minirun.HelloApp-default
+2027-01-02 05:00:03.636 Df HelloApp[13487:9fb0] [com.apple.UIKit:KeyWindow] Stack[KeyWindow] 0x1075a1a40: Taking no further action for migration from LastOneWins -> SystemShellManaged as there are no scenes
+2027-01-02 05:00:03.636 Df HelloApp[13487:9fb0] [com.apple.UIKit:KeyWindow] Setting default evaluation strategy for UIUserInterfaceIdiomPhone to SystemShellManaged
+2027-01-02 05:00:03.636 Df HelloApp[13487:9fb0] [com.apple.UIKit:KeyWindow] Key window needs update: 0; currentKeyWindowScene: 0x0; evaluatedKeyWindowScene: 0x1074d7e00; currentApplicationKeyWindow: 0x0; evaluatedApplicationKeyWindow: 0x0; reason: UIWindowScene: 0x1074d7e00: Window scene became target of keyboard environment
+2027-01-02 05:00:03.637 Df HelloApp[13487:9fb0] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x1074d7e00> (34D08232-C809-4DDF-839C-75C9DD953651)
+2027-01-02 05:00:03.638 Df HelloApp[13487:9fb0] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x1074d7e00> (34D08232-C809-4DDF-839C-75C9DD953651)
+2027-01-02 05:00:03.640 Df HelloApp[13487:9fb0] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x1074d7e00> (34D08232-C809-4DDF-839C-75C9DD953651)
+2027-01-02 05:00:03.748 Df HelloApp[13487:9fb0] [com.apple.UIKit:Orientation] <UIWindowScene: 0x1074d7e00> (34D08232-C809-4DDF-839C-75C9DD953651) Scene updated orientation preferences: none -> ( Pu Ll Lr )
+2027-01-02 05:00:03.760 Df HelloApp[13487:9fb0] [com.apple.UIKit:KeyWindow] Key window API is scene-level: YES
+2027-01-02 05:00:03.761 Df HelloApp[13487:9fb0] [com.apple.UIKit:KeyWindow] UIWindowScene: 0x1074d7e00: Window became key in scene: UIWindow: 0x10397c800; contextId: 0x97599125: reason: UIWindowScene: 0x1074d7e00: Window requested to become key in scene: 0x10397c800
+2027-01-02 05:00:03.761 Df HelloApp[13487:9fb0] [com.apple.UIKit:KeyWindow] Key window needs update: 1; currentKeyWindowScene: 0x0; evaluatedKeyWindowScene: 0x1074d7e00; currentApplicationKeyWindow: 0x0; evaluatedApplicationKeyWindow: 0x10397c800; reason: UIWindowScene: 0x1074d7e00: Window requested to become key in scene: 0x10397c800
+2027-01-02 05:00:03.761 Df HelloApp[13487:9fb0] [com.apple.UIKit:KeyWindow] Window did become application key: UIWindow: 0x10397c800; contextId: 0x97599125; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Adev.minirun.HelloApp-default
+2027-01-02 05:00:03.761 Df HelloApp[13487:9fb0] [com.apple.UIKit:EventDeferring] [0x1075b1a40] Begin local event deferring requested for token: 0x103844540; environments: 1; reason: UIWindowScene: 0x1074d7e00: Begin event deferring in keyboardFocus for window: 0x10397c800
+2027-01-02 05:00:03.763 Df HelloApp[13487:9fd2] [com.apple.BackBoard:EventDelivery] policyStatus:<BKSHIDEventDeliveryPolicyObserver: 0x103844840; token: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Adev.minirun.HelloApp-default; status: ancestor> was:target
+2027-01-02 05:00:03.765 Df HelloApp[13487:9fb0] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x1074d7e00> (34D08232-C809-4DDF-839C-75C9DD953651)
+2027-01-02 05:00:03.766 Df HelloApp[13487:9fb0] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:dev.minirun.HelloApp-default  persistentID: 34D08232-C809-4DDF-839C-75C9DD953651
+2027-01-02 05:00:03.766 Df HelloApp[13487:9fb0] [com.apple.UIKit:Application] Ignoring already applied deactivation reason: 5; deactivation reasons: 2080
+2027-01-02 05:00:03.766 Df HelloApp[13487:9fb0] [com.apple.UIKit:Application] Deactivation reason added: 12; deactivation reasons: 2080 -> 6176; animating application lifecycle event: 1
+2027-01-02 05:00:03.766 Df HelloApp[13487:9fb0] [com.apple.UIKit:Application] Deactivation reason removed: 11; deactivation reasons: 6176 -> 4128; animating application lifecycle event: 1
+2027-01-02 05:00:03.767 Df HelloApp[13487:9fb0] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneIntelligenceSupportSettings> on FBSSceneSettings
+2027-01-02 05:00:03.768 Df HelloApp[13487:9fc8] [com.apple.UIIntelligenceSupport:xpc] establishing connection to agent
+2027-01-02 05:00:03.768 Df HelloApp[13487:9fb0] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x1074d7e00> (34D08232-C809-4DDF-839C-75C9DD953651)
+2027-01-02 05:00:03.769 Df HelloApp[13487:9fc8] [com.apple.xpc:session] [0x103b9b160] Session created.
+2027-01-02 05:00:03.769 Df HelloApp[13487:9fc8] [com.apple.xpc:session] [0x103b9b160] Session created from connection [0x107622d00]
+2027-01-02 05:00:03.769 Df HelloApp[13487:9fc8] [com.apple.xpc:connection] [0x107622d00] activating connection: mach=true listener=false peer=false name=com.apple.uiintelligencesupport.agent
+2027-01-02 05:00:03.769 Df HelloApp[13487:9fc8] [com.apple.xpc:connection] [0x107622d00] failed to do a bootstrap look-up: xpc_error=[3: No such process]
+2027-01-02 05:00:03.769 Df HelloApp[13487:9fc8] [com.apple.xpc:connection] [0x107622d00] invalidated after a failed init
+2027-01-02 05:00:03.769 Df HelloApp[13487:9fc8] [com.apple.xpc:session] [0x103b9b160] Session canceled.
+2027-01-02 05:00:03.774 Df HelloApp[13487:9fd3] [com.apple.UIIntelligenceSupport:xpc] agent connection cancelled (details: Underlying connection was invalidated. Reason: Connection init failed at lookup with error 3 - No such process)
+2027-01-02 05:00:03.783 A  HelloApp[13487:9fb0] (CoreFoundation) Updating Key-Value Observers Of Preferences
+2027-01-02 05:00:03.790 E  HelloApp[13487:9fc8] [com.apple.UIIntelligenceSupport:xpc] unable to create XPCSession for service "com.apple.uiintelligencesupport.agent": The operation couldn’t be completed. (XPC.XPCRichError error 1.); underlying error: Underlying connection was invalidated. Reason: Connection init failed at lookup with error 3 - No such process
+2027-01-02 05:00:03.790 Df HelloApp[13487:9fd3] [com.apple.xpc:session] [0x103b9b160] Disposing of session
+2027-01-02 05:00:03.900 Df HelloApp[13487:9fd2] [com.apple.xpc:connection] [0x107622d00] activating connection: mach=true listener=false peer=false name=com.apple.fontservicesd
+2027-01-02 05:00:04.075 Df HelloApp[13487:9fb0] [com.apple.network:activity] Create activity from XPC object <nw_activity 50:1 [E02A96E2-381F-4B48-B5A0-55049E957785] (reporting strategy default)>
+2027-01-02 05:00:04.075 Df HelloApp[13487:9fb0] [com.apple.network:activity] Create activity from XPC object <nw_activity 50:2 [C3C36A0E-B001-4313-8FD6-F1108A79C7B8] (reporting strategy default)>
+2027-01-02 05:00:04.075 Df HelloApp[13487:9fb0] [com.apple.network:activity] Set activity <nw_activity 50:1 [E02A96E2-381F-4B48-B5A0-55049E957785] (reporting strategy default)> as the global parent
+2027-01-02 05:00:04.075 Df HelloApp[13487:9fb0] [com.apple.UIKit:UpdateScheduler] Target list changed: <CADisplay:LCD PurpleMain>
+2027-01-02 05:00:04.077 Df HelloApp[13487:9fb0] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:dev.minirun.HelloApp-default  persistentID: 34D08232-C809-4DDF-839C-75C9DD953651
+2027-01-02 05:00:04.077 Df HelloApp[13487:9fb0] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x1074d7e00> (34D08232-C809-4DDF-839C-75C9DD953651)
+2027-01-02 05:00:04.077 A  HelloApp[13487:9fd3] (RunningBoardServices) didChangeInheritances
+2027-01-02 05:00:04.089 A  HelloApp[13487:9fc8] (RunningBoardServices) didChangeInheritances
+2027-01-02 05:00:04.146 Df HelloApp[13487:9fb0] [com.apple.Accessibility:AXCommon] Read Per-App on Init: Smart invert = (null)
+2027-01-02 05:00:04.148 Df HelloApp[13487:9fc8] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 2
+2027-01-02 05:00:04.191 A  HelloApp[13487:9fd3] (RunningBoardServices) didChangeInheritances
+2027-01-02 05:00:04.260 Df HelloApp[13487:9fc8] [com.apple.UIKit:BackgroundTask] Ending task with identifier 2 and description: <_UIBackgroundTaskInfo: 0x1074a0000>: taskID = 2, taskName = Persistent SceneSession Map Update, creationTime = 513 (elapsed = 0), _expireHandler: <__NSGlobalBlock__: 0x1e78c84e8>
+2027-01-02 05:00:04.260 Df HelloApp[13487:9fc8] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x103b9ab20> (used by background task with identifier 2: <_UIBackgroundTaskInfo: 0x1074a0000>: taskID = 2, taskName = Persistent SceneSession Map Update, creationTime = 513 (elapsed = 0))
+2027-01-02 05:00:04.260 Df HelloApp[13487:9fc8] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x103b9ab20> for task identifier: 2
+2027-01-02 05:00:04.263 Df HelloApp[13487:9fb0] [com.apple.UIKit:EventDeferring] [0x1075b1a40] Scene target of event deferring environments did update: scene: 0x1074d7e00; current systemShellManagesKeyboardFocus: 1; systemShellManagesKeyboardFocusForScene: 1; eligibleForRecordRemoval: 1;
+2027-01-02 05:00:04.263 Df HelloApp[13487:9fb0] [com.apple.UIKit:KeyWindow] Scene became target of keyboard event deferring environment: UIWindowScene: 0x1074d7e00; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Adev.minirun.HelloApp-default
+2027-01-02 05:00:04.269 Df HelloApp[13487:9fb0] [com.apple.FrontBoard:SceneExtension] Realizing settings extension SBUISecureRenderingSettingsExtension on FBSSceneSettings
+2027-01-02 05:00:04.270 Df HelloApp[13487:9fb0] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x1074d7e00> (34D08232-C809-4DDF-839C-75C9DD953651)
+2027-01-02 05:00:04.272 Df HelloApp[13487:9fb0] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x1074d7e00> (34D08232-C809-4DDF-839C-75C9DD953651)
+2027-01-02 05:00:04.273 Df HelloApp[13487:9fb0] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:dev.minirun.HelloApp-default  persistentID: 34D08232-C809-4DDF-839C-75C9DD953651
+2027-01-02 05:00:04.274 Df HelloApp[13487:9fb0] [com.apple.UIKit:Application] Deactivation reason removed: 12; deactivation reasons: 4128 -> 32; animating application lifecycle event: 1
+2027-01-02 05:00:04.274 Df HelloApp[13487:9fb0] [com.apple.KeyboardArbiter:Client] Send setDeactivating: N (-DeactivationReason:SuspendedEventsOnly)
+2027-01-02 05:00:04.274 Df HelloApp[13487:9fb0] [com.apple.UIKit:Application] Deactivation reason removed: 5; deactivation reasons: 32 -> 0; animating application lifecycle event: 0
+2027-01-02 05:00:04.289 Df HelloApp[13487:9fb0] [com.apple.KeyboardArbiter:Client] startConnection
+2027-01-02 05:00:04.302 Df HelloApp[13487:9fb0] [com.apple.xpc:connection] [0x1039557c0] activating connection: mach=true listener=false peer=false name=com.apple.UIKit.KeyboardManagement.hosted
+2027-01-02 05:00:04.306 Df HelloApp[13487:9fb0] [com.apple.KeyboardArbiter:Client] handleKeyboardChange: set currentKeyboard:N (wasKeyboard:N)
+2027-01-02 05:00:04.308 Df HelloApp[13487:9fb0] [com.apple.UIKit:KeyboardSceneDelegate] forceReloadInputViews
+2027-01-02 05:00:04.309 Df HelloApp[13487:9fb0] [com.apple.UIKit:KeyboardSceneDelegate] Reloading input views for key-window scene responder: <(null): 0x0; > force:Y
+2027-01-02 05:00:04.309 Df HelloApp[13487:9fb0] [com.apple.UIKit:KeyboardArbiterClientLog] isWritingToolsHandlingKeyboardTracking:Y (WT ready:Y, Arbiter ready:Y)
+2027-01-02 05:00:04.349 Df HelloApp[13487:9fb0] [com.apple.network:activity] <nw_activity 50:1 [E02A96E2-381F-4B48-B5A0-55049E957785] (global parent) (reporting strategy default) complete (reason success)> complete with reason 2 (success), duration 2293ms
+2027-01-02 05:00:04.352 Df HelloApp[13487:9fb0] [com.apple.network:activity] <nw_activity 50:2 [C3C36A0E-B001-4313-8FD6-F1108A79C7B8] (reporting strategy default) complete (reason success)> complete with reason 2 (success), duration 2296ms
+2027-01-02 05:00:04.352 Df HelloApp[13487:9fb0] [com.apple.network:activity] Unsetting the global parent activity <nw_activity 50:1 [E02A96E2-381F-4B48-B5A0-55049E957785] (global parent) (reporting strategy default) complete (reason success)>
+2027-01-02 05:00:04.353 Df HelloApp[13487:9fb0] [com.apple.network:activity] Unset the global parent activity
+2027-01-02 05:00:04.353 Df HelloApp[13487:9fb0] [com.apple.app_launch_measurement:ApplicationLaunch] alm_release_pageins_recording_assertion: releasing pageins recording assertion
+2027-01-02 05:00:04.721 Df HelloApp[13487:9fd2] [com.apple.launchservices:db] NotifyToken::RegisterDispatch(com.apple.LaunchServices.database) fired for session key LSSessionKey(system: 0 uid: 501)
+2027-01-02 05:00:04.772 Df HelloApp[13487:9fb0] (Foundation) void * _Nullable NSMapGet(NSMapTable * _Nonnull, const void * _Nullable): map table argument is NULL
+2027-01-02 05:00:04.846 Df HelloApp[13487:9fb0] [com.apple.BackBoard:Display] [FBSDisplaySource 1-1] silently connecting raw configuration: <FBSDisplayConfiguration: 0x1038ec700; Main; mode: "375x812@3x 60Hz p3 SDR">

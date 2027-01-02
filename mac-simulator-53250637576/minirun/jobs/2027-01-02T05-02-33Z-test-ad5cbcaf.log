@@ -1,0 +1,442 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild -project /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/HelloApp.xcodeproj -scheme HelloUnitTests -configuration Debug -derivedDataPath /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData -skipPackagePluginValidation -skipMacroValidation -destination "platform=iOS Simulator,id=B638559B-0AFC-40FA-81B0-B6FADFB76162" build-for-testing
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:B638559B-0AFC-40FA-81B0-B6FADFB76162, OS:26.5, name:minirun-smoke }
+{ platform:iOS Simulator, arch:x86_64, id:B638559B-0AFC-40FA-81B0-B6FADFB76162, OS:26.5, name:minirun-smoke }
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (2 targets)
+    Target 'HelloAppTests' in project 'HelloApp'
+        ➜ Explicit dependency on target 'HelloApp' in project 'HelloApp'
+    Target 'HelloApp' in project 'HelloApp' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 784879aa4f740326e2f792705d3a7f39
+Build description path: /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/XCBuildData/784879aa4f740326e2f792705d3a7f39.xcbuilddata
+ClangStatCache /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/HelloApp.xcodeproj
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -o /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache
+
+WriteAuxiliaryFile /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/empty-HelloAppTests.plist (in target 'HelloAppTests' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    write-file /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/empty-HelloAppTests.plist
+
+WriteAuxiliaryFile /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests_const_extract_protocols.json (in target 'HelloAppTests' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    write-file /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests.SwiftFileList (in target 'HelloAppTests' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    write-file /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests.SwiftConstValuesFileList (in target 'HelloAppTests' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    write-file /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests.LinkFileList (in target 'HelloAppTests' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    write-file /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests-OutputFileMap.json (in target 'HelloAppTests' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    write-file /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests-OutputFileMap.json
+
+WriteAuxiliaryFile /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/HelloAppTests.hmap (in target 'HelloAppTests' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    write-file /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/HelloAppTests.hmap
+
+WriteAuxiliaryFile /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/HelloAppTests.DependencyStaticMetadataFileList (in target 'HelloAppTests' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    write-file /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/HelloAppTests.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/HelloAppTests.DependencyMetadataFileList (in target 'HelloAppTests' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    write-file /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/HelloAppTests.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/HelloAppTests-project-headers.hmap (in target 'HelloAppTests' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    write-file /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/HelloAppTests-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/HelloAppTests-own-target-headers.hmap (in target 'HelloAppTests' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    write-file /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/HelloAppTests-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/HelloAppTests-generated-files.hmap (in target 'HelloAppTests' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    write-file /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/HelloAppTests-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/HelloAppTests-all-target-headers.hmap (in target 'HelloAppTests' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    write-file /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/HelloAppTests-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/HelloAppTests-all-non-framework-target-headers.hmap (in target 'HelloAppTests' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    write-file /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/HelloAppTests-all-non-framework-target-headers.hmap
+
+MkDir /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/PlugIns (in target 'HelloApp' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    /bin/mkdir -p /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/PlugIns
+
+MkDir /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/PlugIns/HelloAppTests.xctest (in target 'HelloAppTests' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    /bin/mkdir -p /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/PlugIns/HelloAppTests.xctest
+
+MkDir /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/Frameworks (in target 'HelloApp' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    /bin/mkdir -p /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/Frameworks
+
+ProcessInfoPlistFile /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/Info.plist /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloApp.build/empty-HelloApp.plist (in target 'HelloApp' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    builtin-infoPlistUtility /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloApp.build/empty-HelloApp.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -o /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/Info.plist
+
+Copy /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/Frameworks/libXCTestSwiftSupport.dylib /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib (in target 'HelloApp' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/Frameworks
+
+Copy /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/Frameworks/libXCTestBundleInject.dylib /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestBundleInject.dylib (in target 'HelloApp' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestBundleInject.dylib /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/Frameworks
+
+Copy /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/Frameworks/XCUnit.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCUnit.framework (in target 'HelloApp' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCUnit.framework /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/Frameworks
+
+Copy /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/Frameworks/XCUIAutomation.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework (in target 'HelloApp' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/Frameworks
+
+Copy /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/Frameworks/XCTestSupport.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestSupport.framework (in target 'HelloApp' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestSupport.framework /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/Frameworks
+
+Copy /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/Frameworks/XCTestCore.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework (in target 'HelloApp' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/Frameworks
+
+Copy /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/Frameworks/XCTest.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework (in target 'HelloApp' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/Frameworks
+
+Copy /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/Frameworks/XCTAutomationSupport.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework (in target 'HelloApp' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/Frameworks
+
+Copy /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/Frameworks/Testing.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework (in target 'HelloApp' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/Frameworks
+
+CopySwiftLibs /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app (in target 'HelloApp' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/HelloApp.debug.dylib --scan-folder /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/Frameworks --scan-folder /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/PlugIns --scan-folder /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/SystemExtensions --scan-folder /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/Extensions --platform iphonesimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.7rNjC9/Metal.xctoolchain --toolchain /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloApp.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+SwiftDriver HelloAppTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'HelloAppTests' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    builtin-SwiftDriver -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name HelloAppTests -Onone @/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -parse-as-library -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/HelloAppTests-generated-files.hmap -Xcc -I/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/HelloAppTests-own-target-headers.hmap -Xcc -I/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/HelloAppTests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/HelloAppTests-project-headers.hmap -Xcc -I/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests-Swift.h -working-directory /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp -experimental-emit-module-separately -disable-cmo
+
+ProcessInfoPlistFile /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/PlugIns/HelloAppTests.xctest/Info.plist /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/empty-HelloAppTests.plist (in target 'HelloAppTests' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    builtin-infoPlistUtility /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/empty-HelloAppTests.plist -producttype com.apple.product-type.bundle.unit-test -expandbuildsettings -format binary -platform iphonesimulator -o /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/PlugIns/HelloAppTests.xctest/Info.plist
+
+SwiftExplicitDependencyCompileModuleFromInterface arm64 /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/Testing-MCMLJ79IBCL2.swiftmodule
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ HelloAppTests (in target 'HelloAppTests' from project 'HelloApp')
+
+SwiftCompile normal arm64 /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/HelloAppTests/ShardedTests.swift (in target 'HelloAppTests' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    
+
+SwiftCompile normal arm64 Compiling\ ShardedTests.swift /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/HelloAppTests/ShardedTests.swift (in target 'HelloAppTests' from project 'HelloApp')
+SwiftCompile normal arm64 /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/HelloAppTests/ShardedTests.swift (in target 'HelloAppTests' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for HelloAppTests (in target 'HelloAppTests' from project 'HelloApp')
+
+SwiftDriver\ Compilation\ Requirements HelloAppTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'HelloAppTests' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name HelloAppTests -Onone @/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -parse-as-library -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/HelloAppTests-generated-files.hmap -Xcc -I/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/HelloAppTests-own-target-headers.hmap -Xcc -I/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/HelloAppTests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/HelloAppTests-project-headers.hmap -Xcc -I/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests-Swift.h -working-directory /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp -experimental-emit-module-separately -disable-cmo
+
+SwiftMergeGeneratedHeaders /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/DerivedSources/HelloAppTests-Swift.h /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests-Swift.h (in target 'HelloAppTests' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    builtin-swiftHeaderTool -arch arm64 /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests-Swift.h -o /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/DerivedSources/HelloAppTests-Swift.h
+
+Copy /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppTests.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests.swiftmodule (in target 'HelloAppTests' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests.swiftmodule /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppTests.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppTests.swiftmodule/arm64-apple-ios-simulator.swiftdoc /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests.swiftdoc (in target 'HelloAppTests' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests.swiftdoc /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppTests.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppTests.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests.abi.json (in target 'HelloAppTests' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests.abi.json /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppTests.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests.swiftsourceinfo (in target 'HelloAppTests' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests.swiftsourceinfo /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloAppTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+SwiftDriverJobDiscovery normal arm64 Compiling ShardedTests.swift (in target 'HelloAppTests' from project 'HelloApp')
+
+SwiftDriver\ Compilation HelloAppTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'HelloAppTests' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    builtin-Swift-Compilation -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name HelloAppTests -Onone @/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -parse-as-library -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/HelloAppTests-generated-files.hmap -Xcc -I/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/HelloAppTests-own-target-headers.hmap -Xcc -I/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/HelloAppTests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/HelloAppTests-project-headers.hmap -Xcc -I/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests-Swift.h -working-directory /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp -experimental-emit-module-separately -disable-cmo
+
+Ld /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/PlugIns/HelloAppTests.xctest/HelloAppTests normal (in target 'HelloAppTests' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -bundle -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -O0 -L/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator -L/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -filelist /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -bundle_loader /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/HelloApp -Xlinker -object_path_lto -Xlinker /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests.swiftmodule @/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests-linker-args.resp -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/HelloApp.debug.dylib -Xlinker -no_adhoc_codesign -o /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/PlugIns/HelloAppTests.xctest/HelloAppTests
+
+CopySwiftLibs /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/PlugIns/HelloAppTests.xctest (in target 'HelloAppTests' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/PlugIns/HelloAppTests.xctest/HelloAppTests --scan-folder /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/PlugIns/HelloAppTests.xctest/Frameworks --scan-folder /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/PlugIns/HelloAppTests.xctest/PlugIns --scan-folder /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/PlugIns/HelloAppTests.xctest/SystemExtensions --scan-folder /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/PlugIns/HelloAppTests.xctest/Extensions --platform iphonesimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.7rNjC9/Metal.xctoolchain --toolchain /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/PlugIns/HelloAppTests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+ExtractAppIntentsMetadata (in target 'HelloAppTests' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.7rNjC9/Metal.xctoolchain --module-name HelloAppTests --sdk-root /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk --xcode-version 17F113 --platform-family iOS --deployment-target 17.0 --bundle-identifier dev.minirun.HelloAppTests --output /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/PlugIns/HelloAppTests.xctest --target-triple arm64-apple-ios17.0-simulator --binary-file /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/PlugIns/HelloAppTests.xctest/HelloAppTests --dependency-file /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests_dependency_info.dat --stringsdata-file /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests.SwiftFileList --metadata-file-list /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/HelloAppTests.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/HelloAppTests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/Objects-normal/arm64/HelloAppTests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2027-01-02 05:03:44.226 appintentsmetadataprocessor[21022:60473] Starting appintentsmetadataprocessor export
+2027-01-02 05:03:44.231 appintentsmetadataprocessor[21022:60473] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+AppIntentsSSUTraining (in target 'HelloAppTests' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/PlugIns/HelloAppTests.xctest/Info.plist --temp-dir-path /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/ssu --bundle-id dev.minirun.HelloAppTests --product-path /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/PlugIns/HelloAppTests.xctest --extracted-metadata-path /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/PlugIns/HelloAppTests.xctest/Metadata.appintents --metadata-file-list /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Intermediates.noindex/HelloApp.build/Debug-iphonesimulator/HelloAppTests.build/HelloAppTests.DependencyMetadataFileList --source-file /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/PlugIns/HelloAppTests.xctest/Info.plist --archive-ssu-assets
+2027-01-02 05:03:44.302 appintentsnltrainingprocessor[21062:60554] Parsing options for appintentsnltrainingprocessor
+2027-01-02 05:03:44.303 appintentsnltrainingprocessor[21062:60554] Starting AppIntents SSU YAML Generation
+2027-01-02 05:03:44.326 appintentsnltrainingprocessor[21062:60554] No AppShortcuts found - Skipping.
+
+CodeSign /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/PlugIns/HelloAppTests.xctest (in target 'HelloAppTests' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/PlugIns/HelloAppTests.xctest
+
+RegisterExecutionPolicyException /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/PlugIns/HelloAppTests.xctest (in target 'HelloAppTests' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    builtin-RegisterExecutionPolicyException /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/PlugIns/HelloAppTests.xctest
+
+Touch /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/PlugIns/HelloAppTests.xctest (in target 'HelloAppTests' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    /usr/bin/touch -c /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app/PlugIns/HelloAppTests.xctest
+
+Validate /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app (in target 'HelloApp' from project 'HelloApp')
+    cd /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp
+    builtin-validationUtility /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app -shallow-bundle -infoplist-subpath Info.plist
+
+** TEST BUILD SUCCEEDED **
+
+
+Built in 70s. Testing on 2 simulators:
+  1. minirun-smoke (B638559B-0AFC-40FA-81B0-B6FADFB76162)
+  2. minirun-smoke (minirun 2) (DFBC716F-3397-4A28-9D8B-A2C6BC018293)
+
+===== Shard 2 of 2, minirun-smoke (minirun 2): passed in 62s =====
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/shards/HelloUnitTests/HelloUnitTests_iphonesimulator26.5-arm64.xctestrun -destination "platform=iOS Simulator,id=DFBC716F-3397-4A28-9D8B-A2C6BC018293" -resultBundlePath /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/results/HelloUnitTests-2027-01-02T05-03-44Z-shard2.xcresult "-skip-testing:HelloAppTests/NamedSuite" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 300
+
+2027-01-02 05:04:45.995 xcodebuild[22338:64118] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+Writing result bundle at path:
+	/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/results/HelloUnitTests-2027-01-02T05-03-44Z-shard2.xcresult
+
+2027-01-02 05:04:46.022 xcodebuild[22338:64118] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:DFBC716F-3397-4A28-9D8B-A2C6BC018293, OS:26.5, name:minirun-smoke (minirun 2) }
+{ platform:iOS Simulator, arch:x86_64, id:DFBC716F-3397-4A28-9D8B-A2C6BC018293, OS:26.5, name:minirun-smoke (minirun 2) }
+2027-01-02 05:04:49.342 xcodebuild[22338:64118] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2027-01-02 05:05:06.622688+0000 HelloApp[23195:67589] [xpc] unable to create XPCSession for service "com.apple.uiintelligencesupport.agent": The operation couldn’t be completed. (XPC.XPCRichError error 1.); underlying error: Underlying connection was invalidated. Reason: Connection init failed at lookup with error 3 - No such process
+Test Suite 'Selected tests' started at 2027-01-02 05:05:07.786.
+Test Suite 'HelloAppTests.xctest' started at 2027-01-02 05:05:07.787.
+Test Suite 'OldStyleTests' started at 2027-01-02 05:05:07.787.
+Test Case '-[HelloAppTests.OldStyleTests testOne]' started.
+Test Case '-[HelloAppTests.OldStyleTests testOne]' passed (0.002 seconds).
+Test Case '-[HelloAppTests.OldStyleTests testTwo]' started.
+Test Case '-[HelloAppTests.OldStyleTests testTwo]' passed (0.001 seconds).
+Test Suite 'OldStyleTests' passed at 2027-01-02 05:05:07.791.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.002 (0.004) seconds
+Test Suite 'HelloAppTests.xctest' passed at 2027-01-02 05:05:07.791.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.002 (0.004) seconds
+Test Suite 'Selected tests' passed at 2027-01-02 05:05:07.791.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.002 (0.005) seconds
+◇ Test run started.
+↳ Testing Library Version: 1902
+↳ Target Platform: arm64-apple-ios13.0-simulator
+◇ Suite SlowSuite started.
+◇ Test first() started.
+✔ Test first() passed after 12.084 seconds.
+◇ Test second() started.
+✔ Test second() passed after 12.002 seconds.
+✔ Suite SlowSuite passed after 24.088 seconds.
+◇ Test outsideAnySuite() started.
+✔ Test outsideAnySuite() passed after 0.001 seconds.
+✔ Test run with 3 tests in 1 suite passed after 24.089 seconds.
+2027-01-02 05:05:33.060 xcodebuild[22338:64118] [MT] IDETestOperationsObserverDebug: 43.692 elapsed -- Testing started completed.
+2027-01-02 05:05:33.061 xcodebuild[22338:64118] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-02 05:05:33.061 xcodebuild[22338:64118] [MT] IDETestOperationsObserverDebug: 43.692 sec, +43.692 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/results/HelloUnitTests-2027-01-02T05-03-44Z-shard2.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+
+===== Shard 1 of 2, minirun-smoke: passed in 2m 17s =====
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/shards/HelloApp/HelloApp_iphonesimulator26.5-arm64.xctestrun -destination "platform=iOS Simulator,id=B638559B-0AFC-40FA-81B0-B6FADFB76162" -resultBundlePath /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/results/HelloApp-2027-01-02T05-03-44Z-shard1.xcresult "-skip-testing:HelloAppUITests/FailsOnPurpose" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 300
+
+2027-01-02 05:04:46.027 xcodebuild[22339:64119] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+Writing result bundle at path:
+	/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/results/HelloApp-2027-01-02T05-03-44Z-shard1.xcresult
+
+2027-01-02 05:04:46.047 xcodebuild[22339:64119] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:B638559B-0AFC-40FA-81B0-B6FADFB76162, OS:26.5, name:minirun-smoke }
+{ platform:iOS Simulator, arch:x86_64, id:B638559B-0AFC-40FA-81B0-B6FADFB76162, OS:26.5, name:minirun-smoke }
+2027-01-02 05:04:49.343 xcodebuild[22339:64119] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2027-01-02 05:05:06.107374+0000 HelloAppUITests-Runner[23194:66258] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2027-01-02 05:05:08.774.
+Test Suite 'HelloAppUITests.xctest' started at 2027-01-02 05:05:08.775.
+Test Suite 'TapTests' started at 2027-01-02 05:05:08.776.
+Test Case '-[HelloAppUITests.TapTests testATapCounts]' started.
+    t =     0.00s Start Test at 2027-01-02 05:05:08.777
+    t =     0.26s Set Up
+    t =     0.27s Open dev.minirun.HelloApp
+    t =     0.27s     Launch dev.minirun.HelloApp
+2027-01-02 05:05:11.540 xcodebuild[22339:64119] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:05:11.540 xcodebuild[22339:64119] [MT] IDELaunchParametersSnapshot: no debugger version
+objc[23194]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x1088e4310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x10898c398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =    15.93s         Setting up automation session
+    t =    17.55s         Wait for dev.minirun.HelloApp to idle
+    t =    19.32s Tap "tapButton" Button
+    t =    19.32s     Wait for dev.minirun.HelloApp to idle
+    t =    19.33s     Find the "tapButton" Button
+    t =    19.55s     Check for interrupting elements affecting "tapButton" Button
+    t =    19.63s     Synthesize event
+    t =    19.96s     Wait for dev.minirun.HelloApp to idle
+    t =    19.98s Waiting 10.0s for "Taps: 1" StaticText to exist
+    t =    21.03s     Checking `Expect predicate `existsNoRetry == 1` for object "Taps: 1" StaticText`
+    t =    21.03s         Checking existence of `"Taps: 1" StaticText`
+    t =    21.05s Tear Down
+Test Case '-[HelloAppUITests.TapTests testATapCounts]' passed (21.359 seconds).
+Test Suite 'TapTests' passed at 2027-01-02 05:05:30.137.
+	 Executed 1 test, with 0 failures (0 unexpected) in 21.359 (21.361) seconds
+Test Suite 'HelloAppUITests.xctest' passed at 2027-01-02 05:05:30.137.
+	 Executed 1 test, with 0 failures (0 unexpected) in 21.359 (21.362) seconds
+Test Suite 'Selected tests' passed at 2027-01-02 05:05:30.138.
+	 Executed 1 test, with 0 failures (0 unexpected) in 21.359 (21.364) seconds
+2027-01-02 05:05:30.665 xcodebuild[22339:64119] [MT] IDETestOperationsObserverDebug: 41.295 elapsed -- Testing started completed.
+2027-01-02 05:05:30.665 xcodebuild[22339:64119] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-02 05:05:30.665 xcodebuild[22339:64119] [MT] IDETestOperationsObserverDebug: 41.295 sec, +41.295 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/results/HelloApp-2027-01-02T05-03-44Z-shard1.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+
+===== Shard 1 of 2, minirun-smoke: passed in 2m 17s =====
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/shards/HelloUnitTests/HelloUnitTests_iphonesimulator26.5-arm64.xctestrun -destination "platform=iOS Simulator,id=B638559B-0AFC-40FA-81B0-B6FADFB76162" -resultBundlePath /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/results/HelloUnitTests-2027-01-02T05-03-44Z-shard1.xcresult "-only-testing:HelloAppTests/NamedSuite" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 300
+
+2027-01-02 05:05:36.101 xcodebuild[24342:69319] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+Writing result bundle at path:
+	/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/results/HelloUnitTests-2027-01-02T05-03-44Z-shard1.xcresult
+
+2027-01-02 05:05:36.125 xcodebuild[24342:69319] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:B638559B-0AFC-40FA-81B0-B6FADFB76162, OS:26.5, name:minirun-smoke }
+{ platform:iOS Simulator, arch:x86_64, id:B638559B-0AFC-40FA-81B0-B6FADFB76162, OS:26.5, name:minirun-smoke }
+2027-01-02 05:05:38.857 xcodebuild[24342:69319] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2027-01-02 05:05:52.054148+0000 HelloApp[24899:70669] [Default] Unable to initialize test bundle from file:///Users/runner/Library/Developer/CoreSimulator/Devices/B638559B-0AFC-40FA-81B0-B6FADFB76162/data/Library/Caches/com.apple.containermanagerd/Dead/temp.i9Lr7r/ABF4251C-380F-47BD-8BA1-4A00D3A80745/HelloApp.app/PlugIns/HelloAppTests.xctest
+2027-01-02 05:05:52.054561+0000 HelloApp[24899:70669] [Default] Failed to load test bundle from file:///Users/runner/Library/Developer/CoreSimulator/Devices/B638559B-0AFC-40FA-81B0-B6FADFB76162/data/Library/Caches/com.apple.containermanagerd/Dead/temp.i9Lr7r/ABF4251C-380F-47BD-8BA1-4A00D3A80745/HelloApp.app/PlugIns/HelloAppTests.xctest: (null)
+2027-01-02 05:05:52.667926+0000 HelloApp[24899:72766] [xpc] unable to create XPCSession for service "com.apple.uiintelligencesupport.agent": The operation couldn’t be completed. (XPC.XPCRichError error 1.); underlying error: Underlying connection was invalidated. Reason: Connection init failed at lookup with error 3 - No such process
+2027-01-02 05:05:52.894337+0000 HelloApp[24899:70669] [Default] Failed to create a bundle instance representing '/Users/runner/Library/Developer/CoreSimulator/Devices/B638559B-0AFC-40FA-81B0-B6FADFB76162/data/Library/Caches/com.apple.containermanagerd/Dead/temp.i9Lr7r/ABF4251C-380F-47BD-8BA1-4A00D3A80745/HelloApp.app/PlugIns/HelloAppTests.xctest'. Check that the bundle exists on disk.
+
+
+*** If you believe this error represents a bug, please attach the result bundle at /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/results/HelloUnitTests-2027-01-02T05-03-44Z-shard1.xcresult
+
+2027-01-02 05:06:18.524 xcodebuild[24342:69319] [MT] IDETestOperationsObserverDebug: 39.653 elapsed -- Testing started completed.
+2027-01-02 05:06:18.524 xcodebuild[24342:69319] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-02 05:06:18.524 xcodebuild[24342:69319] [MT] IDETestOperationsObserverDebug: 39.653 sec, +39.653 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/results/HelloUnitTests-2027-01-02T05-03-44Z-shard1.xcresult
+
+Testing failed:
+	HelloApp (24899) encountered an error (Failed to create a bundle instance representing '/Users/runner/Library/Developer/CoreSimulator/Devices/B638559B-0AFC-40FA-81B0-B6FADFB76162/data/Library/Caches/com.apple.containermanagerd/Dead/temp.i9Lr7r/ABF4251C-380F-47BD-8BA1-4A00D3A80745/HelloApp.app/PlugIns/HelloAppTests.xctest'. Check that the bundle exists on disk.)
+
+** TEST EXECUTE FAILED **
+
+Testing started
+
+===== Shard 1 of 2, minirun-smoke: passed in 2m 17s =====
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/shards/HelloUnitTests/HelloUnitTests_iphonesimulator26.5-arm64.xctestrun -destination "platform=iOS Simulator,id=B638559B-0AFC-40FA-81B0-B6FADFB76162" -resultBundlePath /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/results/HelloUnitTests-2027-01-02T05-03-44Z-shard1.xcresult "-only-testing:HelloAppTests/NamedSuite" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 300
+
+2027-01-02 05:06:31.089 xcodebuild[27041:76226] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+Writing result bundle at path:
+	/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/results/HelloUnitTests-2027-01-02T05-03-44Z-shard1.xcresult
+
+2027-01-02 05:06:31.125 xcodebuild[27041:76226] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:B638559B-0AFC-40FA-81B0-B6FADFB76162, OS:26.5, name:minirun-smoke }
+{ platform:iOS Simulator, arch:x86_64, id:B638559B-0AFC-40FA-81B0-B6FADFB76162, OS:26.5, name:minirun-smoke }
+2027-01-02 05:06:32.133 xcodebuild[27041:76226] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2027-01-02 05:06:33.174 xcodebuild[27041:76226] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2027-01-02 05:06:46.706275+0000 HelloApp[27219:77624] [xpc] unable to create XPCSession for service "com.apple.uiintelligencesupport.agent": The operation couldn’t be completed. (XPC.XPCRichError error 1.); underlying error: Underlying connection was invalidated. Reason: Connection init failed at lookup with error 3 - No such process
+Test Suite 'Selected tests' started at 2027-01-02 05:06:47.568.
+Test Suite 'HelloAppTests.xctest' started at 2027-01-02 05:06:47.568.
+Test Suite 'HelloAppTests.xctest' passed at 2027-01-02 05:06:47.569.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'Selected tests' passed at 2027-01-02 05:06:47.570.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.002) seconds
+◇ Test run started.
+↳ Testing Library Version: 1902
+↳ Target Platform: arm64-apple-ios13.0-simulator
+◇ Suite "A suite by another name" started.
+◇ Test "By another name too" started.
+✔ Test "By another name too" passed after 0.001 seconds.
+◇ Test each(number:) started.
+◇ Test case passing 1 argument number → 1 to each(number:) started.
+​◇ Test case passing 1 argument number → 2 to each(number:) started.
+​◇ Test case passing 1 argument number → 3 to each(number:) started.
+​✔ Test each(number:) with 3 test cases passed after 0.044 seconds.
+​➜ Test off() skipped: "so it's skipped"
+​◇ Suite Inner started.
+◇ Test deep() started.
+✔ Test deep() passed after 0.001 seconds.
+✔ Suite Inner passed after 0.001 seconds.
+✔ Suite "A suite by another name" passed after 0.047 seconds.
+✔ Test run with 4 tests in 2 suites passed after 0.047 seconds.
+2027-01-02 05:06:48.373 xcodebuild[27041:76226] [MT] IDETestOperationsObserverDebug: 16.111 elapsed -- Testing started completed.
+2027-01-02 05:06:48.373 xcodebuild[27041:76226] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-02 05:06:48.373 xcodebuild[27041:76226] [MT] IDETestOperationsObserverDebug: 16.111 sec, +16.111 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/results/HelloUnitTests-2027-01-02T05-03-44Z-shard1.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

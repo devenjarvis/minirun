@@ -1,0 +1,20 @@
+[job_95b22b1c] tests /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp: succeeded in 1m 56s
+Schemes HelloApp and HelloUnitTests: passed on 2 simulators
+Result: Passed — 9 passed, 0 failed, 1 skipped (10 total)
+Tests:
+  NamedSuite/Inner/deep(): passed, <0.01s
+  NamedSuite/named(): passed, <0.01s
+  NamedSuite/each(number:): passed, <0.01s
+  NamedSuite/off(): skipped
+  TapTests/testATapCounts(): passed, 19s
+  outsideAnySuite(): passed, <0.01s
+  OldStyleTests/testOne(): passed, <0.01s
+  OldStyleTests/testTwo(): passed, <0.01s
+  SlowSuite/first(): passed, 12s
+  SlowSuite/second(): passed, 12s
+Built once in 25s, tested in 1m 30s:
+  1. minirun-smoke (iOS 26.5, B638559B-0AFC-40FA-81B0-B6FADFB76162): 5 tests in 64s
+  2. minirun-smoke (minirun 2) (iOS 26.5, DFBC716F-3397-4A28-9D8B-A2C6BC018293): 5 tests in 50s
+All 10 tests Xcode lists for this build ran.
+Result bundle: /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/results/HelloApp+HelloUnitTests-2027-01-02T05-07-18Z.xcresult
+Log: /Users/runner/Library/Logs/minirun/jobs/2027-01-02T05-06-52Z-test-2599c0eb.log

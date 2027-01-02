@@ -1,0 +1,7 @@
+[job_5bb5f056] boot simulator for smoke/second: succeeded in 69s
+Booted minirun-smoke (minirun 3) (iOS 26.5).
+Created minirun-smoke (minirun 3) from the template minirun-smoke (minirun template) because every minirun-smoke was in use.
+Reserved for smoke/second.
+Simulator: minirun-smoke (minirun 3), UDID 409EAD7C-C2DB-4EF4-B595-EFF7F091D700. Pass device: "409EAD7C-C2DB-4EF4-B595-EFF7F091D700" on later calls so they reach this simulator.
+[image saved to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/minirun-E2631F6A.jpg]
+Screenshot 375x812px.

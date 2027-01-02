@@ -1,0 +1,95 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/shards/HelloApp/HelloApp_iphonesimulator26.5-arm64.xctestrun -destination "platform=iOS Simulator,id=DFBC716F-3397-4A28-9D8B-A2C6BC018293" -resultBundlePath /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/results/HelloApp-2027-01-02T05-08-59Z-shard2.xcresult "-only-testing:HelloAppUITests" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 300
+
+2027-01-02 05:09:23.254 xcodebuild[33752:93099] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+Writing result bundle at path:
+	/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/results/HelloApp-2027-01-02T05-08-59Z-shard2.xcresult
+
+2027-01-02 05:09:23.277 xcodebuild[33752:93099] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:DFBC716F-3397-4A28-9D8B-A2C6BC018293, OS:26.5, name:minirun-smoke (minirun 2) }
+{ platform:iOS Simulator, arch:x86_64, id:DFBC716F-3397-4A28-9D8B-A2C6BC018293, OS:26.5, name:minirun-smoke (minirun 2) }
+2027-01-02 05:09:24.843 xcodebuild[33752:93099] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2027-01-02 05:09:38.478754+0000 HelloAppUITests-Runner[34345:94460] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'All tests' started at 2027-01-02 05:09:40.391.
+Test Suite 'HelloAppUITests.xctest' started at 2027-01-02 05:09:40.435.
+Test Suite 'FailsOnPurpose' started at 2027-01-02 05:09:40.446.
+2027-01-02 05:09:44.770 xcodebuild[33752:93099] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:09:44.771 xcodebuild[33752:93099] [MT] IDELaunchParametersSnapshot: no debugger version
+Test Case '-[HelloAppUITests.FailsOnPurpose testFails]' started.
+    t =     0.03s Start Test at 2027-01-02 05:09:40.472
+    t =     0.90s Set Up
+    t =     0.91s Open dev.minirun.HelloApp
+    t =     0.91s     Launch dev.minirun.HelloApp
+objc[34345]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x107a78310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x107b3c398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =    17.58s         Setting up automation session
+    t =    20.20s         Wait for dev.minirun.HelloApp to idle
+    t =    22.07s Tap "tapButton" Button
+    t =    22.07s     Wait for dev.minirun.HelloApp to idle
+    t =    22.08s     Find the "tapButton" Button
+    t =    22.27s     Check for interrupting elements affecting "tapButton" Button
+    t =    22.38s     Synthesize event
+    t =    22.82s     Wait for dev.minirun.HelloApp to idle
+    t =    22.88s Tap "tapButton" Button
+    t =    22.88s     Wait for dev.minirun.HelloApp to idle
+    t =    22.90s     Find the "tapButton" Button
+    t =    23.04s     Check for interrupting elements affecting "tapButton" Button
+    t =    23.19s     Synthesize event
+    t =    23.57s     Wait for dev.minirun.HelloApp to idle
+    t =    23.58s Waiting 2.0s for "Taps: 9" StaticText to exist
+    t =    24.65s     Checking `Expect predicate `existsNoRetry == 1` for object "Taps: 9" StaticText`
+    t =    24.65s         Checking existence of `"Taps: 9" StaticText`
+    t =    24.67s         Capturing element debug description
+    t =    25.58s     Checking `Expect predicate `existsNoRetry == 1` for object "Taps: 9" StaticText`
+    t =    25.58s         Checking existence of `"Taps: 9" StaticText`
+    t =    25.62s         Capturing element debug description
+    t =    25.63s     Checking existence of `"Taps: 9" StaticText`
+    t =    25.65s Collecting debug information to assist test failure triage
+    t =    25.65s     Requesting snapshot of accessibility hierarchy for app with pid 35030
+/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/HelloAppUITests/HelloAppUITests.swift:22: error: -[HelloAppUITests.FailsOnPurpose testFails] : XCTAssertTrue failed - failed on purpose
+    t =    26.41s Tear Down
+Test Case '-[HelloAppUITests.FailsOnPurpose testFails]' failed (26.743 seconds).
+Test Suite 'FailsOnPurpose' failed at 2027-01-02 05:10:07.198.
+	 Executed 1 test, with 1 failure (0 unexpected) in 26.743 (26.751) seconds
+Test Suite 'TapTests' started at 2027-01-02 05:10:07.199.
+Test Case '-[HelloAppUITests.TapTests testATapCounts]' started.
+    t =     0.00s Start Test at 2027-01-02 05:10:07.201
+    t =     0.10s Set Up
+    t =     0.10s Open dev.minirun.HelloApp
+    t =     0.10s     Launch dev.minirun.HelloApp
+    t =     0.10s         Terminate dev.minirun.HelloApp:35030
+2027-01-02 05:10:08.359 xcodebuild[33752:93099] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:10:08.359 xcodebuild[33752:93099] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    13.50s         Setting up automation session
+    t =    15.11s         Wait for dev.minirun.HelloApp to idle
+    t =    16.93s Tap "tapButton" Button
+    t =    16.93s     Wait for dev.minirun.HelloApp to idle
+    t =    16.94s     Find the "tapButton" Button
+    t =    17.02s     Check for interrupting elements affecting "tapButton" Button
+    t =    17.05s     Synthesize event
+    t =    17.36s     Wait for dev.minirun.HelloApp to idle
+    t =    17.36s Waiting 10.0s for "Taps: 1" StaticText to exist
+    t =    18.42s     Checking `Expect predicate `existsNoRetry == 1` for object "Taps: 1" StaticText`
+    t =    18.42s         Checking existence of `"Taps: 1" StaticText`
+    t =    18.43s Tear Down
+Test Case '-[HelloAppUITests.TapTests testATapCounts]' passed (18.657 seconds).
+Test Suite 'TapTests' passed at 2027-01-02 05:10:25.858.
+	 Executed 1 test, with 0 failures (0 unexpected) in 18.657 (18.659) seconds
+Test Suite 'HelloAppUITests.xctest' failed at 2027-01-02 05:10:25.859.
+	 Executed 2 tests, with 1 failure (0 unexpected) in 45.400 (45.424) seconds
+Test Suite 'All tests' failed at 2027-01-02 05:10:25.860.
+	 Executed 2 tests, with 1 failure (0 unexpected) in 45.400 (45.469) seconds
+2027-01-02 05:10:59.148 xcodebuild[33752:93099] [MT] IDETestOperationsObserverDebug: 94.288 elapsed -- Testing started completed.
+2027-01-02 05:10:59.148 xcodebuild[33752:93099] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-02 05:10:59.148 xcodebuild[33752:93099] [MT] IDETestOperationsObserverDebug: 94.288 sec, +94.288 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/results/HelloApp-2027-01-02T05-08-59Z-shard2.xcresult
+
+Failing tests:
+	FailsOnPurpose.testFails()
+
+** TEST EXECUTE FAILED **
+
+Testing started
