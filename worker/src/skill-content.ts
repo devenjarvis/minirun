@@ -182,7 +182,7 @@ A long run may continue as a background task whose result arrives by itself. If 
 
 Quiet doesn't mean stuck, so don't start a second run. Runs in the same checkout wait for each other, and so do all macOS \`run_tests\` runs on the Mac. If you no longer need yours, \`cancel_job {job_id}\` stops it and frees the simulator.
 
-\`run_tests\` runs tests one at a time. Leave parallel testing off: its simulator clones are a common cause of hangs.
+\`run_tests\` runs tests one at a time. Leave parallel testing off: its simulator clones are a common cause of hangs. If all the tests take minutes, pass \`shards: 3\` instead: minirun builds once and splits them over up to 3 simulators of its own. Other sessions can't use those meanwhile, so don't do it for a short run. \`also_schemes: ["AppUITests"]\` tests another scheme in the same run and build.
 
 ## 5. If it hangs or won't start
 

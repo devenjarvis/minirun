@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Split a long test run over several simulators.** `run_tests` and `minirun ci test` take `shards`
+  (`--shards`): minirun builds once, tests on up to that many simulators at a time, and reports one
+  result. It divides the tests by how long each took last time. Afterwards it compares what ran with
+  Xcode's own list of the tests, and fails if one is missing. When other work has the simulators it uses
+  fewer, and it never takes one that's reserved.
+- **Test several schemes in one run.** `also_schemes` (`--also-scheme`) tests more schemes of the same
+  project, such as one with only UI tests. They share the build.
 - **See the screen when a UI test fails.** `run_tests` returns a picture of the simulator as the test
   failed, for the first 3 that do. In CI the first one's path is the action's `screenshot` output, as
   for `launch`. They stay on the Mac unless your workflow uploads them.
