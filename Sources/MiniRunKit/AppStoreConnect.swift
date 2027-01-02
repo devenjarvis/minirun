@@ -199,6 +199,8 @@ public struct AppStoreConnect: Sendable {
     /// version already has, or one that isn't higher than all of them. Numbers of failed uploads
     /// don't count, since Apple lets those be used again.
     ///
+    /// When the list of uploads can't be read, the finished builds alone decide.
+    ///
     /// Returns the IDs of failed uploads with this same number. Pass them to `waitForProcessing`
     /// so it doesn't take an old failure for the new upload's.
     @discardableResult
@@ -222,6 +224,10 @@ public struct AppStoreConnect: Sendable {
                 }
             } catch let failure as Failure where failure.status == 403 {
                 log("This App Store Connect key can't read build uploads, so only finished builds were checked for build \(build).")
+            } catch let failure as Failure where failure.isServerError {
+                // Apple's list of uploads can stay broken for one app. Going on is safe: Apple
+                // turns down a number that's taken, and the builds below still have to answer.
+                log("Apple's list of build uploads isn't working, so only finished builds were checked for build \(build). \(failure.message)")
             }
             // A build whose processing failed still counts: Apple doesn't say its number is free.
             used += try await builds(appID: appID, version: version, build: nil, platform: platform).map(\.number)
@@ -256,7 +262,7 @@ public struct AppStoreConnect: Sendable {
         try Self.checkBuild(build)
         let deadline = now().addingTimeInterval(timeout)
         let connect = askingOnce
-        var canReadUploads = true, listed = false
+        var canReadUploads = true, saidBroken = false, listed = false
         var lastNote = ""
         func note(_ text: String) {
             if text != lastNote { log(text) }
@@ -271,6 +277,11 @@ public struct AppStoreConnect: Sendable {
                 } catch let failure as Failure where failure.status == 403 {
                     if canReadUploads { log("This App Store Connect key can't read build uploads, so minirun is watching for the finished build instead. If Apple refuses the upload, the reason will only be in App Store Connect.") }
                     canReadUploads = false
+                    report = Self.report(on: try await connect.builds(appID: appID, version: version, build: build, platform: platform))
+                } catch let failure as Failure where failure.isServerError {
+                    // The uploads are asked for again next time: only they say why Apple refused one.
+                    if !saidBroken { log("Apple's list of build uploads isn't working, so minirun is looking for the finished build too. \(failure.message)") }
+                    saidBroken = true
                     report = Self.report(on: try await connect.builds(appID: appID, version: version, build: build, platform: platform))
                 }
                 if let outcome = report.outcome { return outcome }
@@ -378,7 +389,8 @@ public struct AppStoreConnect: Sendable {
     struct Failure: Error {
         var status: Int
         var message: String
-        var isTransient: Bool { status == 0 || status == 429 || (500...599).contains(status) }
+        var isServerError: Bool { (500...599).contains(status) }
+        var isTransient: Bool { status == 0 || status == 429 || isServerError }
     }
 
     /// Every page of a list. Gives up rather than answer from half of it: the missing page could
