@@ -677,6 +677,10 @@ jobs:
           # project: App.xcworkspace, platform: macos, only-testing: |, extra-args: |, timeout, stall …
 ```
 
+To test on an older iOS, add `runtime: "26.0"` (in quotes, or YAML makes it 26, which is any 26). It's for
+`test` and `launch`. A simulator started for it is shut down again afterwards, so the next job doesn't
+get it by accident.
+
 No `actions/checkout` is needed: minirun checks out the commit itself. The job builds `GITHUB_SHA`
 in the checkout `ci/<branch>`, its own and the same one on every run of that branch, so its build
 folder stays warm and the next run is incremental. It gets its own simulator from minirun (counted
@@ -713,9 +717,9 @@ stay up. Tests mostly run a Debug build, so a Release build that crashes at laun
 
 Any earlier copy of the app on that simulator is deleted first, **with its data**, so every run starts
 like a new install. A failure says what was on the screen and what the app printed last, and gives the crash
-report if macOS wrote one. The simulator is the job's own until it ends. With `runtime`
-(in quotes, or YAML makes `26.0` into 26), one that runs that version has to be free or able to boot: with every place taken by other versions the
-job waits up to 10 minutes, then fails. One started for it is shut down again afterwards.
+report if macOS wrote one. The simulator is the job's own until it ends. With `runtime`,
+one that runs that version has to be free or able to boot: with every place taken by other versions the
+job waits up to 10 minutes, then fails.
 
 **Updating over an older build.** With `update-from`, the older commit's build is installed and opened
 first, then the new one is installed over it, as an update does, and has to open with the data the old

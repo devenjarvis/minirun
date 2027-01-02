@@ -12,6 +12,9 @@
 - **Test results say how long each test took, and how repeated runs went.** With `extra_args:
   ["-test-iterations", "5"]` each test says how many of the 5 passed, where 10 runs of 2 tests used to
   be "2 passed". A suite of more than 20 tests lists its slowest 5, and the ones that didn't always pass.
+- **Test on an older iOS in CI.** `minirun ci test` takes `--runtime` (`runtime` in the action), as
+  `launch` does. The simulator started for it is shut down afterwards, so a later job can't end up on
+  that version by accident.
 
 ## 0.16.0
 

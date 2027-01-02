@@ -165,7 +165,9 @@ final class LaunchCITests: XCTestCase {
         XCTAssertEqual(run.arguments["settle_seconds"], 3)
         XCTAssertEqual(run.arguments["runtime"], "26.0")
         XCTAssertEqual(run.arguments["device"], "iPhone 17")
-        for flag in ["--expect", "--launch-arg", "--runtime"] {
+        XCTAssertEqual(try CIRun.parse(["test", "--runtime", "26.0"], environment: environment).arguments["runtime"], "26.0")
+        XCTAssertThrowsError(try CIRun.parse(["build", "--runtime", "26.0"], environment: environment))
+        for flag in ["--expect", "--launch-arg"] {
             XCTAssertThrowsError(try CIRun.parse(["test", flag, "x"], environment: environment), "test has no \(flag)")
         }
     }
