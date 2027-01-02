@@ -54,7 +54,29 @@ jobs:
           ../scripts/ci-step.sh worker-bundle npm run bundle
           git diff --exit-code -- dist || { echo "::error::worker/dist is stale. Run npm run bundle in worker/ and commit it."; exit 1; }
 
+  # After a merge, main usually holds exactly what the pull request tested. The macOS jobs are then
+  # skipped. The twice-weekly run still keeps main's caches.
+  repeat:
+    name: Already tested?
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+    outputs:
+      skip: ${{ steps.look.outputs.skip }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/ci-already-tested.sh "$GITHUB_SHA"
+
   mac:
+    needs: repeat
+    # Also when `repeat` didn't run, or failed.
+    if: ${{ !cancelled() && needs.repeat.outputs.skip != 'true' }}
     # Three runners at once. Each builds minirun itself (about a minute), which is quicker than
     # waiting for one of them to build and upload it.
     #   build      unit tests and the menu bar app
