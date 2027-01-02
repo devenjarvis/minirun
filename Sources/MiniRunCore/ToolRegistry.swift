@@ -169,6 +169,10 @@ public final class ToolRegistry: @unchecked Sendable {
                     busy: await busySimulators(), runtime: args.string("runtime")
                 )
                 if case .full(let message) = choice { return .full(message) }
+                // One named by `device` may run another version. `choice` is right about the rest.
+                if let runtime = args.string("runtime"), case .use(let named, _) = choice, !SimulatorPicker.runs(runtime, on: named) {
+                    throw ToolError("\(named.name) runs \(named.runtimeName), not iOS \(runtime). Leave device out, or name one that does.")
+                }
                 if onlyOwn, args.string("device") != nil, case .use(let named, _) = choice, let owner = current[named.udid]?.label, owner != workspace {
                     throw ToolError("Simulator \(named.name) (\(named.udid)) is reserved for \(owner). Leave device out and minirun picks one for \(workspace).")
                 }
@@ -239,6 +243,34 @@ public final class ToolRegistry: @unchecked Sendable {
         } catch {
             await releaseCI(workspace, finished: Date())
             throw error
+        }
+    }
+
+    /// Runs `body`, a CI job that may ask for an iOS version (`runtime`), then shuts down a simulator
+    /// that was started for it. Left running, it would be handed to the next build that asked for
+    /// no version, which would then be tested on this one without anybody knowing.
+    func withoutLeavingGuests<T>(_ args: ToolArguments, workspace: String, _ body: () async throws -> T) async throws -> T {
+        guard let runtime = args.string("runtime") else { return try await body() }
+        let before = Set(try await simulators().devices.filter(\.isBooted).map(\.udid))
+        let result: Result<T, Error>
+        do { result = .success(try await body()) } catch { result = .failure(error) }
+        // Not in this task: if the job was cancelled, its commands would be stopped too.
+        await Task.detached { [self] in
+            guard let (devices, current) = try? await simulators() else { return }
+            for device in devices where device.isBooted && !before.contains(device.udid) && SimulatorPicker.runs(runtime, on: device)
+                && current[device.udid]?.label == workspace { await shutDownGuest(device.udid, workspace: workspace) }
+        }.value
+        return try result.get()
+    }
+
+    private func shutDownGuest(_ udid: String, workspace: String) async {
+        _ = try? await allocation.withLock("simulators") { () async throws -> Void in
+            // Another job of this branch may be using it by now.
+            guard await !busySimulators().contains(udid), await claims.claim(udid)?.label == workspace else { return }
+            try await Simctl.shutdown(udid)
+            await claims.release(udid)
+            await SimulatorDriver.shared.reset(udid: udid)
+            await geometry.invalidate(udid: udid)
         }
     }
 

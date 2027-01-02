@@ -59,7 +59,7 @@ inputs:
       MINIRUN_STAGE and the app's data folder, MINIRUN_DATA, in its environment. The step fails if it does
     required: false
   runtime:
-    description: For launch, the iOS version to use, e.g. 26.0, or 26 for any 26
+    description: For launch and test, the iOS version to use, e.g. "26.0", or 26 for any 26. Quote it, or YAML makes 26.0 into 26
     required: false
   timeout:
     description: Stop after this many seconds in all
