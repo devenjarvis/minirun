@@ -149,6 +149,11 @@ out=$(fails sharded '"only_testing":["HelloAppUITests","HelloAppTests/NamedSuite
 echo "$out" | expect "✗ FailsOnPurpose/testFails(): .*failed on purpose"
 echo "$out" | expect "^Screenshot: /.*-test-.*-1\.jpg"
 fails sharded '"only_testing":["HelloAppTests/NamedSuite","HelloAppTests/NoSuchSuite"]' | expect "No test matches only_testing HelloAppTests/NoSuchSuite"
+# The second simulator was made for this. The steps below make their own, and count what's running.
+SECOND=$(sed -nE 's/^  2\. minirun-smoke \(minirun 2\) \(.*, ([0-9A-F-]{36})\): .*/\1/p' /tmp/minirun-shards.txt)
+[[ -n "$SECOND" ]] || { echo "FAILED: the result doesn't name the second simulator" >&2; exit 1; }
+xcrun simctl shutdown "$SECOND" || true
+xcrun simctl delete "$SECOND"
 
 # UI tests leave iOS 26 with accessibility off, unless run_tests turns it on again.
 launch '"expect":["tapButton"],"settle_seconds":1' | expect "Opened in"
