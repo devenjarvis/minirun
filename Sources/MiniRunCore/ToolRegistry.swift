@@ -459,9 +459,7 @@ public final class ToolRegistry: @unchecked Sendable {
     }
 
     func newLogURL(_ label: String) -> URL {
-        let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-")
-        let safe = label.map { $0.isLetter || $0.isNumber ? $0 : "-" }
-        return logsDirectory.appendingPathComponent("\(stamp)-\(String(safe)).log")
+        logsDirectory.appendingPathComponent(JobLog.fileName(label))
     }
 
     /// Runs `work` as a job and waits `wait_seconds` (default 45, at most `JobStore.maxWait`) for it before returning.

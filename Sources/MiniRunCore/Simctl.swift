@@ -135,6 +135,14 @@ enum Simctl {
         _ = try await run(["privacy", udid, "reset", "all"], timeout: 30)
     }
 
+    /// Lets apps show their accessibility tree again. On iOS 26 a UI test turns that off for the whole
+    /// simulator as it ends, and describe_ui then finds apps empty. Counts for apps launched after it.
+    static func allowAccessibility(_ udid: String) async {
+        let domain = "com.apple.Accessibility", key = "ApplicationAccessibilityEnabled"
+        _ = try? await Shell.run("/usr/bin/xcrun", ["simctl", "spawn", udid, "defaults", "write", domain, key, "-bool", "true"], timeout: 30)
+        _ = try? await Shell.run("/usr/bin/xcrun", ["simctl", "spawn", udid, "notifyutil", "-p", "com.apple.accessibility.cache.app.ax"], timeout: 30)
+    }
+
     /// Deletes every keychain item and added certificate.
     static func resetKeychain(_ udid: String) async throws {
         _ = try await run(["keychain", udid, "reset"], timeout: 30)

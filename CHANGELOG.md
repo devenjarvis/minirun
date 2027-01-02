@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **See the screen when a UI test fails.** `run_tests` returns a picture of the simulator as the test
+  failed, for the first 3 that do. In CI the first one's path is the action's `screenshot` output, as
+  for `launch`. They stay on the Mac unless your workflow uploads them.
+- **`describe_ui`, `tap` and `minirun ci launch` work after UI tests on iOS 26.** The tests left the
+  simulator with accessibility off, so every app looked empty until something turned it on again.
+- **Each job has its own log.** Two of a kind that started in the same second wrote to one file, so
+  `job_log` mixed them up.
 - **Test on an older iOS in CI.** `minirun ci test` takes `--runtime` (`runtime` in the action), as
   `launch` does. The simulator started for it is shut down afterwards, so a later job can't end up on
   that version by accident.

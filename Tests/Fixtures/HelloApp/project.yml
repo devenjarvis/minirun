@@ -16,3 +16,23 @@ targets:
         CODE_SIGNING_ALLOWED: NO
         MARKETING_VERSION: "1.0"
         CURRENT_PROJECT_VERSION: "1"
+  HelloAppUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [HelloAppUITests]
+    dependencies:
+      - target: HelloApp
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.minirun.HelloAppUITests
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_IDENTITY: "-"
+        SWIFT_VERSION: "5.0"
+schemes:
+  HelloApp:
+    build:
+      targets:
+        HelloApp: all
+    test:
+      targets:
+        - HelloAppUITests

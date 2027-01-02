@@ -209,6 +209,7 @@ extension ToolRegistry {
         register(ToolDefinition(
             name: "run_tests",
             description: "Run a scheme's unit/UI tests with xcodebuild on the simulator, or with platform macos on the Mac, and report pass/fail with failure messages. " +
+                "A UI test that fails on the simulator comes back with a picture of the screen as it failed (the first \(TestPictures.limit) do). " +
                 "For a Swift package in a subfolder, pass project: \"Packages/Core\" (its folder). Packages that build for macOS test faster with swift_test, which needs no simulator. " +
                 "If xcodebuild prints nothing for stall_seconds it's treated as hung and stopped, so a stuck run can't hold the simulator (or the Mac). " +
                 "Tests run one at a time (no parallel clones or runners) unless extra_args say otherwise. " +
@@ -242,7 +243,9 @@ extension ToolRegistry {
                         output = try await self.whileUsing(sim.udid) {
                             // Before, not after: what this run leaves can still be looked at.
                             _ = await Task.detached { SimulatorFiles.clear(udid: sim.udid) }.value
-                            return try await XcodeBuild.test(prepared.options, onlyTesting: only, skipTesting: skip)
+                            let output = try await XcodeBuild.test(prepared.options, onlyTesting: only, skipTesting: skip)
+                            await Simctl.allowAccessibility(sim.udid)
+                            return output
                         }
                         place = "\(sim.name) (\(sim.runtimeName), \(sim.udid))"
                     } else if args.string("runtime") != nil {
@@ -260,7 +263,8 @@ extension ToolRegistry {
                     var text = "Scheme \(output.scheme): \(output.passed ? "passed" : "FAILED") on \(place)\n\(output.summary)\nResult bundle: \(output.resultBundle)\nLog: \(log.path)"
                     text += output.notes.map { "\n" + $0 }.joined()
                     if let note = prepared.note { text += "\n" + note }
-                    return ToolResult([.text(text)], isError: !output.passed)
+                    let pictures = output.passed || prepared.sim == nil ? [] : await self.testPictures(resultBundle: output.resultBundle, log: log)
+                    return ToolResult([.text(text)] + pictures, isError: !output.passed)
                 } }
             } } }
         }

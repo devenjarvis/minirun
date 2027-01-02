@@ -40,8 +40,7 @@ extension ToolRegistry {
                 guard CIRun.isCommit(updateFrom) else { throw ToolError("update_from must be a commit SHA (hex), not \(updateFrom).") }
                 guard args.string("repo") != nil, args.string("ref") != nil else { throw ToolError("update_from needs repo and ref, to check out both commits.") }
             }
-            // Its own name also for two in the same second: the log is what a hook's answer goes by.
-            let log = newLogURL("launch-" + UUID().uuidString.prefix(8).lowercased())
+            let log = newLogURL("launch")
             return await runAsJob(args, title: "launch check \(workspace)", log: log) { [self] in try await releasingCI(workspace) {
                 try await withoutLeavingGuests(args, workspace: workspace) {
                     // onlyOwn: this deletes the app and its data on it.
@@ -180,7 +179,7 @@ extension ToolRegistry {
     /// Nothing else deletes them.
     static func deleteOldScreenshots(in folder: URL, now: Date = Date()) {
         for file in (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.contentModificationDateKey])) ?? [] {
-            guard file.pathExtension == "jpg", file.lastPathComponent.contains("-launch-"),
+            guard JobLog.isPicture(file.lastPathComponent),
                   let written = try? file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate,
                   now.timeIntervalSince(written) > 7 * 86_400 else { continue }
             try? FileManager.default.removeItem(at: file)

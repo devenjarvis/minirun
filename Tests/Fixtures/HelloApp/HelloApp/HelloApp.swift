@@ -7,7 +7,8 @@ struct HelloApp: App {
     init() {
         if CommandLine.arguments.contains("--crash") { fatalError("crashed on purpose") }
         if CommandLine.arguments.contains("--crash-later") {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 4) { fatalError("crashed on purpose, later") }
+            // Late enough for a slow CI runner to have seen the first screen.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 12) { fatalError("crashed on purpose, later") }
         }
     }
 
