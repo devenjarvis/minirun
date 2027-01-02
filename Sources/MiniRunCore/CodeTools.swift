@@ -219,7 +219,7 @@ extension ToolRegistry {
                 "skip_testing": Schema.stringArray("Skip these tests."),
                 "shards": Schema.integer(
                     "Simulators only: build once, then split the tests over up to this many simulators, and report one result. Uses fewer when other work has them. " +
-                    "Worth it when the tests take minutes: each simulator costs about 10s to start testing, and other sessions can't use it meanwhile.",
+                    "Worth it when the tests take minutes: each simulator takes about 15s to start testing, and other sessions can't use it meanwhile.",
                     minimum: 1, maximum: TestShards.limit
                 ),
                 "also_schemes": Schema.stringArray("Simulators only: more schemes of the same project to test in this run, e.g. one with only UI tests. They share the build."),

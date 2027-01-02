@@ -11,8 +11,9 @@ public enum TestShards {
     /// More than this many simulators would need more memory than most Macs have.
     public static let limit = 8
 
-    /// What starting xcodebuild and the app costs, in seconds, for each scheme a shard runs.
-    static let startSeconds = 10.0
+    /// What starting xcodebuild and the app costs, in seconds, for each scheme a shard runs. Measured on
+    /// an M4 Mac mini testing on 4 simulators at once.
+    static let startSeconds = 15.0
 
     /// A test by the name xcodebuild takes: "AppTests/LoginTests/testValidLogin()".
     public struct Test: Equatable, Sendable {
