@@ -1,0 +1,18 @@
+[job_09e62a93] tests /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp: failed in 3m 42s
+Schemes HelloApp and HelloUnitTests: FAILED on 2 simulators
+✗ 4 of 10 tests didn't run: HelloAppTests/NamedSuite/Inner/deep(), HelloAppTests/NamedSuite/each(number:), HelloAppTests/NamedSuite/named(), HelloAppTests/NamedSuite/off()
+Result: Failed — 6 passed, 1 failed, 0 skipped (7 total)
+✗ HelloApp (28611) encountered an error: Failed to create a bundle instance representing '/Users/runner/Library/Developer/CoreSimulator/Devices/5CD5EB78-14FB-403E-8298-6057F71AC28C/data/Library/Caches/com.apple.containermanagerd/Dead/temp.szvoSR/4B4F097E-0A4D-4C43-95D3-3E0A8CF8FCB4/HelloApp.app/PlugIns/HelloAppTests.xctest'. Check that the bundle exists on disk.
+Tests:
+  HelloApp (28611) encountered an error: failed
+  TapTests/testATapCounts(): passed, 18s
+  outsideAnySuite(): passed, <0.01s
+  OldStyleTests/testOne(): passed, <0.01s
+  OldStyleTests/testTwo(): passed, <0.01s
+  SlowSuite/first(): passed, 12s
+  SlowSuite/second(): passed, 12s
+Built once in 32s, tested in 3m 7s:
+  1. minirun-smoke (iOS 26.5, 5CD5EB78-14FB-403E-8298-6057F71AC28C): 1 tests in 2m 32s, FAILED
+  2. minirun-smoke (minirun 2) (iOS 26.5, 1139439B-4575-40CA-95B4-78801F6629D3): 5 tests in 74s
+Result bundle: /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/results/HelloApp+HelloUnitTests-2027-01-02T04-47-25Z.xcresult
+Log: /Users/runner/Library/Logs/minirun/jobs/2027-01-02T04-46-51Z-test-f76ac864.log

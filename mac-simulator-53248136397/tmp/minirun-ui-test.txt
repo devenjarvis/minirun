@@ -1,0 +1,8 @@
+[job_e65d1e37] tests /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp: succeeded in 80s
+Scheme HelloApp: passed on minirun-smoke (iOS 26.5, 5CD5EB78-14FB-403E-8298-6057F71AC28C)
+Result: Passed — 1 passed, 0 failed, 0 skipped (1 total), 2 runs in all
+Device: minirun-smoke 26.5
+Tests:
+  TapTests/testATapCounts(): passed 2 of 2, 19s each on average
+Result bundle: /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/results/HelloApp-2027-01-02T04-40-44Z.xcresult
+Log: /Users/runner/Library/Logs/minirun/jobs/2027-01-02T04-40-44Z-test-d2c6280b.log

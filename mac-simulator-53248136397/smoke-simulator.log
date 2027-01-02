@@ -1,0 +1,75 @@
+✓ Xcode: Xcode 26.6
+✓ Simulator frameworks: loaded
+✓ Simulators: 34 iOS simulators
+✗ minirun serve: not running
+    fix: launchctl kickstart -k gui/$(id -u)/dev.minirun.agent
+✗ Relay URL: not set
+    fix: minirun worker deploy
+✗ Agent token: not set
+    fix: minirun worker deploy
+✓ Workspaces: /Users/runner/minirun/workspaces
+✓ run_command: disabled
+- GitHub auth (for private repos): gh isn't logged in
+    optional: gh auth login && gh auth setup-git
+✓ Test daemon (for tests): runner is on the screen
++ minirun call sync_repo {"repo":"you/app","ref":"main"} [load  22.76 34.19 16.99 , 72% free]
++ minirun call sync_repo {"repo":"you/app","ref":"feature"} [load  22.76 34.19 16.99 , 73% free]
++ minirun call sync_repo {"repo":"you/app","ref":"main"} [load  22.76 34.19 16.99 , 73% free]
++ minirun call sync_repo {"repo":"you/app","ref":"feature"} [load  22.76 34.19 16.99 , 73% free]
+Cloned 5CD5EB78-14FB-403E-8298-6057F71AC28C from the template 11C7175D-0FBE-4EE9-99A6-DE9510C6C075
++ minirun call boot_simulator {"device":"5CD5EB78-14FB-403E-8298-6057F71AC28C"} [load  21.42 33.72 16.93 , 73% free]
++ minirun call screenshot {"device":"5CD5EB78-14FB-403E-8298-6057F71AC28C"} [load  68.85 43.13 21.07 , 64% free]
++ minirun call build_and_run {"device":"5CD5EB78-14FB-403E-8298-6057F71AC28C","path":"/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp","scheme":"HelloApp","wait_seconds":600} [load  69.50 43.70 21.40 , 62% free]
++ minirun call describe_ui {"device":"5CD5EB78-14FB-403E-8298-6057F71AC28C"} [load  51.71 43.63 23.14 , 60% free]
++ minirun call tap {"device":"5CD5EB78-14FB-403E-8298-6057F71AC28C","id":"tapButton"} [load  51.71 43.63 23.14 , 60% free]
++ minirun call describe_ui {"device":"5CD5EB78-14FB-403E-8298-6057F71AC28C"} [load  49.73 43.35 23.16 , 59% free]
++ minirun call tap {"device":"5CD5EB78-14FB-403E-8298-6057F71AC28C","id":"nameField"} [load  49.51 43.41 23.30 , 60% free]
++ minirun call type_text {"device":"5CD5EB78-14FB-403E-8298-6057F71AC28C","text":"Claude"} [load  51.71 43.97 23.62 , 59% free]
++ minirun call describe_ui {"device":"5CD5EB78-14FB-403E-8298-6057F71AC28C"} [load  57.69 45.49 24.39 , 59% free]
++ minirun call screenshot {"device":"5CD5EB78-14FB-403E-8298-6057F71AC28C"} [load  59.47 46.06 24.72 , 59% free]
++ minirun call launch_app {"device":"5CD5EB78-14FB-403E-8298-6057F71AC28C","bundle_id":"dev.minirun.HelloApp"} [load  58.87 46.16 24.88 , 59% free]
++ minirun call run_steps {"device":"5CD5EB78-14FB-403E-8298-6057F71AC28C","steps":[
+  {"action":"expect","target":"countLabel","text":"Taps: 0"},
+  {"action":"tap","target":"tapButton"},
+  {"action":"expect","target":"Taps: 1"},
+  {"action":"type","target":"nameField","text":"Claude"},
+  {"action":"expect","target":"greeting","text":"Hello, Claude!"},
+  {"action":"expect_gone","target":"Hello!"}]} [load  58.74 46.54 25.26 , 59% free]
++ minirun call run_steps {"device":"5CD5EB78-14FB-403E-8298-6057F71AC28C","steps":[
+  {"action":"tap","target":"Tap me"},
+  {"action":"tap","target":"tapButon","timeout_seconds":1},
+  {"action":"tap","target":"tapButton"}]} [load  71.50 49.69 26.74 , 59% free]
++ minirun call swipe {"device":"5CD5EB78-14FB-403E-8298-6057F71AC28C","direction":"up"} [load  62.42 48.47 26.57 , 59% free]
++ minirun call press_button {"device":"5CD5EB78-14FB-403E-8298-6057F71AC28C","button":"home"} [load  57.98 47.78 26.46 , 59% free]
++ minirun call app_logs {"device":"5CD5EB78-14FB-403E-8298-6057F71AC28C","bundle_id":"dev.minirun.HelloApp","seconds":120} [load  57.98 47.78 26.46 , 59% free]
++ minirun call terminate_app {"device":"5CD5EB78-14FB-403E-8298-6057F71AC28C","bundle_id":"dev.minirun.HelloApp"} [load  54.38 47.20 26.38 , 59% free]
++ minirun call check_launch {"device":"5CD5EB78-14FB-403E-8298-6057F71AC28C","path":"/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp","scheme":"HelloApp","wait_seconds":50,"expect":["tapButton","Taps: 0"],"settle_seconds":2} [load  54.38 47.20 26.38 , 59% free]
++ minirun call check_launch {"device":"5CD5EB78-14FB-403E-8298-6057F71AC28C","path":"/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp","scheme":"HelloApp","wait_seconds":50,"launch_arguments":["--crash"],"expect":["tapButton"]} [load  42.10 44.85 26.13 , 59% free]
++ minirun call check_launch {"device":"5CD5EB78-14FB-403E-8298-6057F71AC28C","path":"/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp","scheme":"HelloApp","wait_seconds":50,"launch_arguments":["--crash-later"],"expect":["tapButton"],"settle_seconds":20} [load  30.64 41.75 25.76 , 56% free]
++ minirun call check_launch {"device":"5CD5EB78-14FB-403E-8298-6057F71AC28C","path":"/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp","scheme":"HelloApp","wait_seconds":50,"expect":["HelloApp","noSuchThing"],"expect_timeout_seconds":4} [load  18.14 36.38 24.76 , 55% free]
++ minirun call check_launch {"device":"5CD5EB78-14FB-403E-8298-6057F71AC28C","path":"/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp","scheme":"HelloApp","wait_seconds":50,"runtime":"9"} [load  17.76 35.12 24.58 , 56% free]
++ minirun call run_tests {"device":"5CD5EB78-14FB-403E-8298-6057F71AC28C","path":"/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp","scheme":"HelloApp","only_testing":["HelloAppUITests/TapTests"],"extra_args":["-test-iterations","2"],"wait_seconds":600} [load  17.76 35.12 24.58 , 56% free]
++ minirun call run_tests {"device":"5CD5EB78-14FB-403E-8298-6057F71AC28C","path":"/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp","scheme":"HelloApp","only_testing":["HelloAppUITests/FailsOnPurpose"],"extra_args":[],"wait_seconds":600} [load  16.46 30.63 23.81 , 56% free]
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
++ minirun call run_tests {"device":"5CD5EB78-14FB-403E-8298-6057F71AC28C","path":"/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp","scheme":"HelloApp","also_schemes":["HelloUnitTests"],"shards":2,"skip_testing":["HelloAppUITests/FailsOnPurpose"],"wait_seconds":600} [load  16.83 27.36 23.16 , 55% free]
++ minirun call run_tests {"device":"5CD5EB78-14FB-403E-8298-6057F71AC28C","path":"/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp","scheme":"HelloApp","also_schemes":["HelloUnitTests"],"shards":2,"skip_testing":["HelloAppUITests/FailsOnPurpose"],"wait_seconds":600} [load  47.55 47.08 33.34 , 44% free]
+FAILED: expected output to contain: Schemes HelloApp and HelloUnitTests: passed on 2 simulators
+--- output was:
+[job_09e62a93] tests /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp: failed in 3m 42s
+Schemes HelloApp and HelloUnitTests: FAILED on 2 simulators
+✗ 4 of 10 tests didn't run: HelloAppTests/NamedSuite/Inner/deep(), HelloAppTests/NamedSuite/each(number:), HelloAppTests/NamedSuite/named(), HelloAppTests/NamedSuite/off()
+Result: Failed — 6 passed, 1 failed, 0 skipped (7 total)
+✗ HelloApp (28611) encountered an error: Failed to create a bundle instance representing '/Users/runner/Library/Developer/CoreSimulator/Devices/5CD5EB78-14FB-403E-8298-6057F71AC28C/data/Library/Caches/com.apple.containermanagerd/Dead/temp.szvoSR/4B4F097E-0A4D-4C43-95D3-3E0A8CF8FCB4/HelloApp.app/PlugIns/HelloAppTests.xctest'. Check that the bundle exists on disk.
+Tests:
+  HelloApp (28611) encountered an error: failed
+  TapTests/testATapCounts(): passed, 18s
+  outsideAnySuite(): passed, <0.01s
+  OldStyleTests/testOne(): passed, <0.01s
+  OldStyleTests/testTwo(): passed, <0.01s
+  SlowSuite/first(): passed, 12s
+  SlowSuite/second(): passed, 12s
+Built once in 32s, tested in 3m 7s:
+  1. minirun-smoke (iOS 26.5, 5CD5EB78-14FB-403E-8298-6057F71AC28C): 1 tests in 2m 32s, FAILED
+  2. minirun-smoke (minirun 2) (iOS 26.5, 1139439B-4575-40CA-95B4-78801F6629D3): 5 tests in 74s
+Result bundle: /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/results/HelloApp+HelloUnitTests-2027-01-02T04-47-25Z.xcresult
+Log: /Users/runner/Library/Logs/minirun/jobs/2027-01-02T04-46-51Z-test-f76ac864.log

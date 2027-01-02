@@ -1,0 +1,33 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/shards/HelloUnitTests/HelloUnitTests_iphonesimulator26.5-arm64.xctestrun -destination "platform=iOS Simulator,id=5CD5EB78-14FB-403E-8298-6057F71AC28C" -resultBundlePath /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/results/HelloUnitTests-2027-01-02T04-47-25Z-shard1.xcresult "-only-testing:HelloAppTests/NamedSuite" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 300
+
+2027-01-02 04:48:21.112 xcodebuild[27699:78015] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+Writing result bundle at path:
+	/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/results/HelloUnitTests-2027-01-02T04-47-25Z-shard1.xcresult
+
+2027-01-02 04:48:21.262 xcodebuild[27699:78015] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:5CD5EB78-14FB-403E-8298-6057F71AC28C, OS:26.5, name:minirun-smoke }
+{ platform:iOS Simulator, arch:x86_64, id:5CD5EB78-14FB-403E-8298-6057F71AC28C, OS:26.5, name:minirun-smoke }
+2027-01-02 04:48:23.610 xcodebuild[27699:78015] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2027-01-02 04:48:39.386378+0000 HelloApp[28611:80217] [Default] Unable to initialize test bundle from file:///Users/runner/Library/Developer/CoreSimulator/Devices/5CD5EB78-14FB-403E-8298-6057F71AC28C/data/Library/Caches/com.apple.containermanagerd/Dead/temp.szvoSR/4B4F097E-0A4D-4C43-95D3-3E0A8CF8FCB4/HelloApp.app/PlugIns/HelloAppTests.xctest
+2027-01-02 04:48:39.386844+0000 HelloApp[28611:80217] [Default] Failed to load test bundle from file:///Users/runner/Library/Developer/CoreSimulator/Devices/5CD5EB78-14FB-403E-8298-6057F71AC28C/data/Library/Caches/com.apple.containermanagerd/Dead/temp.szvoSR/4B4F097E-0A4D-4C43-95D3-3E0A8CF8FCB4/HelloApp.app/PlugIns/HelloAppTests.xctest: (null)
+2027-01-02 04:48:40.018770+0000 HelloApp[28611:81220] [xpc] unable to create XPCSession for service "com.apple.uiintelligencesupport.agent": The operation couldn’t be completed. (XPC.XPCRichError error 1.); underlying error: Underlying connection was invalidated. Reason: Connection init failed at lookup with error 3 - No such process
+2027-01-02 04:48:40.359451+0000 HelloApp[28611:80217] [Default] Failed to create a bundle instance representing '/Users/runner/Library/Developer/CoreSimulator/Devices/5CD5EB78-14FB-403E-8298-6057F71AC28C/data/Library/Caches/com.apple.containermanagerd/Dead/temp.szvoSR/4B4F097E-0A4D-4C43-95D3-3E0A8CF8FCB4/HelloApp.app/PlugIns/HelloAppTests.xctest'. Check that the bundle exists on disk.
+
+
+*** If you believe this error represents a bug, please attach the result bundle at /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/results/HelloUnitTests-2027-01-02T04-47-25Z-shard1.xcresult
+
+2027-01-02 04:49:39.064 xcodebuild[27699:78015] [MT] IDETestOperationsObserverDebug: 75.418 elapsed -- Testing started completed.
+2027-01-02 04:49:39.064 xcodebuild[27699:78015] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-02 04:49:39.064 xcodebuild[27699:78015] [MT] IDETestOperationsObserverDebug: 75.418 sec, +75.418 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/results/HelloUnitTests-2027-01-02T04-47-25Z-shard1.xcresult
+
+Testing failed:
+	HelloApp (28611) encountered an error (Failed to create a bundle instance representing '/Users/runner/Library/Developer/CoreSimulator/Devices/5CD5EB78-14FB-403E-8298-6057F71AC28C/data/Library/Caches/com.apple.containermanagerd/Dead/temp.szvoSR/4B4F097E-0A4D-4C43-95D3-3E0A8CF8FCB4/HelloApp.app/PlugIns/HelloAppTests.xctest'. Check that the bundle exists on disk.)
+
+** TEST EXECUTE FAILED **
+
+Testing started

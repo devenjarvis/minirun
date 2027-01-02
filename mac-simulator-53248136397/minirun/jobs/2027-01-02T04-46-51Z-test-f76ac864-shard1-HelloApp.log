@@ -1,0 +1,55 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/shards/HelloApp/HelloApp_iphonesimulator26.5-arm64.xctestrun -destination "platform=iOS Simulator,id=5CD5EB78-14FB-403E-8298-6057F71AC28C" -resultBundlePath /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/results/HelloApp-2027-01-02T04-47-25Z-shard1.xcresult "-skip-testing:HelloAppUITests/FailsOnPurpose" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 300
+
+2027-01-02 04:49:53.293 xcodebuild[30700:85968] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+Writing result bundle at path:
+	/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/results/HelloApp-2027-01-02T04-47-25Z-shard1.xcresult
+
+2027-01-02 04:49:53.340 xcodebuild[30700:85968] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:5CD5EB78-14FB-403E-8298-6057F71AC28C, OS:26.5, name:minirun-smoke }
+{ platform:iOS Simulator, arch:x86_64, id:5CD5EB78-14FB-403E-8298-6057F71AC28C, OS:26.5, name:minirun-smoke }
+2027-01-02 04:49:55.917 xcodebuild[30700:85968] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2027-01-02 04:49:57.016 xcodebuild[30700:85968] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2027-01-02 04:50:09.544896+0000 HelloAppUITests-Runner[30874:86508] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2027-01-02 04:50:10.933.
+Test Suite 'HelloAppUITests.xctest' started at 2027-01-02 04:50:10.933.
+Test Suite 'TapTests' started at 2027-01-02 04:50:10.934.
+Test Case '-[HelloAppUITests.TapTests testATapCounts]' started.
+    t =     0.00s Start Test at 2027-01-02 04:50:10.937
+    t =     0.22s Set Up
+    t =     0.22s Open dev.minirun.HelloApp
+    t =     0.22s     Launch dev.minirun.HelloApp
+2027-01-02 04:50:11.891 xcodebuild[30700:85968] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 04:50:11.891 xcodebuild[30700:85968] [MT] IDELaunchParametersSnapshot: no debugger version
+objc[30874]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x10a2b4310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x10a35c398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =    13.17s         Setting up automation session
+    t =    14.64s         Wait for dev.minirun.HelloApp to idle
+    t =    16.36s Tap "tapButton" Button
+    t =    16.36s     Wait for dev.minirun.HelloApp to idle
+    t =    16.37s     Find the "tapButton" Button
+    t =    16.51s     Check for interrupting elements affecting "tapButton" Button
+    t =    16.55s     Synthesize event
+    t =    16.86s     Wait for dev.minirun.HelloApp to idle
+    t =    16.87s Waiting 10.0s for "Taps: 1" StaticText to exist
+    t =    17.89s     Checking `Expect predicate `existsNoRetry == 1` for object "Taps: 1" StaticText`
+    t =    17.90s         Checking existence of `"Taps: 1" StaticText`
+    t =    17.91s Tear Down
+Test Case '-[HelloAppUITests.TapTests testATapCounts]' passed (18.129 seconds).
+Test Suite 'TapTests' passed at 2027-01-02 04:50:29.066.
+	 Executed 1 test, with 0 failures (0 unexpected) in 18.129 (18.132) seconds
+Test Suite 'HelloAppUITests.xctest' passed at 2027-01-02 04:50:29.067.
+	 Executed 1 test, with 0 failures (0 unexpected) in 18.129 (18.133) seconds
+Test Suite 'Selected tests' passed at 2027-01-02 04:50:29.068.
+	 Executed 1 test, with 0 failures (0 unexpected) in 18.129 (18.135) seconds
+2027-01-02 04:50:29.823 xcodebuild[30700:85968] [MT] IDETestOperationsObserverDebug: 33.767 elapsed -- Testing started completed.
+2027-01-02 04:50:29.823 xcodebuild[30700:85968] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-02 04:50:29.823 xcodebuild[30700:85968] [MT] IDETestOperationsObserverDebug: 33.767 sec, +33.767 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/results/HelloApp-2027-01-02T04-47-25Z-shard1.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

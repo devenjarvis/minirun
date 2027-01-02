@@ -1,0 +1,13 @@
+[job_e786d659] run 6 steps on minirun-smoke: succeeded in 13s
+All 6 steps are done on minirun-smoke.
+1. expect "countLabel" showing "Taps: 0": found StaticText "Taps: 0" id=countLabel
+2. tap "tapButton": tapped Button "Tap me" id=tapButton at (187, 414)
+   changed: StaticText id=countLabel "Taps: 0" → "Taps: 1"
+3. expect "Taps: 1": found StaticText "Taps: 1" id=countLabel
+4. type 6 characters into "nameField": tapped TextField value="Name" id=nameField at (187, 472) and typed
+   changed: TextField id=nameField value "Name" → "‹6 characters typed›"
+   changed: StaticText id=greeting "Hello!" → "Hello, ‹6 characters typed›!"
+5. expect "greeting" showing "Hello, Claude!": found StaticText "Hello, ‹6 characters typed›!" id=greeting
+6. expect_gone "Hello!": not on screen
+[image saved to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/minirun-057D625D.jpg]
+Screenshot 375x812px. Screen is 375x812 points — image pixels equal points, so use them directly for tap/swipe.
