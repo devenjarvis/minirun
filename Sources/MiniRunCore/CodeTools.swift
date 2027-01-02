@@ -239,7 +239,9 @@ extension ToolRegistry {
                         output = try await self.whileUsing(sim.udid) {
                             // Before, not after: what this run leaves can still be looked at.
                             _ = await Task.detached { SimulatorFiles.clear(udid: sim.udid) }.value
-                            return try await XcodeBuild.test(prepared.options, onlyTesting: only, skipTesting: skip)
+                            let output = try await XcodeBuild.test(prepared.options, onlyTesting: only, skipTesting: skip)
+                            await Simctl.allowAccessibility(sim.udid)
+                            return output
                         }
                         place = "\(sim.name) (\(sim.udid))"
                     } else {
