@@ -9,7 +9,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BIN="${MINIRUN_BIN:-$ROOT/.build/debug/minirun}"
 UDID="${1:?usage: $0 UDID}"
 TMP=$(cd "$(mktemp -d /tmp/mrs.XXXXXX)" && pwd -P)
-cleanup() { kill "${SERVE_PID:-}" 2>/dev/null || true; wait "${SERVE_PID:-}" 2>/dev/null || true; rm -rf "$TMP"; }
+cleanup() { kill "${SERVE_PID:-}" 2>/dev/null || true; wait "${SERVE_PID:-}" 2>/dev/null || true; rm -rf "$TMP" 2>/dev/null || true; }
 trap cleanup EXIT
 fail() { echo "FAILED: $1" >&2; echo "--- minirun serve log" >&2; tail -n 20 "$TMP/serve.log" >&2; exit 1; }
 has() { [[ "$1" == *"$2"* ]] || { tail -n 60 <<< "$1" >&2; fail "expected: $2"; }; }
@@ -33,8 +33,9 @@ SERVE_PID=$!
 for _ in $(seq 1 60); do [[ -S "$TMP/control.sock" ]] && break; sleep 0.5; done
 [[ -S "$TMP/control.sock" ]] || fail "minirun serve didn't start"
 
+# exec: always run in a subshell, so that a signal to it reaches minirun.
 sharded() {
-  "$BIN" ci test --repo you/app --ref ci/main --commit "$COMMIT" --platform ios --device "$UDID" --scheme HelloUnitTests --also-scheme HelloApp \
+  exec "$BIN" ci test --repo you/app --ref ci/main --commit "$COMMIT" --platform ios --device "$UDID" --scheme HelloUnitTests --also-scheme HelloApp \
     --skip-testing HelloAppUITests/FailsOnPurpose --shards 2 "$@"
 }
 let_go() {

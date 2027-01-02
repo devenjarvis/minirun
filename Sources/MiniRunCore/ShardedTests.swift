@@ -243,6 +243,8 @@ extension ToolRegistry {
         let schemes = builds.map(\.scheme).joined(separator: " and ")
         var lines = ["Scheme\(builds.count == 1 ? "" : "s") \(schemes): \(passed ? "passed" : "FAILED") on \(reports.count) simulator\(reports.count == 1 ? "" : "s")"]
         lines += problems
+        // Every test that ran can have passed in a run that failed.
+        if !passed, summary.hasPrefix("Result: Passed — ") { summary = "Of the tests that ran: " + summary.dropFirst("Result: Passed — ".count) }
         if !summary.isEmpty { lines.append(summary) }
         lines.append("Built once in \(JobStore.format(buildSeconds)), tested in \(JobStore.format(testSeconds)):")
         lines += reports.map { report in
