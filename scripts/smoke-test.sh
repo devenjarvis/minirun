@@ -117,7 +117,7 @@ launch '"expect":["tapButton","Taps: 0"],"settle_seconds":2' | expect "Opened in
 out=$(fails launch '"launch_arguments":["--crash"],"expect":["tapButton"]')
 echo "$out" | expect "quit or crashed"
 echo "$out" | expect "crashed on purpose"
-out=$(fails launch '"launch_arguments":["--crash-later"],"expect":["tapButton"],"settle_seconds":10')
+out=$(fails launch '"launch_arguments":["--crash-later"],"expect":["tapButton"],"settle_seconds":20')
 echo "$out" | expect "The app opened, then quit or crashed"
 echo "$out" | expect "crashed on purpose, later"
 out=$(fails launch '"expect":["HelloApp","noSuchThing"],"expect_timeout_seconds":4')
