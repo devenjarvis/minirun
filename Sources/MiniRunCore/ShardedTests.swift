@@ -92,7 +92,7 @@ extension ToolRegistry {
             if plan.isEmpty { throw ToolError(Self.noTests(only: only)) }
         }
 
-        let describe = plan.enumerated().map { "  \($0 + 1). \(devices[$0].name) (\(devices[$0].udid))" }.joined(separator: "\n")
+        let describe = plan.indices.map { "  \($0 + 1). \(devices[$0].name) (\(devices[$0].udid))" }.joined(separator: "\n")
         XcodeBuild.appendLog(log, "\nBuilt in \(JobStore.format(buildSeconds)). Testing on \(plan.count) simulator\(plan.count == 1 ? "" : "s"):\n\(describe)\n")
         let toList = ListQueue(devices.count == 1 ? [] : builds.filter { listed[$0.scheme] == nil })
         var reports: [ShardReport] = []

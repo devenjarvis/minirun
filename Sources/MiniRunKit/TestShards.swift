@@ -32,10 +32,17 @@ public enum TestShards {
     public struct Run: Equatable, Sendable {
         public var scheme: String
         /// Only these, or everything if empty.
-        public var only: [String] = []
-        public var skip: [String] = []
+        public var only: [String]
+        public var skip: [String]
         /// Runs what the other shards don't, known or not.
-        public var isRest = false
+        public var isRest: Bool
+
+        public init(scheme: String, only: [String] = [], skip: [String] = [], isRest: Bool = false) {
+            self.scheme = scheme
+            self.only = only
+            self.skip = skip
+            self.isRest = isRest
+        }
 
         /// The flags for xcodebuild. `userOnly` and `userSkip` are the caller's own limits.
         public func flags(userOnly: [String], userSkip: [String]) -> [String] {
