@@ -1,0 +1,530 @@
+Downloading binary artifact https://github.com/stasel/WebRTC/releases/download/156.0.0/WebRTC-M156.xcframework.zip
+[6881/46241967] Downloading https://github.com/stasel/WebRTC/releases/download/156.0.0/WebRTC-M156.xcframework.zip
+Downloaded https://github.com/stasel/WebRTC/releases/download/156.0.0/WebRTC-M156.xcframework.zip (3.06s)
+Building for debugging...
+[0/15] Write sources
+[0/15] Write minirun-entitlement.plist
+[0/15] Write sources
+[6/15] Copying XCTestBootstrap.framework
+[7/15] Copying WebRTC.framework
+[8/15] Copying FBSimulatorControl.framework
+[9/15] Copying FBDeviceControl.framework
+[10/15] Copying FBControlCore.framework
+[11/15] Write swift-version-7974D3F7F03D5E95.txt
+[13/56] Emitting module MiniRunKit
+[14/75] Compiling MiniRunKit JobLog.swift
+[15/75] Compiling MiniRunKit Jobs.swift
+[16/75] Compiling MiniRunKit LatencyStats.swift
+[17/75] Compiling MiniRunKit LaunchAgent.swift
+[18/75] Compiling MiniRunKit LaunchCheck.swift
+[19/75] Compiling MiniRunKit LiveConfig.swift
+[20/75] Compiling MiniRunKit MacAppStore.swift
+[21/75] Compiling MiniRunKit MacGeometry.swift
+[22/75] Compiling MiniRunKit MacKeys.swift
+[23/75] Compiling MiniRunKit MacMenus.swift
+[24/75] Compiling MiniRunKit MacToolSupport.swift
+[25/75] Compiling MiniRunKit Media.swift
+[26/75] Compiling MiniRunKit MenuModel.swift
+[27/75] Compiling MiniRunKit RTCSignaling.swift
+[28/75] Compiling MiniRunKit RelayProtocol.swift
+[29/75] Compiling MiniRunKit ScreenTree.swift
+[30/75] Compiling MiniRunKit Shell.swift
+[31/75] Compiling MiniRunKit SigningChecks.swift
+[32/75] Compiling MiniRunKit SigningKeychain.swift
+[33/75] Compiling MiniRunKit SimulatorFiles.swift
+[34/75] Compiling MiniRunKit Simulators.swift
+/Users/runner/work/minirun/minirun/Sources/MiniRunKit/Simulators.swift:420:17: warning: no 'async' operations occur within 'await' expression
+418 |                 try await work()
+419 |             } catch {
+420 |                 await self.finished(udid)
+    |                 `- warning: no 'async' operations occur within 'await' expression
+421 |                 throw error
+422 |             }
+
+/Users/runner/work/minirun/minirun/Sources/MiniRunKit/Simulators.swift:423:13: warning: no 'async' operations occur within 'await' expression
+421 |                 throw error
+422 |             }
+423 |             await self.finished(udid)
+    |             `- warning: no 'async' operations occur within 'await' expression
+424 |         }
+425 |         running[udid] = task
+[35/75] Compiling MiniRunKit SlimSimulators.swift
+/Users/runner/work/minirun/minirun/Sources/MiniRunKit/Simulators.swift:420:17: warning: no 'async' operations occur within 'await' expression
+418 |                 try await work()
+419 |             } catch {
+420 |                 await self.finished(udid)
+    |                 `- warning: no 'async' operations occur within 'await' expression
+421 |                 throw error
+422 |             }
+
+/Users/runner/work/minirun/minirun/Sources/MiniRunKit/Simulators.swift:423:13: warning: no 'async' operations occur within 'await' expression
+421 |                 throw error
+422 |             }
+423 |             await self.finished(udid)
+    |             `- warning: no 'async' operations occur within 'await' expression
+424 |         }
+425 |         running[udid] = task
+[36/75] Compiling MiniRunKit Status.swift
+/Users/runner/work/minirun/minirun/Sources/MiniRunKit/Simulators.swift:420:17: warning: no 'async' operations occur within 'await' expression
+418 |                 try await work()
+419 |             } catch {
+420 |                 await self.finished(udid)
+    |                 `- warning: no 'async' operations occur within 'await' expression
+421 |                 throw error
+422 |             }
+
+/Users/runner/work/minirun/minirun/Sources/MiniRunKit/Simulators.swift:423:13: warning: no 'async' operations occur within 'await' expression
+421 |                 throw error
+422 |             }
+423 |             await self.finished(udid)
+    |             `- warning: no 'async' operations occur within 'await' expression
+424 |         }
+425 |         running[udid] = task
+[37/75] Compiling MiniRunKit StepRunner.swift
+/Users/runner/work/minirun/minirun/Sources/MiniRunKit/Simulators.swift:420:17: warning: no 'async' operations occur within 'await' expression
+418 |                 try await work()
+419 |             } catch {
+420 |                 await self.finished(udid)
+    |                 `- warning: no 'async' operations occur within 'await' expression
+421 |                 throw error
+422 |             }
+
+/Users/runner/work/minirun/minirun/Sources/MiniRunKit/Simulators.swift:423:13: warning: no 'async' operations occur within 'await' expression
+421 |                 throw error
+422 |             }
+423 |             await self.finished(udid)
+    |             `- warning: no 'async' operations occur within 'await' expression
+424 |         }
+425 |         running[udid] = task
+[38/75] Compiling MiniRunKit Steps.swift
+/Users/runner/work/minirun/minirun/Sources/MiniRunKit/Simulators.swift:420:17: warning: no 'async' operations occur within 'await' expression
+418 |                 try await work()
+419 |             } catch {
+420 |                 await self.finished(udid)
+    |                 `- warning: no 'async' operations occur within 'await' expression
+421 |                 throw error
+422 |             }
+
+/Users/runner/work/minirun/minirun/Sources/MiniRunKit/Simulators.swift:423:13: warning: no 'async' operations occur within 'await' expression
+421 |                 throw error
+422 |             }
+423 |             await self.finished(udid)
+    |             `- warning: no 'async' operations occur within 'await' expression
+424 |         }
+425 |         running[udid] = task
+[39/75] Compiling MiniRunKit SwiftTestReport.swift
+/Users/runner/work/minirun/minirun/Sources/MiniRunKit/Simulators.swift:420:17: warning: no 'async' operations occur within 'await' expression
+418 |                 try await work()
+419 |             } catch {
+420 |                 await self.finished(udid)
+    |                 `- warning: no 'async' operations occur within 'await' expression
+421 |                 throw error
+422 |             }
+
+/Users/runner/work/minirun/minirun/Sources/MiniRunKit/Simulators.swift:423:13: warning: no 'async' operations occur within 'await' expression
+421 |                 throw error
+422 |             }
+423 |             await self.finished(udid)
+    |             `- warning: no 'async' operations occur within 'await' expression
+424 |         }
+425 |         running[udid] = task
+[40/75] Compiling MiniRunKit TestDaemonKeeper.swift
+/Users/runner/work/minirun/minirun/Sources/MiniRunKit/Simulators.swift:420:17: warning: no 'async' operations occur within 'await' expression
+418 |                 try await work()
+419 |             } catch {
+420 |                 await self.finished(udid)
+    |                 `- warning: no 'async' operations occur within 'await' expression
+421 |                 throw error
+422 |             }
+
+/Users/runner/work/minirun/minirun/Sources/MiniRunKit/Simulators.swift:423:13: warning: no 'async' operations occur within 'await' expression
+421 |                 throw error
+422 |             }
+423 |             await self.finished(udid)
+    |             `- warning: no 'async' operations occur within 'await' expression
+424 |         }
+425 |         running[udid] = task
+[41/75] Compiling MiniRunKit TestFlight.swift
+/Users/runner/work/minirun/minirun/Sources/MiniRunKit/Simulators.swift:420:17: warning: no 'async' operations occur within 'await' expression
+418 |                 try await work()
+419 |             } catch {
+420 |                 await self.finished(udid)
+    |                 `- warning: no 'async' operations occur within 'await' expression
+421 |                 throw error
+422 |             }
+
+/Users/runner/work/minirun/minirun/Sources/MiniRunKit/Simulators.swift:423:13: warning: no 'async' operations occur within 'await' expression
+421 |                 throw error
+422 |             }
+423 |             await self.finished(udid)
+    |             `- warning: no 'async' operations occur within 'await' expression
+424 |         }
+425 |         running[udid] = task
+[42/75] Compiling MiniRunKit TestFlightUpload.swift
+/Users/runner/work/minirun/minirun/Sources/MiniRunKit/Simulators.swift:420:17: warning: no 'async' operations occur within 'await' expression
+418 |                 try await work()
+419 |             } catch {
+420 |                 await self.finished(udid)
+    |                 `- warning: no 'async' operations occur within 'await' expression
+421 |                 throw error
+422 |             }
+
+/Users/runner/work/minirun/minirun/Sources/MiniRunKit/Simulators.swift:423:13: warning: no 'async' operations occur within 'await' expression
+421 |                 throw error
+422 |             }
+423 |             await self.finished(udid)
+    |             `- warning: no 'async' operations occur within 'await' expression
+424 |         }
+425 |         running[udid] = task
+[43/75] Compiling MiniRunKit TestPictures.swift
+/Users/runner/work/minirun/minirun/Sources/MiniRunKit/Simulators.swift:420:17: warning: no 'async' operations occur within 'await' expression
+418 |                 try await work()
+419 |             } catch {
+420 |                 await self.finished(udid)
+    |                 `- warning: no 'async' operations occur within 'await' expression
+421 |                 throw error
+422 |             }
+
+/Users/runner/work/minirun/minirun/Sources/MiniRunKit/Simulators.swift:423:13: warning: no 'async' operations occur within 'await' expression
+421 |                 throw error
+422 |             }
+423 |             await self.finished(udid)
+    |             `- warning: no 'async' operations occur within 'await' expression
+424 |         }
+425 |         running[udid] = task
+[44/75] Compiling MiniRunKit Tools.swift
+/Users/runner/work/minirun/minirun/Sources/MiniRunKit/Simulators.swift:420:17: warning: no 'async' operations occur within 'await' expression
+418 |                 try await work()
+419 |             } catch {
+420 |                 await self.finished(udid)
+    |                 `- warning: no 'async' operations occur within 'await' expression
+421 |                 throw error
+422 |             }
+
+/Users/runner/work/minirun/minirun/Sources/MiniRunKit/Simulators.swift:423:13: warning: no 'async' operations occur within 'await' expression
+421 |                 throw error
+422 |             }
+423 |             await self.finished(udid)
+    |             `- warning: no 'async' operations occur within 'await' expression
+424 |         }
+425 |         running[udid] = task
+[45/75] Compiling MiniRunKit Version.swift
+/Users/runner/work/minirun/minirun/Sources/MiniRunKit/Simulators.swift:420:17: warning: no 'async' operations occur within 'await' expression
+418 |                 try await work()
+419 |             } catch {
+420 |                 await self.finished(udid)
+    |                 `- warning: no 'async' operations occur within 'await' expression
+421 |                 throw error
+422 |             }
+
+/Users/runner/work/minirun/minirun/Sources/MiniRunKit/Simulators.swift:423:13: warning: no 'async' operations occur within 'await' expression
+421 |                 throw error
+422 |             }
+423 |             await self.finished(udid)
+    |             `- warning: no 'async' operations occur within 'await' expression
+424 |         }
+425 |         running[udid] = task
+[46/75] Compiling MiniRunKit WorkerCommand.swift
+/Users/runner/work/minirun/minirun/Sources/MiniRunKit/Simulators.swift:420:17: warning: no 'async' operations occur within 'await' expression
+418 |                 try await work()
+419 |             } catch {
+420 |                 await self.finished(udid)
+    |                 `- warning: no 'async' operations occur within 'await' expression
+421 |                 throw error
+422 |             }
+
+/Users/runner/work/minirun/minirun/Sources/MiniRunKit/Simulators.swift:423:13: warning: no 'async' operations occur within 'await' expression
+421 |                 throw error
+422 |             }
+423 |             await self.finished(udid)
+    |             `- warning: no 'async' operations occur within 'await' expression
+424 |         }
+425 |         running[udid] = task
+[47/75] Compiling MiniRunKit WorkerDeploy.swift
+/Users/runner/work/minirun/minirun/Sources/MiniRunKit/Simulators.swift:420:17: warning: no 'async' operations occur within 'await' expression
+418 |                 try await work()
+419 |             } catch {
+420 |                 await self.finished(udid)
+    |                 `- warning: no 'async' operations occur within 'await' expression
+421 |                 throw error
+422 |             }
+
+/Users/runner/work/minirun/minirun/Sources/MiniRunKit/Simulators.swift:423:13: warning: no 'async' operations occur within 'await' expression
+421 |                 throw error
+422 |             }
+423 |             await self.finished(udid)
+    |             `- warning: no 'async' operations occur within 'await' expression
+424 |         }
+425 |         running[udid] = task
+[48/75] Compiling MiniRunKit WorkerManager.swift
+/Users/runner/work/minirun/minirun/Sources/MiniRunKit/Simulators.swift:420:17: warning: no 'async' operations occur within 'await' expression
+418 |                 try await work()
+419 |             } catch {
+420 |                 await self.finished(udid)
+    |                 `- warning: no 'async' operations occur within 'await' expression
+421 |                 throw error
+422 |             }
+
+/Users/runner/work/minirun/minirun/Sources/MiniRunKit/Simulators.swift:423:13: warning: no 'async' operations occur within 'await' expression
+421 |                 throw error
+422 |             }
+423 |             await self.finished(udid)
+    |             `- warning: no 'async' operations occur within 'await' expression
+424 |         }
+425 |         running[udid] = task
+[49/75] Compiling MiniRunKit Workspaces.swift
+/Users/runner/work/minirun/minirun/Sources/MiniRunKit/Simulators.swift:420:17: warning: no 'async' operations occur within 'await' expression
+418 |                 try await work()
+419 |             } catch {
+420 |                 await self.finished(udid)
+    |                 `- warning: no 'async' operations occur within 'await' expression
+421 |                 throw error
+422 |             }
+
+/Users/runner/work/minirun/minirun/Sources/MiniRunKit/Simulators.swift:423:13: warning: no 'async' operations occur within 'await' expression
+421 |                 throw error
+422 |             }
+423 |             await self.finished(udid)
+    |             `- warning: no 'async' operations occur within 'await' expression
+424 |         }
+425 |         running[udid] = task
+[50/75] Compiling MiniRunKit XcodeFiles.swift
+/Users/runner/work/minirun/minirun/Sources/MiniRunKit/Simulators.swift:420:17: warning: no 'async' operations occur within 'await' expression
+418 |                 try await work()
+419 |             } catch {
+420 |                 await self.finished(udid)
+    |                 `- warning: no 'async' operations occur within 'await' expression
+421 |                 throw error
+422 |             }
+
+/Users/runner/work/minirun/minirun/Sources/MiniRunKit/Simulators.swift:423:13: warning: no 'async' operations occur within 'await' expression
+421 |                 throw error
+422 |             }
+423 |             await self.finished(udid)
+    |             `- warning: no 'async' operations occur within 'await' expression
+424 |         }
+425 |         running[udid] = task
+[51/75] Compiling MiniRunKit XcodeParsing+Mac.swift
+/Users/runner/work/minirun/minirun/Sources/MiniRunKit/Simulators.swift:420:17: warning: no 'async' operations occur within 'await' expression
+418 |                 try await work()
+419 |             } catch {
+420 |                 await self.finished(udid)
+    |                 `- warning: no 'async' operations occur within 'await' expression
+421 |                 throw error
+422 |             }
+
+/Users/runner/work/minirun/minirun/Sources/MiniRunKit/Simulators.swift:423:13: warning: no 'async' operations occur within 'await' expression
+421 |                 throw error
+422 |             }
+423 |             await self.finished(udid)
+    |             `- warning: no 'async' operations occur within 'await' expression
+424 |         }
+425 |         running[udid] = task
+[52/75] Compiling MiniRunKit XcodeParsing.swift
+/Users/runner/work/minirun/minirun/Sources/MiniRunKit/Simulators.swift:420:17: warning: no 'async' operations occur within 'await' expression
+418 |                 try await work()
+419 |             } catch {
+420 |                 await self.finished(udid)
+    |                 `- warning: no 'async' operations occur within 'await' expression
+421 |                 throw error
+422 |             }
+
+/Users/runner/work/minirun/minirun/Sources/MiniRunKit/Simulators.swift:423:13: warning: no 'async' operations occur within 'await' expression
+421 |                 throw error
+422 |             }
+423 |             await self.finished(udid)
+    |             `- warning: no 'async' operations occur within 'await' expression
+424 |         }
+425 |         running[udid] = task
+[53/75] Compiling MiniRunKit AppSettings.swift
+[54/75] Compiling MiniRunKit AppStoreConnect.swift
+[55/75] Compiling MiniRunKit BuildCache.swift
+[56/75] Compiling MiniRunKit BuildPlatform.swift
+[57/75] Compiling MiniRunKit CI.swift
+[58/75] Compiling MiniRunKit CallLedger.swift
+[59/75] Compiling MiniRunKit CallLog.swift
+[60/75] Compiling MiniRunKit CallLogSummary.swift
+[61/75] Compiling MiniRunKit ChildProcesses.swift
+[62/75] Compiling MiniRunKit Cloudflare.swift
+[63/75] Compiling MiniRunKit Config.swift
+[64/75] Compiling MiniRunKit ConsoleSession.swift
+[65/75] Compiling MiniRunKit ControlSocket.swift
+[66/75] Compiling MiniRunKit Doctor.swift
+[67/75] Compiling MiniRunKit GIFEncoder.swift
+[68/75] Compiling MiniRunKit GitHubMedia.swift
+[69/75] Compiling MiniRunKit GitHubRunners.swift
+[70/75] Compiling MiniRunKit H264.swift
+[71/75] Compiling MiniRunKit H264Session.swift
+[72/75] Compiling MiniRunKit JSONValue.swift
+[73/100] Compiling MiniRunMac MacPermissions.swift
+[74/100] Compiling MiniRunMac MacWindowCapture.swift
+[75/100] Compiling MiniRunMac MacAccessibility.swift
+[76/100] Compiling MiniRunMac MacAppDriver.swift
+[77/100] Compiling MiniRunMac MacInput.swift
+[78/100] Compiling MiniRunSim CoordinateHelpers.swift
+[79/100] Compiling MiniRunSim Errors.swift
+[80/100] Compiling MiniRunSim EventReporter.swift
+[81/100] Compiling MiniRunSim GlobalSetup.swift
+[82/100] Emitting module MiniRunSim
+[83/100] Compiling MiniRunSim HIDBroker+Connection.swift
+[84/100] Compiling MiniRunSim HIDBroker.swift
+[85/100] Compiling MiniRunSim HIDBrokerReadiness.swift
+[86/100] Compiling MiniRunSim HIDInteractor.swift
+[87/100] Compiling MiniRunSim KeyCode.swift
+[88/100] Compiling MiniRunSim OrientationAwareCoordinates.swift
+[89/100] Compiling MiniRunSim Setup.swift
+[90/100] Compiling MiniRunSim SimulatorOrientationReader.swift
+[91/100] Compiling MiniRunSim SimulatorUtilities.swift
+[92/108] Emitting module MiniRunMac
+[98/110] Compiling MiniRunMac MacWindowEncoder.swift
+[99/110] Compiling MiniRunMac MacWindowRecorder.swift
+[100/110] Compiling MiniRunSim StandardError.swift
+[101/110] Compiling MiniRunSim TapStyle.swift
+[102/110] Compiling MiniRunSim TextToHIDEvents.swift
+[103/110] Compiling MiniRunSim OrientationCoordinateMath.swift
+[104/110] Compiling MiniRunSim MainDisplays.swift
+[105/110] Compiling MiniRunSim ScreenCapture.swift
+[106/110] Compiling MiniRunSim ScreenEncoder.swift
+[107/110] Compiling MiniRunSim SimulatorDriver.swift
+[108/127] Compiling MiniRunCore AppTools.swift
+/Users/runner/work/minirun/minirun/Sources/MiniRunCore/FrameStreamer.swift:90:16: warning: no 'async' operations occur within 'await' expression
+ 88 |             try? await Task.sleep(nanoseconds: 5_000_000_000)
+ 89 |             // Still the same stream: it's live, the overlay can go.
+ 90 |             if await self.isStreaming(stream, key: key) { await sendText(RelayProtocol.streamStatus("live", key: key)) }
+    |                `- warning: no 'async' operations occur within 'await' expression
+ 91 |         }
+ 92 |     }
+[109/127] Compiling MiniRunCore CodeTools.swift
+/Users/runner/work/minirun/minirun/Sources/MiniRunCore/FrameStreamer.swift:90:16: warning: no 'async' operations occur within 'await' expression
+ 88 |             try? await Task.sleep(nanoseconds: 5_000_000_000)
+ 89 |             // Still the same stream: it's live, the overlay can go.
+ 90 |             if await self.isStreaming(stream, key: key) { await sendText(RelayProtocol.streamStatus("live", key: key)) }
+    |                `- warning: no 'async' operations occur within 'await' expression
+ 91 |         }
+ 92 |     }
+[110/127] Compiling MiniRunCore FrameStreamer.swift
+/Users/runner/work/minirun/minirun/Sources/MiniRunCore/FrameStreamer.swift:90:16: warning: no 'async' operations occur within 'await' expression
+ 88 |             try? await Task.sleep(nanoseconds: 5_000_000_000)
+ 89 |             // Still the same stream: it's live, the overlay can go.
+ 90 |             if await self.isStreaming(stream, key: key) { await sendText(RelayProtocol.streamStatus("live", key: key)) }
+    |                `- warning: no 'async' operations occur within 'await' expression
+ 91 |         }
+ 92 |     }
+[111/127] Compiling MiniRunCore GIFMaker.swift
+/Users/runner/work/minirun/minirun/Sources/MiniRunCore/FrameStreamer.swift:90:16: warning: no 'async' operations occur within 'await' expression
+ 88 |             try? await Task.sleep(nanoseconds: 5_000_000_000)
+ 89 |             // Still the same stream: it's live, the overlay can go.
+ 90 |             if await self.isStreaming(stream, key: key) { await sendText(RelayProtocol.streamStatus("live", key: key)) }
+    |                `- warning: no 'async' operations occur within 'await' expression
+ 91 |         }
+ 92 |     }
+[112/127] Compiling MiniRunCore LaunchTools.swift
+/Users/runner/work/minirun/minirun/Sources/MiniRunCore/FrameStreamer.swift:90:16: warning: no 'async' operations occur within 'await' expression
+ 88 |             try? await Task.sleep(nanoseconds: 5_000_000_000)
+ 89 |             // Still the same stream: it's live, the overlay can go.
+ 90 |             if await self.isStreaming(stream, key: key) { await sendText(RelayProtocol.streamStatus("live", key: key)) }
+    |                `- warning: no 'async' operations occur within 'await' expression
+ 91 |         }
+ 92 |     }
+[113/127] Compiling MiniRunCore MacHostHooks.swift
+/Users/runner/work/minirun/minirun/Sources/MiniRunCore/FrameStreamer.swift:90:16: warning: no 'async' operations occur within 'await' expression
+ 88 |             try? await Task.sleep(nanoseconds: 5_000_000_000)
+ 89 |             // Still the same stream: it's live, the overlay can go.
+ 90 |             if await self.isStreaming(stream, key: key) { await sendText(RelayProtocol.streamStatus("live", key: key)) }
+    |                `- warning: no 'async' operations occur within 'await' expression
+ 91 |         }
+ 92 |     }
+[114/127] Compiling MiniRunCore MacTools.swift
+/Users/runner/work/minirun/minirun/Sources/MiniRunCore/FrameStreamer.swift:90:16: warning: no 'async' operations occur within 'await' expression
+ 88 |             try? await Task.sleep(nanoseconds: 5_000_000_000)
+ 89 |             // Still the same stream: it's live, the overlay can go.
+ 90 |             if await self.isStreaming(stream, key: key) { await sendText(RelayProtocol.streamStatus("live", key: key)) }
+    |                `- warning: no 'async' operations occur within 'await' expression
+ 91 |         }
+ 92 |     }
+[115/127] Compiling MiniRunCore MediaTools.swift
+/Users/runner/work/minirun/minirun/Sources/MiniRunCore/FrameStreamer.swift:90:16: warning: no 'async' operations occur within 'await' expression
+ 88 |             try? await Task.sleep(nanoseconds: 5_000_000_000)
+ 89 |             // Still the same stream: it's live, the overlay can go.
+ 90 |             if await self.isStreaming(stream, key: key) { await sendText(RelayProtocol.streamStatus("live", key: key)) }
+    |                `- warning: no 'async' operations occur within 'await' expression
+ 91 |         }
+ 92 |     }
+[116/127] Compiling MiniRunCore RelayClient.swift
+/Users/runner/work/minirun/minirun/Sources/MiniRunCore/ScreenRecordings.swift:89:19: warning: result of call to 'halt(_:reason:onlyID:)' is unused [#no-usage]
+ 87 |             try? await Task.sleep(nanoseconds: UInt64(maxSeconds) * 1_000_000_000)
+ 88 |             guard !Task.isCancelled else { return }
+ 89 |             await halt(key, reason: "it reached the \(maxSeconds) s limit", onlyID: id)
+    |                   `- warning: result of call to 'halt(_:reason:onlyID:)' is unused [#no-usage]
+ 90 |         }
+ 91 |         active[key] = Active(id: id, recorder: recorder, file: file, startedAt: Date(), pointWidth: pointWidth, timer: timer)
+[117/127] Compiling MiniRunCore ScreenRecordings.swift
+/Users/runner/work/minirun/minirun/Sources/MiniRunCore/ScreenRecordings.swift:89:19: warning: result of call to 'halt(_:reason:onlyID:)' is unused [#no-usage]
+ 87 |             try? await Task.sleep(nanoseconds: UInt64(maxSeconds) * 1_000_000_000)
+ 88 |             guard !Task.isCancelled else { return }
+ 89 |             await halt(key, reason: "it reached the \(maxSeconds) s limit", onlyID: id)
+    |                   `- warning: result of call to 'halt(_:reason:onlyID:)' is unused [#no-usage]
+ 90 |         }
+ 91 |         active[key] = Active(id: id, recorder: recorder, file: file, startedAt: Date(), pointWidth: pointWidth, timer: timer)
+[118/127] Compiling MiniRunCore ServeControl.swift
+/Users/runner/work/minirun/minirun/Sources/MiniRunCore/ScreenRecordings.swift:89:19: warning: result of call to 'halt(_:reason:onlyID:)' is unused [#no-usage]
+ 87 |             try? await Task.sleep(nanoseconds: UInt64(maxSeconds) * 1_000_000_000)
+ 88 |             guard !Task.isCancelled else { return }
+ 89 |             await halt(key, reason: "it reached the \(maxSeconds) s limit", onlyID: id)
+    |                   `- warning: result of call to 'halt(_:reason:onlyID:)' is unused [#no-usage]
+ 90 |         }
+ 91 |         active[key] = Active(id: id, recorder: recorder, file: file, startedAt: Date(), pointWidth: pointWidth, timer: timer)
+[119/127] Compiling MiniRunCore Server.swift
+/Users/runner/work/minirun/minirun/Sources/MiniRunCore/ScreenRecordings.swift:89:19: warning: result of call to 'halt(_:reason:onlyID:)' is unused [#no-usage]
+ 87 |             try? await Task.sleep(nanoseconds: UInt64(maxSeconds) * 1_000_000_000)
+ 88 |             guard !Task.isCancelled else { return }
+ 89 |             await halt(key, reason: "it reached the \(maxSeconds) s limit", onlyID: id)
+    |                   `- warning: result of call to 'halt(_:reason:onlyID:)' is unused [#no-usage]
+ 90 |         }
+ 91 |         active[key] = Active(id: id, recorder: recorder, file: file, startedAt: Date(), pointWidth: pointWidth, timer: timer)
+[120/127] Compiling MiniRunCore Simctl.swift
+/Users/runner/work/minirun/minirun/Sources/MiniRunCore/ScreenRecordings.swift:89:19: warning: result of call to 'halt(_:reason:onlyID:)' is unused [#no-usage]
+ 87 |             try? await Task.sleep(nanoseconds: UInt64(maxSeconds) * 1_000_000_000)
+ 88 |             guard !Task.isCancelled else { return }
+ 89 |             await halt(key, reason: "it reached the \(maxSeconds) s limit", onlyID: id)
+    |                   `- warning: result of call to 'halt(_:reason:onlyID:)' is unused [#no-usage]
+ 90 |         }
+ 91 |         active[key] = Active(id: id, recorder: recorder, file: file, startedAt: Date(), pointWidth: pointWidth, timer: timer)
+[121/127] Compiling MiniRunCore SimulatorTools.swift
+/Users/runner/work/minirun/minirun/Sources/MiniRunCore/ScreenRecordings.swift:89:19: warning: result of call to 'halt(_:reason:onlyID:)' is unused [#no-usage]
+ 87 |             try? await Task.sleep(nanoseconds: UInt64(maxSeconds) * 1_000_000_000)
+ 88 |             guard !Task.isCancelled else { return }
+ 89 |             await halt(key, reason: "it reached the \(maxSeconds) s limit", onlyID: id)
+    |                   `- warning: result of call to 'halt(_:reason:onlyID:)' is unused [#no-usage]
+ 90 |         }
+ 91 |         active[key] = Active(id: id, recorder: recorder, file: file, startedAt: Date(), pointWidth: pointWidth, timer: timer)
+[122/127] Compiling MiniRunCore StepTools.swift
+/Users/runner/work/minirun/minirun/Sources/MiniRunCore/ScreenRecordings.swift:89:19: warning: result of call to 'halt(_:reason:onlyID:)' is unused [#no-usage]
+ 87 |             try? await Task.sleep(nanoseconds: UInt64(maxSeconds) * 1_000_000_000)
+ 88 |             guard !Task.isCancelled else { return }
+ 89 |             await halt(key, reason: "it reached the \(maxSeconds) s limit", onlyID: id)
+    |                   `- warning: result of call to 'halt(_:reason:onlyID:)' is unused [#no-usage]
+ 90 |         }
+ 91 |         active[key] = Active(id: id, recorder: recorder, file: file, startedAt: Date(), pointWidth: pointWidth, timer: timer)
+[123/127] Compiling MiniRunCore TestDaemonKeeperService.swift
+/Users/runner/work/minirun/minirun/Sources/MiniRunCore/ScreenRecordings.swift:89:19: warning: result of call to 'halt(_:reason:onlyID:)' is unused [#no-usage]
+ 87 |             try? await Task.sleep(nanoseconds: UInt64(maxSeconds) * 1_000_000_000)
+ 88 |             guard !Task.isCancelled else { return }
+ 89 |             await halt(key, reason: "it reached the \(maxSeconds) s limit", onlyID: id)
+    |                   `- warning: result of call to 'halt(_:reason:onlyID:)' is unused [#no-usage]
+ 90 |         }
+ 91 |         active[key] = Active(id: id, recorder: recorder, file: file, startedAt: Date(), pointWidth: pointWidth, timer: timer)
+[124/127] Emitting module MiniRunCore
+[125/134] Compiling MiniRunCore TestFlightRun.swift
+[126/134] Compiling MiniRunCore TestPictures+Mac.swift
+[127/134] Compiling MiniRunCore ToolRegistry.swift
+[128/134] Compiling MiniRunCore WebRTCSessions.swift
+[129/134] Compiling MiniRunCore Workspace.swift
+[130/134] Compiling MiniRunCore WorkspaceCleaner.swift
+[131/134] Compiling MiniRunCore XcodeBuild.swift
+[132/136] Emitting module minirun
+[133/136] Compiling minirun main.swift
+[133/136] Write Objects.LinkFileList
+[134/136] Linking minirun
+[135/136] Applying minirun
+Build complete! (47.95s)
