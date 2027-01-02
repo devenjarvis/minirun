@@ -93,17 +93,33 @@ public struct AppStoreConnect: Sendable {
     /// Tokens start this long ago, for a Mac whose clock runs a little fast.
     static let clockSlack: TimeInterval = 30
     static let pageSize = 200, maxPages = 50
+    /// How long to wait before asking again when Apple's server fails (HTTP 5xx). It sometimes does
+    /// for a minute, and by then the app is already archived.
+    static let retryDelays: [TimeInterval] = [2, 5, 15, 30]
 
     let key: AppStoreConnectKey
     let sign: Sign
     let send: Send
     let now: @Sendable () -> Date
+    let pause: @Sendable (TimeInterval) async throws -> Void
+    private var delays = Self.retryDelays
 
-    public init(key: AppStoreConnectKey, sign: @escaping Sign, send: @escaping Send, now: @escaping @Sendable () -> Date = { Date() }) {
+    public init(
+        key: AppStoreConnectKey, sign: @escaping Sign, send: @escaping Send, now: @escaping @Sendable () -> Date = { Date() },
+        pause: @escaping @Sendable (TimeInterval) async throws -> Void = { try await Task.sleep(nanoseconds: UInt64($0 * 1_000_000_000)) }
+    ) {
         self.key = key
         self.sign = sign
         self.send = send
         self.now = now
+        self.pause = pause
+    }
+
+    /// Asks once, for a caller that has its own way of trying again.
+    private var askingOnce: AppStoreConnect {
+        var copy = self
+        copy.delays = []
+        return copy
     }
 
     /// The real thing: signs with CryptoKit and talks to Apple.
@@ -239,6 +255,7 @@ public struct AppStoreConnect: Sendable {
         try Self.checkVersion(version)
         try Self.checkBuild(build)
         let deadline = now().addingTimeInterval(timeout)
+        let connect = askingOnce
         var canReadUploads = true, listed = false
         var lastNote = ""
         func note(_ text: String) {
@@ -250,11 +267,11 @@ public struct AppStoreConnect: Sendable {
                 var report: (outcome: Outcome?, state: String)
                 do {
                     guard canReadUploads else { throw Failure(status: 403, message: "") }
-                    report = Self.report(on: try await uploads(appID: appID, version: version, build: build, platform: platform).filter { !ignoring.contains($0.id) }, log: log)
+                    report = Self.report(on: try await connect.uploads(appID: appID, version: version, build: build, platform: platform).filter { !ignoring.contains($0.id) }, log: log)
                 } catch let failure as Failure where failure.status == 403 {
                     if canReadUploads { log("This App Store Connect key can't read build uploads, so minirun is watching for the finished build instead. If Apple refuses the upload, the reason will only be in App Store Connect.") }
                     canReadUploads = false
-                    report = Self.report(on: try await builds(appID: appID, version: version, build: build, platform: platform))
+                    report = Self.report(on: try await connect.builds(appID: appID, version: version, build: build, platform: platform))
                 }
                 if let outcome = report.outcome { return outcome }
                 if report.state != Self.notListed { listed = true }
@@ -400,19 +417,31 @@ public struct AppStoreConnect: Sendable {
     }
 
     private func get(_ path: String, query: [(String, String)], cursor: String?) async throws -> JSONValue {
+        var answer = try await ask(path, query: query, cursor: cursor)
+        var times = 1
+        // Safe to repeat: every request here only reads.
+        for delay in delays {
+            guard (500...599).contains(answer.status) else { break }
+            try await pause(delay)
+            answer = try await ask(path, query: query, cursor: cursor)
+            times += 1
+        }
+        let json = try? JSONDecoder().decode(JSONValue.self, from: answer.body)
+        guard answer.status == 200 else { throw Failure(status: answer.status, message: explain(answer.status, json, path: path, times: times)) }
+        guard let json else { throw Failure(status: 0, message: "App Store Connect's answer wasn't JSON.") }
+        return json
+    }
+
+    /// Sends one request, signed anew.
+    private func ask(_ path: String, query: [(String, String)], cursor: String?) async throws -> (status: Int, body: Data) {
         let request = try request(path, query: query, cursor: cursor)
-        let answer: (status: Int, body: Data)
         do {
             try Task.checkCancellation()
-            answer = try await send(request)
+            return try await send(request)
         } catch {
             if Task.isCancelled || error is CancellationError { throw CancellationError() }
             throw Failure(status: 0, message: "App Store Connect isn't answering: \(clean(error.localizedDescription))")
         }
-        let json = try? JSONDecoder().decode(JSONValue.self, from: answer.body)
-        guard answer.status == 200 else { throw Failure(status: answer.status, message: explain(answer.status, json)) }
-        guard let json else { throw Failure(status: 0, message: "App Store Connect's answer wasn't JSON.") }
-        return json
     }
 
     func request(_ path: String, query: [(String, String)], cursor: String? = nil) throws -> URLRequest {
@@ -456,7 +485,7 @@ public struct AppStoreConnect: Sendable {
         return signed + "." + Self.base64URL(signature)
     }
 
-    private func explain(_ status: Int, _ body: JSONValue?) -> String {
+    private func explain(_ status: Int, _ body: JSONValue?, path: String, times: Int) -> String {
         let said = (body?["errors"]?.arrayValue ?? []).compactMap { $0["detail"]?.stringValue ?? $0["title"]?.stringValue }.joined(separator: " ")
         let apple = said.isEmpty ? "" : " Apple said: \(clean(said))"
         switch status {
@@ -469,7 +498,7 @@ public struct AppStoreConnect: Sendable {
         case 300...399:
             return "App Store Connect tried to send the request somewhere else (HTTP \(status)), which minirun doesn't follow."
         default:
-            return "App Store Connect answered HTTP \(status).\(apple)"
+            return "App Store Connect answered HTTP \(status) to GET \(path)\(times > 1 ? ", and minirun asked \(times) times" : "").\(apple)"
         }
     }
 
