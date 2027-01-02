@@ -1,0 +1,79 @@
+✓ Xcode: Xcode 26.6
+✓ Simulator frameworks: loaded
+✓ Simulators: 34 iOS simulators
+✗ minirun serve: not running
+    fix: launchctl kickstart -k gui/$(id -u)/dev.minirun.agent
+✗ Relay URL: not set
+    fix: minirun worker deploy
+✗ Agent token: not set
+    fix: minirun worker deploy
+✓ Workspaces: /Users/runner/minirun/workspaces
+✓ run_command: disabled
+- GitHub auth (for private repos): gh isn't logged in
+    optional: gh auth login && gh auth setup-git
+✓ Test daemon (for tests): runner is on the screen
++ minirun call sync_repo {"repo":"you/app","ref":"main"} [load  27.52 33.46 16.12 , 76% free]
++ minirun call sync_repo {"repo":"you/app","ref":"feature"} [load  25.39 32.92 16.03 , 76% free]
++ minirun call sync_repo {"repo":"you/app","ref":"main"} [load  25.39 32.92 16.03 , 76% free]
++ minirun call sync_repo {"repo":"you/app","ref":"feature"} [load  25.39 32.92 16.03 , 76% free]
+Cloned E0979ABA-8FD2-4A10-8EE8-9C911918730F from the template 11C7175D-0FBE-4EE9-99A6-DE9510C6C075
++ minirun call boot_simulator {"device":"E0979ABA-8FD2-4A10-8EE8-9C911918730F"} [load  23.52 32.40 15.94 , 76% free]
++ minirun call screenshot {"device":"E0979ABA-8FD2-4A10-8EE8-9C911918730F"} [load  67.99 41.81 19.99 , 66% free]
++ minirun call build_and_run {"device":"E0979ABA-8FD2-4A10-8EE8-9C911918730F","path":"/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp","scheme":"HelloApp","wait_seconds":600} [load  80.35 45.33 21.49 , 66% free]
++ minirun call describe_ui {"device":"E0979ABA-8FD2-4A10-8EE8-9C911918730F"} [load  56.22 47.22 24.45 , 63% free]
++ minirun call tap {"device":"E0979ABA-8FD2-4A10-8EE8-9C911918730F","id":"tapButton"} [load  56.22 47.22 24.45 , 63% free]
++ minirun call describe_ui {"device":"E0979ABA-8FD2-4A10-8EE8-9C911918730F"} [load  53.96 46.90 24.47 , 62% free]
++ minirun call tap {"device":"E0979ABA-8FD2-4A10-8EE8-9C911918730F","id":"nameField"} [load  53.96 46.90 24.47 , 63% free]
++ minirun call type_text {"device":"E0979ABA-8FD2-4A10-8EE8-9C911918730F","text":"Claude"} [load  53.40 46.90 24.60 , 62% free]
++ minirun call describe_ui {"device":"E0979ABA-8FD2-4A10-8EE8-9C911918730F"} [load  51.05 46.52 24.59 , 61% free]
++ minirun call screenshot {"device":"E0979ABA-8FD2-4A10-8EE8-9C911918730F"} [load  51.05 46.52 24.59 , 61% free]
++ minirun call launch_app {"device":"E0979ABA-8FD2-4A10-8EE8-9C911918730F","bundle_id":"dev.minirun.HelloApp"} [load  51.05 46.52 24.59 , 61% free]
++ minirun call run_steps {"device":"E0979ABA-8FD2-4A10-8EE8-9C911918730F","steps":[
+  {"action":"expect","target":"countLabel","text":"Taps: 0"},
+  {"action":"tap","target":"tapButton"},
+  {"action":"expect","target":"Taps: 1"},
+  {"action":"type","target":"nameField","text":"Claude"},
+  {"action":"expect","target":"greeting","text":"Hello, Claude!"},
+  {"action":"expect_gone","target":"Hello!"}]} [load  47.00 45.79 24.59 , 60% free]
++ minirun call run_steps {"device":"E0979ABA-8FD2-4A10-8EE8-9C911918730F","steps":[
+  {"action":"tap","target":"Tap me"},
+  {"action":"tap","target":"tapButon","timeout_seconds":1},
+  {"action":"tap","target":"tapButton"}]} [load  45.32 45.47 24.60 , 60% free]
++ minirun call swipe {"device":"E0979ABA-8FD2-4A10-8EE8-9C911918730F","direction":"up"} [load  41.94 44.73 24.58 , 60% free]
++ minirun call press_button {"device":"E0979ABA-8FD2-4A10-8EE8-9C911918730F","button":"home"} [load  40.43 44.37 24.57 , 60% free]
++ minirun call app_logs {"device":"E0979ABA-8FD2-4A10-8EE8-9C911918730F","bundle_id":"dev.minirun.HelloApp","seconds":120} [load  40.43 44.37 24.57 , 60% free]
++ minirun call terminate_app {"device":"E0979ABA-8FD2-4A10-8EE8-9C911918730F","bundle_id":"dev.minirun.HelloApp"} [load  36.85 43.47 24.48 , 60% free]
++ minirun call check_launch {"device":"E0979ABA-8FD2-4A10-8EE8-9C911918730F","path":"/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp","scheme":"HelloApp","wait_seconds":50,"expect":["tapButton","Taps: 0"],"settle_seconds":2} [load  36.85 43.47 24.48 , 60% free]
++ minirun call check_launch {"device":"E0979ABA-8FD2-4A10-8EE8-9C911918730F","path":"/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp","scheme":"HelloApp","wait_seconds":50,"launch_arguments":["--crash"],"expect":["tapButton"]} [load  38.60 42.99 24.95 , 60% free]
++ minirun call check_launch {"device":"E0979ABA-8FD2-4A10-8EE8-9C911918730F","path":"/Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp","scheme":"HelloApp","wait_seconds":50,"launch_arguments":["--crash-later"],"expect":["tapButton"],"settle_seconds":10} [load  25.80 38.99 24.61 , 57% free]
+FAILED: expected output to contain: The app opened, then quit or crashed
+--- output was:
+[job_97080918] launch check /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp: failed in 46s
+dev.minirun.HelloApp on minirun-smoke (iOS 26.5, E0979ABA-8FD2-4A10-8EE8-9C911918730F)
+FAILED
+The app quit or crashed 4.4s after it was launched, before showing "tapButton".
+Screenshot: /Users/runner/Library/Logs/minirun/jobs/2027-01-02T01-04-36Z-launch-adc9ed7f.jpg
+The last it printed to stderr:
+  …reSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x106cbc310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x106d64398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+  HelloApp/HelloApp.swift:10: Fatal error: crashed on purpose, later
+Crash report: /Users/runner/Library/Logs/DiagnosticReports/HelloApp-2027-01-02-010520.ips
+EXC_BREAKPOINT (SIGTRAP) Trace/BPT trap: 5
+  libswiftCore.dylib  _assertionFailure(_:_:file:line:flags:)
+  HelloApp.debug.dylib  closure #1 in HelloApp.init() (HelloApp.swift:10)
+  HelloApp.debug.dylib  thunk for @escaping @callee_guaranteed () -> () (/<compiler-generated>:0)
+  libdispatch.dylib  _dispatch_client_callout
+  libdispatch.dylib  _dispatch_continuation_pop
+  libdispatch.dylib  _dispatch_source_invoke
+  libdispatch.dylib  _dispatch_main_queue_drain
+  libdispatch.dylib  _dispatch_main_queue_callback_4CF
+  CoreFoundation  __CFRUNLOOP_IS_SERVICING_THE_MAIN_DISPATCH_QUEUE__
+  CoreFoundation  __CFRunLoopRun
+  CoreFoundation  _CFRunLoopRunSpecificWithOptions
+  GraphicsServices  GSEventRunModal
+  UIKitCore  -[UIApplication _run]
+  UIKitCore  UIApplicationMain
+  SwiftUI  closure #1 in KitRendererCommon(_:)
+Built HelloApp in 6s.
+App: /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloApp/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloApp.app
+Bundle id: dev.minirun.HelloApp
+Log: /Users/runner/Library/Logs/minirun/jobs/2027-01-02T01-04-36Z-launch-adc9ed7f.log
