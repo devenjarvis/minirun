@@ -28,6 +28,18 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         CODE_SIGN_IDENTITY: "-"
         SWIFT_VERSION: "5.0"
+  HelloAppTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [HelloAppTests]
+    dependencies:
+      - target: HelloApp
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.minirun.HelloAppTests
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_IDENTITY: "-"
+        SWIFT_VERSION: "5.0"
 schemes:
   HelloApp:
     build:
@@ -36,3 +48,11 @@ schemes:
     test:
       targets:
         - HelloAppUITests
+  HelloUnitTests:
+    build:
+      targets:
+        HelloApp: all
+        HelloAppTests: [test]
+    test:
+      targets:
+        - HelloAppTests

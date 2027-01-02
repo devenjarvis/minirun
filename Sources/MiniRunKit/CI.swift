@@ -38,6 +38,8 @@ public enum CIRun {
       --skip-testing ID        (repeatable) for test; for swift-test, a --skip
       --timeout SECONDS        --stall SECONDS
       --device UDID|NAME       (launch, test, build) a simulator to use instead of one minirun picks
+      --shards N               (test) build once, then split the tests over up to N simulators
+      --also-scheme NAME       (repeatable, test) test this scheme too, in the same run and build
       --runtime VERSION        (launch, test) the iOS version to use, e.g. 26.0, or 26 for any 26
 
     launch: builds the app, installs it on a simulator without its data from before, launches it,
@@ -122,6 +124,11 @@ public enum CIRun {
                 hook = nonEmpty(try value(flag))
                 args["hook"] = .bool(hook != nil)
             case "--runtime" where tool == "check_launch" || tool == "run_tests": args["runtime"] = .string(try value(flag))
+            case "--shards" where tool == "run_tests":
+                let text = try value(flag)
+                guard let number = Int(text), (1...TestShards.limit).contains(number) else { throw ToolError("--shards needs a number from 1 to \(TestShards.limit), not \(text).") }
+                args["shards"] = .number(Double(number))
+            case "--also-scheme" where tool == "run_tests": lists["also_schemes", default: []].append(try value(flag))
             case "--stall": args["stall_seconds"] = try integer(flag)
             case "--args":
                 let text = try value(flag)
@@ -288,11 +295,19 @@ public struct CIFollower {
     /// `minirun serve` can't run it.
     public static let failed: Int32 = 1, unavailable: Int32 = 3
 
+    private struct OldDaemon: Error {}
+
     /// Starts the job. Throws with what to do when the daemon is missing or too old.
     public func start(_ invocation: CIRun.Invocation) throws -> ControlProtocol.JobReport {
         let response: ControlProtocol.Response
         do {
+            if !(invocation.arguments["also_schemes"]?.arrayValue ?? []).isEmpty,
+               (try send(ControlProtocol.Request(command: "status")).controlVersion ?? 0) < ControlProtocol.alsoSchemesVersion {
+                throw OldDaemon()
+            }
             response = try send(ControlProtocol.Request(command: "start_tool", tool: invocation.tool, arguments: .object(invocation.arguments)))
+        } catch is OldDaemon {
+            throw ToolError("This Mac's minirun serve is too old to test several schemes in one run, and would leave some out. Update minirun (the menu bar app does it), then run the job again.")
         } catch {
             throw ToolError("minirun serve isn't answering (\(error.localizedDescription)). Is it running on this Mac, as the runner's user?")
         }

@@ -102,7 +102,7 @@ public struct CallRedaction: Sendable {
     static let allowed: Set<String> = [
         // What is built, and where it runs.
         "ref", "commit", "project", "scheme", "platform", "configuration", "package",
-        "only_testing", "skip_testing", "filter", "skip", "device", "bundle_id", "job_id", "isolated_home",
+        "only_testing", "skip_testing", "shards", "also_schemes", "filter", "skip", "device", "bundle_id", "job_id", "isolated_home",
         // The point of the log: what agents run that minirun has no tool for.
         "command",
         // How the call is made.

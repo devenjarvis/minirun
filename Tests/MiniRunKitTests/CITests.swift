@@ -275,6 +275,26 @@ final class CIFollowerTests: XCTestCase {
         }
     }
 
+    func testShards() throws {
+        let environment = ["GITHUB_REPOSITORY": "you/app"]
+        let parsed = try CIRun.parse(["test", "--scheme", "App", "--shards", "4", "--also-scheme", "AppUITests"], environment: environment)
+        XCTAssertEqual(parsed.arguments["shards"], 4)
+        XCTAssertEqual(parsed.arguments["also_schemes"], ["AppUITests"])
+        XCTAssertThrowsError(try CIRun.parse(["test", "--shards", "40"], environment: environment))
+        XCTAssertThrowsError(try CIRun.parse(["build", "--shards", "2"], environment: environment))
+
+        // An older minirun serve doesn't know also_schemes: it would test one scheme and pass.
+        let fake = FakeJobCommands(log: "/none", script: [.init(id: "job_00000001", title: "t", status: "succeeded")])
+        XCTAssertNoThrow(try CIFollower(send: sender(fake), output: { _ in }).start(parsed))
+        let old = CIFollower(send: { request in
+            var response = try self.sender(fake)(request)
+            response.controlVersion = 8
+            return response
+        }, output: { _ in })
+        XCTAssertThrowsError(try old.start(parsed)) { XCTAssertTrue($0.localizedDescription.contains("too old to test several schemes")) }
+        XCTAssertEqual(fake.started.value.count, 1, "the older one wasn't asked to start it")
+    }
+
     func testStartToolOnlyRunsCIToolsAndRoundTripsOverTheSocket() async throws {
         let fake = FakeJobCommands(log: "/none", script: [.init(id: "job_00000001", title: "t", status: "succeeded")])
         let path = directory + "/c.sock"

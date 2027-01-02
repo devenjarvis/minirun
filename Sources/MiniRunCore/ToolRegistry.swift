@@ -263,7 +263,7 @@ public final class ToolRegistry: @unchecked Sendable {
         return try result.get()
     }
 
-    private func shutDownGuest(_ udid: String, workspace: String) async {
+    func shutDownGuest(_ udid: String, workspace: String) async {
         _ = try? await allocation.withLock("simulators") { () async throws -> Void in
             // Another job of this branch may be using it by now.
             guard await !busySimulators().contains(udid), await claims.claim(udid)?.label == workspace else { return }

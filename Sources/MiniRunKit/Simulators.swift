@@ -200,6 +200,34 @@ public enum SimulatorPicker {
         return .create(name: cloneName(base, existing: names ?? available.map(\.name)), like: model)
     }
 
+    /// One more simulator for a job that has `first` and could use others (a test run's shards), or nil
+    /// when there's no room. Unlike a build that has none, it never waits for one or takes one that's
+    /// reserved for other work, as the job can do without.
+    ///
+    /// It runs the iOS version of `first`, so that a test can't pass on one shard and fail on another
+    /// for that. The same model too, unless `anyModel` and the only ones free are of another.
+    public static func spare(
+        like first: Device, label: String, anyModel: Bool, devices: [Device], claims: [String: SimulatorClaim], maxBooted: Int, busy: Set<String>
+    ) -> Choice? {
+        let fits = devices.filter { $0.isAvailable && $0.runtime == first.runtime && $0.udid != first.udid }
+        // By name: one that somebody named themselves is for something.
+        let same = fits.filter { baseName($0.name) == baseName(first.name) }
+        func free(_ devices: [Device]) -> Device? {
+            devices.first { $0.isBooted && !busy.contains($0.udid) && [nil, label].contains(claims[$0.udid]?.label) }
+        }
+        if let device = free(same) { return .use(device) }
+        if devices.filter({ $0.isAvailable && $0.isBooted }).count < maxBooted {
+            let choice = fresh(query: nil, label: nil, devices: same.isEmpty ? [first] : same.filter { !$0.isBooted } + [first], claims: claims,
+                               preferredName: nil, maxBooted: .max, names: devices.map(\.name))
+            switch choice {
+            case .use, .create: return choice
+            case .failure, .full: return nil
+            }
+        }
+        guard anyModel, first.name.hasPrefix("iPhone") else { return nil }
+        return free(fits.filter { $0.name.hasPrefix("iPhone") }).map { .use($0) }
+    }
+
     /// A simulator reserved for other work that a workspace may take when no more can boot: not
     /// busy, and unused for long enough. CI's first (it has finished), then the longest unused.
     static func reclaimable(_ booted: [Device], workspace: String, claims: [String: SimulatorClaim], busy: Set<String>, now: Date) -> Device? {

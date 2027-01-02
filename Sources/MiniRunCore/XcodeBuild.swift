@@ -342,12 +342,60 @@ enum XcodeBuild {
         return flags
     }
 
-    static func test(_ options: Options, onlyTesting: [String], skipTesting: [String]) async throws -> TestOutput {
-        if options.platform == .ios, options.udid == nil { throw ToolError("Tests on iOS need a simulator.") }
-        // Without a testmanagerd that will take it, xcodebuild builds, then hangs until the stall timeout.
+    /// Without a testmanagerd that will take it, xcodebuild builds, then hangs until the stall timeout.
+    private static func checkConsole() async throws {
         if let console = await ConsoleSession.state(), let problem = console.problem {
             throw ToolError(problem + " To fix: " + console.fix)
         }
+    }
+
+    /// A scheme built for testing, which any number of simulators can then test.
+    struct TestBuild: Sendable {
+        let scheme: String
+        /// The .xctestrun file. It has to stay next to the products it names.
+        let xctestrun: String
+        let targets: Set<String>
+    }
+
+    /// Builds the scheme and then `alsoSchemes` for testing, one after the other in the same derived
+    /// data: what they share is built once.
+    static func buildForTesting(_ options: Options, alsoSchemes: [String]) async throws -> (builds: [TestBuild], notes: [String]) {
+        try await checkConsole()
+        let (container, first) = try await resolveScheme(options, forTesting: true)
+        try await prepareSharedPackages(container, scheme: first, options: options)
+        let products = options.directory + "/.minirun/DerivedData/Build/Products"
+        func files() -> Set<String> {
+            Set(((try? FileManager.default.contentsOfDirectory(atPath: products)) ?? []).filter { $0.hasSuffix(".xctestrun") })
+        }
+        // Left from before, they'd be taken for this build's. xcodebuild writes them anew each time.
+        for old in files() { try FileManager.default.removeItem(atPath: products + "/" + old) }
+
+        var options = options, builds: [TestBuild] = [], notes: [String] = []
+        var seen: Set<String> = []
+        for scheme in [first] + alsoSchemes where !builds.contains(where: { $0.scheme == scheme }) {
+            try Task.checkCancellation()
+            let common = commonArgs(container, scheme: scheme, options: options)
+            let (result, extra, said) = try await runSigningFallback({ ["xcodebuild"] + common + $0 + ["build-for-testing"] }, options: options, cwd: container.workingDirectory ?? options.directory)
+            try Task.checkCancellation()
+            guard result.succeeded else { throw ToolError(failureReport("Build of \(scheme) for testing", result: result, options: options)) }
+            // The same signing for the next, or it would build everything again.
+            options.extraArgs = extra
+            notes += said
+            let new = files().subtracting(seen)
+            seen.formUnion(new)
+            guard let file = new.first else { throw ToolError("\(scheme) has no tests: building it for testing left no .xctestrun file.") }
+            guard new.count == 1 else {
+                throw ToolError("\(scheme) has \(new.count) test plans (\(new.sorted().joined(separator: ", "))). Name the one to run with extra_args: [\"-testPlan\", \"…\"].")
+            }
+            let path = products + "/" + file
+            builds.append(TestBuild(scheme: scheme, xctestrun: path, targets: TestShards.targets(xctestrun: FileManager.default.contents(atPath: path) ?? Data())))
+        }
+        return (builds, notes)
+    }
+
+    static func test(_ options: Options, onlyTesting: [String], skipTesting: [String]) async throws -> TestOutput {
+        if options.platform == .ios, options.udid == nil { throw ToolError("Tests on iOS need a simulator.") }
+        try await checkConsole()
         let (container, scheme) = try await resolveScheme(options, forTesting: true)
         try await prepareSharedPackages(container, scheme: scheme, options: options)
         let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-")
