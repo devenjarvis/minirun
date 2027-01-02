@@ -85,10 +85,21 @@ extension ToolRegistry {
                 if known.isEmpty { unknown.append(build) } else { tests += known }
             }
             // The first time there's nothing to split by, so Xcode is asked now instead of afterwards.
-            for (index, build) in unknown.enumerated() {
-                let found = try await run.list(build, on: devices[index % devices.count])
-                listed[build.scheme] = found
-                tests += found
+            try await withThrowingTaskGroup(of: [(String, [TestShards.Test])].self) { group in
+                for (index, device) in devices.enumerated() {
+                    let mine = unknown.enumerated().filter { $0.offset % devices.count == index }.map(\.element)
+                    group.addTask {
+                        var found: [(String, [TestShards.Test])] = []
+                        for build in mine { found.append((build.scheme, try await run.list(build, on: device))) }
+                        return found
+                    }
+                }
+                for try await found in group {
+                    for (scheme, all) in found {
+                        listed[scheme] = all
+                        tests += all
+                    }
+                }
             }
             plan = TestShards.plan(tests, shards: devices.count, userOnly: only)
             if plan.isEmpty { throw ToolError(Self.noTests(only: only)) }
