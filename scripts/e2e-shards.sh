@@ -2,14 +2,23 @@
 # `minirun ci test --shards 2` through a real `minirun serve`: one build tested on two simulators, and
 # what happens when one of them hangs, or the run is cancelled: it fails, and both are let go.
 #   scripts/e2e-shards.sh UDID    a booted simulator nobody else uses. Run after `swift build`.
-# A second one is started if there's none of the same model and iOS version that's free. The serve is its
+# A second one is started if there's none of the same model and iOS version that's free, and put back after. The serve is its
 # own, as in e2e-launch.sh, and doesn't know of the real one's reservations.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BIN="${MINIRUN_BIN:-$ROOT/.build/debug/minirun}"
 UDID="${1:?usage: $0 UDID}"
 TMP=$(cd "$(mktemp -d /tmp/mrs.XXXXXX)" && pwd -P)
-cleanup() { kill "${SERVE_PID:-}" 2>/dev/null || true; wait "${SERVE_PID:-}" 2>/dev/null || true; rm -rf "$TMP" 2>/dev/null || true; }
+BEFORE=$(xcrun simctl list devices)
+cleanup() {
+  kill "${SERVE_PID:-}" 2>/dev/null || true; wait "${SERVE_PID:-}" 2>/dev/null || true
+  # The second simulator goes back to how it was: deleted if it was made for this, shut down if it was off.
+  if [[ -n "${SECOND:-}" ]] && ! grep -F "$SECOND" <<< "$BEFORE" | grep -q "(Booted)"; then
+    xcrun simctl shutdown "$SECOND" || true
+    grep -qF "$SECOND" <<< "$BEFORE" || xcrun simctl delete "$SECOND" || true
+  fi
+  rm -rf "$TMP" 2>/dev/null || true
+}
 trap cleanup EXIT
 fail() { echo "FAILED: $1" >&2; echo "--- minirun serve log" >&2; tail -n 20 "$TMP/serve.log" >&2; exit 1; }
 has() { [[ "$1" == *"$2"* ]] || { tail -n 60 <<< "$1" >&2; fail "expected: $2"; }; }
@@ -33,6 +42,8 @@ SERVE_PID=$!
 for _ in $(seq 1 60); do [[ -S "$TMP/control.sock" ]] && break; sleep 0.5; done
 [[ -S "$TMP/control.sock" ]] || fail "minirun serve didn't start"
 
+# The second simulator's UDID from a result's "  2. name (iOS 27.2, UDID): 5 tests in 37s".
+second_of() { sed -nE 's/^  2\. .*, ([0-9A-F-]{36})\): .*/\1/p' <<< "$1" | tail -1; }
 # exec: always run in a subshell, so that a signal to it reaches minirun.
 sharded() {
   exec "$BIN" ci test --repo you/app --ref ci/main --commit "$COMMIT" --platform ios --device "$UDID" --scheme HelloUnitTests --also-scheme HelloApp \
@@ -58,6 +69,8 @@ both_testing() {
 
 echo "--- two shards"
 out=$(sharded 2>&1) || { tail -n 80 <<< "$out"; fail "the run should have passed"; }
+SECOND=$(second_of "$out")
+[[ -n "$SECOND" ]] || fail "the result doesn't name the second simulator"
 has "$out" "passed on 2 simulators"
 has "$out" "All 10 tests Xcode lists for this build ran."
 let_go "after a run that passed"

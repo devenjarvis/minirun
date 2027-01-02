@@ -16,6 +16,8 @@ extension ToolRegistry {
         var ran: [[TestShards.Test]] = []
         /// Why it failed, when the result bundle won't say: it was stopped, or never started.
         var problems: [String] = []
+        /// Schemes it had to start twice (see `TestShards.simulatorWasBusy`).
+        var startedAgain: [String] = []
         var seconds: TimeInterval = 0
         /// The tests Xcode says there are, for schemes this one listed after its own tests.
         var listed: [String: [TestShards.Test]] = [:]
@@ -142,9 +144,18 @@ extension ToolRegistry {
         for part in runs where !Task.isCancelled {
             guard let build = run.builds.first(where: { $0.scheme == part.scheme }) else { continue }
             do {
-                let result = try await run.test(build, part: part, on: device, shard: number)
                 let bundle = run.bundle(scheme: part.scheme, shard: number)
-                if let tests = await XcodeBuild.xcresult(["get", "test-results", "tests", "--path", bundle, "--compact"]) {
+                var result = try await run.test(build, part: part, on: device, shard: number)
+                var found = await XcodeBuild.xcresult(["get", "test-results", "tests", "--path", bundle, "--compact"])
+                if !result.succeeded, !result.timedOut, !Task.isCancelled,
+                   TestShards.simulatorWasBusy(output: result.stdout + result.stderr, ran: found.map { TestShards.ran($0, scheme: part.scheme) } ?? []) {
+                    report.startedAgain.append(part.scheme)
+                    try? FileManager.default.removeItem(atPath: bundle)
+                    try await Task.sleep(nanoseconds: 5_000_000_000)
+                    result = try await run.test(build, part: part, on: device, shard: number, again: true)
+                    found = await XcodeBuild.xcresult(["get", "test-results", "tests", "--path", bundle, "--compact"])
+                }
+                if let tests = found {
                     report.bundles.append(bundle)
                     report.nodes += tests["testNodes"]?.arrayValue ?? []
                     report.ran.append(TestShards.ran(tests, scheme: part.scheme))
@@ -249,6 +260,9 @@ extension ToolRegistry {
         lines.append("Built once in \(JobStore.format(buildSeconds)), tested in \(JobStore.format(testSeconds)):")
         lines += reports.map { report in
             "  \(report.number). \(report.device.name) (\(report.device.runtimeName), \(report.device.udid)): \(report.ran.reduce(0) { $0 + $1.count }) tests in \(JobStore.format(report.seconds))\(report.passed ? "" : ", FAILED")"
+        }
+        for report in reports where !report.startedAgain.isEmpty {
+            lines.append("Shard \(report.number) had to start \(report.startedAgain.joined(separator: " and ")) twice: the simulator was still replacing the app, and no test had run.")
         }
         if reports.count < asked { lines.append("You asked for \(asked) shards. There was room or work for \(reports.count).") }
         if !checked.isEmpty { lines.append(checked) }
@@ -394,8 +408,10 @@ private struct ShardRun: Sendable {
         URL(fileURLWithPath: log.deletingPathExtension().path + "-shard\(shard)-\(what).log")
     }
 
+    private static let again = "-again"
+
     func logs(shard: Int) -> [String] {
-        builds.flatMap { [logFile(shard: shard, what: $0.scheme), logFile(shard: shard, what: "list-\($0.scheme)")] }
+        builds.flatMap { [logFile(shard: shard, what: $0.scheme), logFile(shard: shard, what: $0.scheme + Self.again), logFile(shard: shard, what: "list-\($0.scheme)")] }
             .map(\.path).filter { FileManager.default.fileExists(atPath: $0) }
     }
 
@@ -403,8 +419,8 @@ private struct ShardRun: Sendable {
         ["xcodebuild", "test-without-building", "-xctestrun", build.xctestrun, "-destination", BuildPlatform.ios.destination(udid: device.udid)]
     }
 
-    func test(_ build: XcodeBuild.TestBuild, part: TestShards.Run, on device: XcodeParsing.SimDevice, shard: Int) async throws -> ShellResult {
-        let file = logFile(shard: shard, what: part.scheme)
+    func test(_ build: XcodeBuild.TestBuild, part: TestShards.Run, on device: XcodeParsing.SimDevice, shard: Int, again: Bool = false) async throws -> ShellResult {
+        let file = logFile(shard: shard, what: part.scheme + (again ? Self.again : ""))
         let argv = arguments(build, on: device) + ["-resultBundlePath", bundle(scheme: part.scheme, shard: shard)]
             + part.flags(userOnly: TestShards.about(only, targets: build.targets), userSkip: TestShards.about(skip, targets: build.targets)) + XcodeBuild.testDefaults(extraArgs: extraArgs) + extraArgs
         XcodeBuild.appendLog(file, "$ xcrun " + argv.joined(separator: " ") + "\n")

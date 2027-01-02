@@ -206,6 +206,16 @@ public enum TestShards {
 
     // MARK: xcodebuild
 
+    /// Whether the simulator got in the way of a run before its first test: it refused to open an app it
+    /// was still installing, or opened the copy it was deleting. Both come from an app being replaced just
+    /// as it's opened, on a busy Mac. Starting again is safe then, as nothing has run that could have
+    /// failed. An app that crashes, or a test bundle that can't load, is none of this.
+    public static func simulatorWasBusy(output: String, ran: [Test]) -> Bool {
+        guard ran.isEmpty else { return false }
+        return output.contains("Application failed preflight checks")
+            || (output.contains("Failed to create a bundle instance representing") && output.contains("com.apple.containermanagerd/Dead/"))
+    }
+
     /// Divides the caller's extra arguments between building and testing, as neither takes the other's,
     /// and takes out -only-testing and -skip-testing, which the shards have their own of.
     public static func divide(extraArgs: [String]) -> (build: [String], test: [String], only: [String], skip: [String]) {

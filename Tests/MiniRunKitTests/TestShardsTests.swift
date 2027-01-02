@@ -125,6 +125,17 @@ final class TestShardsTests: XCTestCase {
         XCTAssertEqual(bad.twice, ["A/S/b()"])
     }
 
+    /// Messages from real runs.
+    func testStartsAgainOnlyWhenTheSimulatorWasInTheWay() {
+        let busy = "App-Runner encountered an error (Failed to install or launch the test runner. (… for reason: Busy (\"Application failed preflight checks\"))"
+        let replaced = "App (28611) encountered an error (Failed to create a bundle instance representing '/…/data/Library/Caches/com.apple.containermanagerd/Dead/temp.szvoSR/4B/App.app/PlugIns/AppTests.xctest'. Check that the bundle exists on disk.)"
+        XCTAssertTrue(TestShards.simulatorWasBusy(output: busy, ran: []))
+        XCTAssertTrue(TestShards.simulatorWasBusy(output: replaced, ran: []))
+        XCTAssertFalse(TestShards.simulatorWasBusy(output: busy, ran: [test("A/S/a()")]), "a test ran, and may have failed")
+        XCTAssertFalse(TestShards.simulatorWasBusy(output: "App (1) encountered an error (Early unexpected exit, operation never finished bootstrapping)", ran: []))
+        XCTAssertFalse(TestShards.simulatorWasBusy(output: "Failed to create a bundle instance representing '/…/Containers/Bundle/App.app/PlugIns/AppTests.xctest'", ran: []))
+    }
+
     func testDividingTheExtraArguments() {
         let divided = TestShards.divide(extraArgs: ["ARCHS=arm64", "-test-iterations", "5", "-only-testing:A/S", "-retry-tests-on-failure", "-enableCodeCoverage", "YES", "-skip-testing:A/T", "-testPlan", "Quick"])
         XCTAssertEqual(divided.build, ["ARCHS=arm64", "-enableCodeCoverage", "YES", "-testPlan", "Quick"])
