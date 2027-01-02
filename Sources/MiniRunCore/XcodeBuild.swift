@@ -364,10 +364,12 @@ enum XcodeBuild {
         }, options: options, cwd: container.workingDirectory ?? options.directory)
 
         var summary = ""
-        if FileManager.default.fileExists(atPath: bundle),
-           let report = try? await Shell.run("/usr/bin/xcrun", ["xcresulttool", "get", "test-results", "summary", "--path", bundle, "--compact"], timeout: 120),
-           report.succeeded {
-            summary = summarizeTestResults(report.stdout)
+        if FileManager.default.fileExists(atPath: bundle) {
+            // One after the other: the first to read a new bundle makes a database in it, and a second
+            // one at the same time fails.
+            let totals = await xcresult(["get", "test-results", "summary", "--path", bundle, "--compact"])
+            let tests = await xcresult(["get", "test-results", "tests", "--path", bundle, "--compact"])
+            summary = TestReport.text(summary: totals, tests: tests)
         }
         if result.timedOut {
             // Say so first: a partial result bundle can look like a plain failure.
@@ -381,26 +383,10 @@ enum XcodeBuild {
         return TestOutput(scheme: scheme, passed: result.succeeded, summary: summary, resultBundle: bundle, notes: notes)
     }
 
-    /// Turns `xcresulttool get test-results summary` JSON into a short report.
-    static func summarizeTestResults(_ json: String) -> String {
-        guard let root = try? JSONValue.parse(json) else { return "" }
-        var lines: [String] = []
-        let result = root["result"]?.stringValue ?? "Unknown"
-        let total = root["totalTestCount"]?.intValue ?? 0
-        let passed = root["passedTests"]?.intValue ?? 0
-        let failed = root["failedTests"]?.intValue ?? 0
-        let skipped = root["skippedTests"]?.intValue ?? 0
-        lines.append("Result: \(result) — \(passed) passed, \(failed) failed, \(skipped) skipped (\(total) total)")
-        if let device = root["devicesAndConfigurations"]?.arrayValue?.first?["device"],
-           let name = device["deviceName"]?.stringValue {
-            lines.append("Device: \(name) \(device["osVersion"]?.stringValue ?? "")")
-        }
-        for failure in (root["testFailures"]?.arrayValue ?? []).prefix(30) {
-            let name = failure["testIdentifierString"]?.stringValue ?? failure["testName"]?.stringValue ?? "?"
-            let text = failure["failureText"]?.stringValue ?? ""
-            lines.append("✗ \(name): \(text)")
-        }
-        return lines.joined(separator: "\n")
+    /// What `xcresulttool` says about a result bundle, or nil if it can't read it.
+    static func xcresult(_ arguments: [String]) async -> JSONValue? {
+        guard let result = try? await Shell.run("/usr/bin/xcrun", ["xcresulttool"] + arguments, timeout: 120), result.succeeded else { return nil }
+        return try? JSONValue.parse(result.stdout)
     }
 
     static func failureReport(_ what: String, result: ShellResult, options: Options? = nil) -> String {

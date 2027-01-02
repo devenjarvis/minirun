@@ -170,6 +170,10 @@ Push first: the Mac tests what's on GitHub, and each call with \`ref\` fetches t
 
 The opposites are \`skip\` and \`skip_testing\`. Check the test count in the result: a filter that matches nothing can look like a pass.
 
+To see whether a test is reliable, run it several times. The result says how many of them passed:
+
+    run_tests {repo, ref, only_testing: ["AppUITests/LoginTests"], extra_args: ["-test-iterations", "5"]}
+
 When you fix a bug, push the new test alone first and watch it fail, then push the fix. Run everything once before you finish.
 
 ## 4. While it runs
@@ -189,7 +193,7 @@ Quiet doesn't mean stuck, so don't start a second run. Runs in the same checkout
 
 ## 6. Read the result
 
-\`run_tests\` gives passed, failed and skipped counts, then up to 30 failures with their messages, and a picture of the screen for the first 3 UI tests that failed on a simulator. \`swift_test\` gives totals and each failure with file:line. Compile errors come back with file:line from both.
+\`run_tests\` gives passed, failed and skipped counts, then up to 30 failures with their messages, and a picture of the screen for the first 3 UI tests that failed on a simulator. It also says how long each test took (the slowest 5 if there are more than 20). \`swift_test\` gives totals and each failure with file:line. Compile errors come back with file:line from both.
 
 If that isn't enough, search the full log. Every result starts with its job id:
 
