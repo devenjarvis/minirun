@@ -26,6 +26,7 @@ rm -rf "$APP/.minirun" "$APP/HelloApp.xcodeproj"
 git -C "$APP" init -q -b main
 git -C "$APP" config uploadpack.allowFilter true && git -C "$APP" config uploadpack.allowAnySHA1InWant true
 git -C "$APP" add . && git -C "$APP" -c user.name=t -c user.email=t@t commit -qm one
+COMMIT=$(git -C "$APP" rev-parse HEAD)
 
 "$BIN" serve > "$TMP/serve.log" 2>&1 &
 SERVE_PID=$!
@@ -33,7 +34,7 @@ for _ in $(seq 1 60); do [[ -S "$TMP/control.sock" ]] && break; sleep 0.5; done
 [[ -S "$TMP/control.sock" ]] || fail "minirun serve didn't start"
 
 sharded() {
-  "$BIN" ci test --repo you/app --ref ci/main --platform ios --device "$UDID" --scheme HelloUnitTests --also-scheme HelloApp \
+  "$BIN" ci test --repo you/app --ref ci/main --commit "$COMMIT" --platform ios --device "$UDID" --scheme HelloUnitTests --also-scheme HelloApp \
     --skip-testing HelloAppUITests/FailsOnPurpose --shards 2 "$@"
 }
 let_go() {
