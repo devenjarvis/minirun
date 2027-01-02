@@ -410,15 +410,26 @@ final class AppStoreConnectBuildNumberTests: XCTestCase {
     }
 
     func testAServerErrorThatStaysNamesTheRequest() async {
-        for path in [uploadsPath, buildsPath] {
-            apple = FakeApple()
-            apple.on(uploadsPath, .json(empty))
-            apple.on(buildsPath, .json(empty))
-            apple.on(path, .status(500, #"{"errors": [{"detail": "An unexpected error occurred."}]}"#))
-            let text = await message { _ = try await self.check("7") }
-            XCTAssertTrue(text.contains("HTTP 500 to GET \(path), and minirun asked 5 times. Apple said: An unexpected error occurred."), text)
-            XCTAssertEqual(apple.slept, AppStoreConnect.retryDelays)
-        }
+        apple.on(buildsPath, .status(500, #"{"errors": [{"detail": "An unexpected error occurred."}]}"#))
+        let text = await message { _ = try await self.check("7") }
+        XCTAssertTrue(text.contains("HTTP 500 to GET \(buildsPath), and minirun asked 5 times. Apple said: An unexpected error occurred."), text)
+        XCTAssertEqual(apple.slept, AppStoreConnect.retryDelays)
+    }
+
+    func testABrokenListOfUploadsStillChecksBuilds() async throws {
+        apple.on(uploadsPath, .status(500, #"{"errors": [{"detail": "An unexpected error occurred."}]}"#))
+        let failed = try await check("3")
+        XCTAssertEqual(failed, [])
+        XCTAssertEqual(apple.slept, AppStoreConnect.retryDelays, "only after asking again")
+        XCTAssertEqual(apple.log.count, 1)
+        XCTAssertTrue(apple.log[0].contains("HTTP 500 to GET \(uploadsPath), and minirun asked 5 times."), apple.log[0])
+        // A finished build is still in the way, and with neither list nothing is sent.
+        apple.on(buildsPath, .json(page(build("3"), included: releaseJSON("1.2.0"))))
+        let taken = await message { try await check("3") }
+        XCTAssertTrue(taken.contains("already has a build 3"), taken)
+        apple.on(buildsPath, .status(500))
+        let neither = await message { try await check("4") }
+        XCTAssertTrue(neither.contains("Nothing was uploaded."), neither)
     }
 
     func testOnlyServerErrorsAreAskedAgain() async {
@@ -432,7 +443,7 @@ final class AppStoreConnectBuildNumberTests: XCTestCase {
     }
 
     func testNoAnswerIsARefusal() async {
-        for answer: FakeApple.Answer in [.offline, .status(401), .status(404), .status(500), .json("nope")] {
+        for answer: FakeApple.Answer in [.offline, .status(401), .status(404), .json("nope")] {
             apple.on(uploadsPath, answer)
             let text = await message { try await check("3") }
             XCTAssertTrue(text.contains("Nothing was uploaded."), text)
@@ -496,12 +507,26 @@ final class AppStoreConnectWaitTests: XCTestCase {
     }
 
     func testTroubleReachingAppleIsRiddenOut() async throws {
+        apple.on(buildsPath, .status(503))
         apple.on(uploadsPath, .offline, .status(500), .status(503), .status(429), .json("<html>"), .json(page(upload("7", "COMPLETE"))))
         var outcome = try await wait()
         XCTAssertEqual(outcome, .complete(warnings: []))
         apple.on(uploadsPath, .offline)
         outcome = try await wait()
         XCTAssertEqual(outcome, .stillProcessing(listed: false))
+    }
+
+    func testABrokenListOfUploadsWatchesBuildsToo() async throws {
+        apple.on(uploadsPath, .status(500))
+        apple.on(buildsPath, .json(empty), .json(page(build("7", "PROCESSING"), included: releaseJSON("1.2.0"))), .json(page(build("7", "VALID"), included: releaseJSON("1.2.0"))))
+        var outcome = try await wait()
+        XCTAssertEqual(outcome, .complete(warnings: [], buildID: "b7"))
+        XCTAssertEqual(apple.log.filter { $0.contains("isn't working") }.count, 1, "said once")
+        // The uploads are still asked for, because only they have Apple's reasons.
+        apple.on(uploadsPath, .status(500), .json(page(upload("7", "FAILED", details: #", "errors": [{"code": "90189"}]"#))))
+        apple.on(buildsPath, .json(empty))
+        outcome = try await wait()
+        XCTAssertEqual(outcome, .failed(errors: ["90189"]))
     }
 
     func testARefusedKeyIsExplained() async {

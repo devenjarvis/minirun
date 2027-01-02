@@ -12,6 +12,10 @@ new text in the skills it gives Claude.
   fewer, and it never takes one that's reserved.
 - **Test several schemes in one run.** `also_schemes` (`--also-scheme`) tests more schemes of the same
   project, such as one with only UI tests. They share the build.
+- **A TestFlight run goes on when Apple's list of uploads is broken.** For some apps App Store Connect
+  answers it with HTTP 500 every time, and asking again didn't help. `minirun ci testflight` then
+  checks the build number against the finished builds alone, and says so. It watches them after the
+  upload too. If that list doesn't answer either, nothing is sent.
 
 ## 0.17.0
 
