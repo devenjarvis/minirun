@@ -1,0 +1,93 @@
+Saved /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.GNcuhcAUCy/config.json
+• register client + authorize with password
+• MCP initialize + tools/list
+  41 tools: mac_status, list_simulators, boot_simulator, shutdown_simulator, screenshot, describe_ui, tap, swipe, long_press, type_text, press_key, press_button, open_url, set_pasteboard, configure_simulator, run_steps, install_app, launch_app, terminate_app, uninstall_app, app_logs, add_media, host_info, sync_repo, list_schemes, build, build_and_run, run_tests, swift_test, cancel_job, run_command, get_job, job_log, list_jobs, list_mac_apps, list_windows, scroll, press_menu_item, start_recording, stop_recording, delete_media
+• mac_status
+  The Mac is online (sjc22-bt151-4ac0feb6-1070-418c-91e5-8a4d0b390b53-865807F0B8C7).
+• screenshot through the relay
+  Screenshot 375x812px. Screen is 375x812 points — image pixels equal points, so use them directly for tap/swipe.
+• describe_ui through the relay
+  Application " " (0,0 375x812) |   Group (0,0 375x812) |     Group (0,0 375x812)
+• viewer login + live frames + input
+  5 frames; screen minirun-smoke 375x812 pt
+• H.264 live view
+  3 frames, 30276 bytes, avc1.640C1F
+• macOS app: build_and_run through the relay
+  mac-ee5639: Launched HelloMacApp (pid 31059).
+• macOS app: H.264 live view and live mouse
+  22 frames; screen HelloMacApp 900x450 pt, 900x450 px; in the picker: true
+  live click reached the app (count=1)
+E2E relay test passed.
+--- minirun status
+minirun 0.17.0 serving (pid 29623, up 52s)
+Relay: connected to 127.0.0.1 for 52s
+Live view: http://127.0.0.1:8787/
+
+Simulators:
+  minirun-smoke (iOS 26.5) F8757A92-E07B-4055-B2B9-E7AFBEBCEDD3 — not reserved, used just now
+
+Mac apps:
+  HelloMacApp mac-ee5639 (dev.minirun.HelloMacApp) — not running, for /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloMacApp, used just now
+
+Jobs (0 running):
+  job_c64d43e0 build and run /Users/runner/work/minirun/minirun/Tests/Fixtures/HelloMacApp: succeeded in 20s
+
+Shared media: 0 items, 0 bytes
+--- minirun ci
+minirun: swift test you/pkg@ci/main (job_fedb57b3) in /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.GNcuhcAUCy/workspaces/you/pkg@ci-main-81d98683
+Making the mirror /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.GNcuhcAUCy/workspaces/.git-mirrors/you/pkg.git; later refs of this repo are checked out from it.
+bug/PkgPackageTests.derived/runner.swift
+[1/7] Write sources
+[4/7] Write swift-version-7974D3F7F03D5E95.txt
+[6/9] Emitting module Pkg
+[7/9] Compiling Pkg Pkg.swift
+[8/11] Emitting module PkgTests
+[9/11] Compiling PkgTests PkgTests.swift
+[10/13] Compiling PkgPackageTests runner.swift
+[11/13] Emitting module PkgPackageTests
+[11/13] Write Objects.LinkFileList
+[12/13] Linking PkgPackageTests
+Build complete! (40.46s)
+Test Suite 'Selected tests' started at 2027-01-02 13:13:47.623.
+Test Suite 'PkgPackageTests.xctest' started at 2027-01-02 13:13:47.627.
+Test Suite 'PkgTests' started at 2027-01-02 13:13:47.627.
+Test Case '-[PkgTests.PkgTests testFails]' started.
+/private/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.GNcuhcAUCy/workspaces/you/pkg@ci-main-81d98683/Tests/PkgTests/PkgTests.swift:5: error: -[PkgTests.PkgTests testFails] : XCTAssertEqual failed: ("2") is not equal to ("3") - on purpose
+::error file=Tests/PkgTests/PkgTests.swift,line=5::-[PkgTests.PkgTests testFails] : XCTAssertEqual failed: ("2") is not equal to ("3") - on purpose
+Test Case '-[PkgTests.PkgTests testFails]' failed (0.157 seconds).
+Test Case '-[PkgTests.PkgTests testPasses]' started.
+Test Case '-[PkgTests.PkgTests testPasses]' passed (0.001 seconds).
+Test Suite 'PkgTests' failed at 2027-01-02 13:13:47.785.
+	 Executed 2 tests, with 1 failure (0 unexpected) in 0.157 (0.158) seconds
+Test Suite 'PkgPackageTests.xctest' failed at 2027-01-02 13:13:47.785.
+	 Executed 2 tests, with 1 failure (0 unexpected) in 0.157 (0.158) seconds
+Test Suite 'Selected tests' failed at 2027-01-02 13:13:47.785.
+	 Executed 2 tests, with 1 failure (0 unexpected) in 0.157 (0.162) seconds
+◇ Test run started.
+↳ Testing Library Version: 1902
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.
+minirun: swift test you/pkg@ci/main failed
+Executed 2 tests, with 1 failure (0 unexpected) in 0.157 (0.162) seconds
+Test run with 0 tests in 0 suites passed after 0.001 seconds.
+
+✗ /private/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.GNcuhcAUCy/workspaces/you/pkg@ci-main-81d98683/Tests/PkgTests/PkgTests.swift:5 error: -[PkgTests.PkgTests testFails] : XCTAssertEqual failed: ("2") is not equal to ("3") - on purpose
+::error title=Test failed::/private/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.GNcuhcAUCy/workspaces/you/pkg@ci-main-81d98683/Tests/PkgTests/PkgTests.swift:5 error: -[PkgTests.PkgTests testFails] : XCTAssertEqual failed: ("2") is not equal to ("3") - on purpose
+Package: /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.GNcuhcAUCy/workspaces/you/pkg@ci-main-81d98683
+Log: /Users/runner/Library/Logs/minirun/jobs/2027-01-02T13-12-57Z-swift-test-c861ebbf.log
+::error title=minirun failed::Executed 2 tests, with 1 failure (0 unexpected) in 0.157 (0.162) seconds%0ATest run with 0 tests in 0 suites passed after 0.001 seconds.%0A%0A✗ /private/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.GNcuhcAUCy/workspaces/you/pkg@ci-main-81d98683/Tests/PkgTests/PkgTests.swift:5 error: -[PkgTests.PkgTests testFails] : XCTAssertEqual failed: ("2") is not equal to ("3") - on purpose%0APackage: /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.GNcuhcAUCy/workspaces/you/pkg@ci-main-81d98683%0ALog: /Users/runner/Library/Logs/minirun/jobs/2027-01-02T13-12-57Z-swift-test-c861ebbf.log
+--- minirun serve log
+2027-01-02T13:12:03Z minirun 0.17.0 starting
+2027-01-02T13:12:04Z Simulator support loaded
+2027-01-02T13:12:04Z Preventing idle sleep while running
+2027-01-02T13:12:04Z 40 tools ready; workspaces at /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.GNcuhcAUCy/workspaces
+2027-01-02T13:12:04Z Shutting down simulators and quitting Mac apps after 30 idle minutes
+2027-01-02T13:12:04Z Answering control requests on /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.GNcuhcAUCy/control.sock
+2027-01-02T13:12:04Z Connected to relay 127.0.0.1
+2027-01-02T13:12:04Z Relay round trip: 6ms
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+2027-01-02T13:12:24Z Relay round trip: 3ms
+2027-01-02T13:12:44Z Relay round trip: 6ms
+2027-01-02T13:12:57Z Started job_fedb57b3 swift test you/pkg@ci/main (from the control socket)
+2027-01-02T13:13:29Z Test daemon keeper: holding a test session open so testmanagerd keeps running
+2027-01-02T13:13:50Z Started job_eaf18e95 sync you/pkg@main (from the control socket)

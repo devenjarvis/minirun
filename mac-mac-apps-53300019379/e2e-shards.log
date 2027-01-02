@@ -1,0 +1,29 @@
+--- two shards
+--- one hangs
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /tmp/mrs.Rsgozn/workspaces/you/app@ci-main-81d98683/.minirun/DerivedData/Build/Products/Debug-iphonesimulator/HelloA
+minirun: tests you/app@ci/main failed
+Schemes HelloUnitTests and HelloApp: FAILED on 2 simulators
+✗ Shard 1 (minirun-smoke, F8757A92-E07B-4055-B2B9-E7AFBEBCEDD3): Tests for HelloApp stopped: xcodebuild printed nothing for 1 min, so it was treated as hung and stopped, and the simulator is no longer
+::error title=Test failed::Shard 1 (minirun-smoke, F8757A92-E07B-4055-B2B9-E7AFBEBCEDD3): Tests for HelloApp stopped: xcodebuild printed nothing for 1 min, so it was treated as hung and stopped, and t
+
+✗ 1 of 10 tests didn't run: HelloAppUITests/TapTests/testATapCounts()
+::error title=Test failed::1 of 10 tests didn't run: HelloAppUITests/TapTests/testATapCounts()
+Of the tests that ran: 8 passed, 0 failed, 1 skipped (9 total)
+Tests:
+  NamedSuite/Inner/deep(): passed, <0.01s
+  NamedSuite/named(): passed, <0.01s
+  NamedSuite/each(number:): passed, <0.01s
+  NamedSuite/off(): skipped
+  outsideAnySuite(): passed, <0.01s
+  OldStyleTests/testOne(): passed, <0.01s
+  OldStyleTests/testTwo(): passed, <0.01s
+  SlowSuite/first(): passed, 12s
+  SlowSuite/second(): passed, 12s
+Built once in 26s, tested in 2m 1s:
+  1. minirun-smoke (iOS 26.5, F8757A92-E07B-4055-B2B9-E7AFBEBCEDD3): 4 tests in 1m 31s, FAILED
+  2. minirun-smoke (minirun 2) (iOS 26.5, 5BE98C18-8A80-4AB8-9E6B-B000E9B44589): 5 tests in 46s
+Result bundle: /private/tmp/mrs.Rsgozn/workspaces/you/app@ci-main-81d98683/.minirun/results/HelloUnitTests+HelloApp-2027-01-02T13-09-08Z.xcresult
+Log: /Users/runner/Library/Logs/minirun/jobs/2027-01-02T13-08-41Z-test-62c8181b.log
+::error title=minirun failed::Schemes HelloUnitTests and HelloApp: FAILED on 2 simulators%0A✗ Shard 1 (minirun-smoke, F8757A92-E07B-4055-B2B9-E7AFBEBCEDD3): Tests for HelloApp stopped: xcodebuild prin
+--- cancelled
+OK
